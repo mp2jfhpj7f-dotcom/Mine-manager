@@ -8027,6 +8027,22 @@
     });
   }
 
+  // ---- Screen Wake Lock: keep phone screen awake while playing ----
+  let _wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+      if (_wakeLock && !_wakeLock.released) return;
+      _wakeLock = await navigator.wakeLock.request('screen');
+      _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+    } catch (_) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+  document.addEventListener('pointerdown', requestWakeLock, { passive: true });
+  requestWakeLock();
+
   requestAnimationFrame(tick);
   playBgm('title');
 })();
