@@ -1097,6 +1097,25 @@
       <div class="profile-stats-grid" id="profile-stats"></div>
     </div>
 
+    <div class="panel">
+      <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/20명)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
+          <button id="btn-sell-all-normal-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
+        </div>
+      </div>
+      <div class="miner-roster" id="profile-miner-roster"></div>
+    </div>
+
+    <div class="panel">
+      <div class="inv-head" style="margin-bottom:8px;">
+        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/50자루)</span>
+        <button class="back-btn" id="btn-go-forge" type="button" style="min-height:34px;font-size:13px;padding:0 10px;">제련소로 이동 →</button>
+      </div>
+      <div class="profile-weapon-grid" id="profile-weapon-grid"></div>
+    </div>
+
     <div class="panel" id="cloud-backup-panel">
       <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
         <span class="inv-title">☁️ 저장 · 백업 및 복구</span>
@@ -1120,25 +1139,6 @@
         • 기기 변경이나 브라우저 데이터 삭제에 대비해 복구 코드나 JSON 파일을 보관해 두세요.<br>
         • 무결성(SHA-256) 검증을 통과한 백업만 복구되며, 복구된 기록은 조작 방지를 위해 온라인 랭킹 반영에서 제외돼요.
       </p>
-    </div>
-
-    <div class="panel">
-      <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-        <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/20명)</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
-          <button id="btn-sell-all-normal-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
-        </div>
-      </div>
-      <div class="miner-roster" id="profile-miner-roster"></div>
-    </div>
-
-    <div class="panel">
-      <div class="inv-head" style="margin-bottom:8px;">
-        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/50자루)</span>
-        <button class="back-btn" id="btn-go-forge" type="button" style="min-height:34px;font-size:13px;padding:0 10px;">제련소로 이동 →</button>
-      </div>
-      <div class="profile-weapon-grid" id="profile-weapon-grid"></div>
     </div>
   </section>
 </div>
