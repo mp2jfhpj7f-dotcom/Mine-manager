@@ -6584,6 +6584,10 @@
   }
   if (prioBtn) prioBtn.addEventListener('click', () => {
     priorityPickMode = !priorityPickMode;
+    if (priorityPickMode) {
+      priorityOrder = [];
+      saveProgress();
+    }
     playSfx('ok');
     renderAll();
   });
