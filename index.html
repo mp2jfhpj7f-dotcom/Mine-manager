@@ -1916,7 +1916,7 @@
     const spdMult = unit ? minerSpdMult(unit) : 1.0;
     const speed = +(baseSpd * spdMult).toFixed(2);
     const baseSwordRange = (145 + Math.min(lv, 20) * 2.25) * 1.5; // +0: ~218px, +20: 285px (1.5x)
-    const range = def.weaponType === 'spear' ? ((155 + Math.min(lv, 20) * 2.5) * 1.5) : (isAxe ? Math.round(baseSwordRange * 0.84) : baseSwordRange); // Axe: shorter reach (~183..240px)
+    const range = def.weaponType === 'spear' ? ((180 + Math.min(lv, 20) * 3.0) * 1.5) : (isAxe ? Math.round(baseSwordRange * 0.84) : baseSwordRange); // Spear: 270..360px, Axe: 183..240px
     return { dmg, speed, range, def, rar, elem: ELEMS[def.elem], spdMult };
   }
 
