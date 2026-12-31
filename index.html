@@ -7719,27 +7719,46 @@
 
     let ticks = 0;
     const totalTicks = 85; // ~7.6s realistic race with wide randomized spreads!
-    // Assign each horse a distinct pace profile for THIS race (huge variance + 35% dramatic comeback!)
-    const isComebackRace = Math.random() < 0.35;
+    // Pick 1 of 4 unpredictable race scripts every run so outcomes can NEVER be guessed early!
+    // 'wire' (25% 도주극) | 'neck' (30% 박빙 시소) | 'mid' (25% 중반 역전) | 'comeback' (20% 대역전극)
+    const sr = Math.random();
+    const raceStyle = sr < 0.25 ? 'wire' : (sr < 0.55 ? 'neck' : (sr < 0.80 ? 'mid' : 'comeback'));
+    const isComebackRace = raceStyle === 'comeback';
     window._lastRaceLeadIdx = undefined;
     window._comebackAnnounced = false;
     const finishTargets = {};
     const paceCurves = {};
     const loserIds = RACE_HORSES.filter(h => h.id !== winnerId).map(h => h.id);
-    const decoyLeaderId = loserIds[Math.floor(Math.random() * loserIds.length)];
+    const shuffledLosers = [...loserIds].sort(() => Math.random() - 0.5);
+    const decoyLeaderId = shuffledLosers[0];
+    const fakeSurgerId = shuffledLosers[1] || shuffledLosers[0];
     RACE_HORSES.forEach(h => {
       if (h.id === winnerId) {
         finishTargets[h.id] = 92.5;
-        // On comeback races, the winner lags way behind early and explodes past everyone in the final 30%!
-        paceCurves[h.id] = isComebackRace ? (2.5 + Math.random() * 0.7) : (0.65 + Math.random() * 0.9);
-      } else if (isComebackRace && h.id === decoyLeaderId) {
-        // Decoy sprints ahead early so the comeback feels jaw-dropping!
+        if (raceStyle === 'wire') paceCurves[h.id] = 0.48 + Math.random() * 0.14;
+        else if (raceStyle === 'neck') paceCurves[h.id] = 0.82 + Math.random() * 0.26;
+        else if (raceStyle === 'mid') paceCurves[h.id] = 1.35 + Math.random() * 0.35;
+        else paceCurves[h.id] = 2.4 + Math.random() * 0.7;
+      } else if (raceStyle === 'comeback' && h.id === decoyLeaderId) {
+        // Early runaway decoy on comeback races
         finishTargets[h.id] = 81 + Math.random() * 7;
         paceCurves[h.id] = 0.40 + Math.random() * 0.12;
+      } else if (raceStyle === 'wire' && h.id === fakeSurgerId) {
+        // Dramatic late-charging loser on wire-to-wire races (keeps suspense until the tape!)
+        finishTargets[h.id] = 84 + Math.random() * 6;
+        paceCurves[h.id] = 1.9 + Math.random() * 0.6;
+      } else if (raceStyle === 'neck' && (h.id === decoyLeaderId || h.id === fakeSurgerId)) {
+        // Tight photo-finish rivals trading the lead!
+        finishTargets[h.id] = 85 + Math.random() * 5.5;
+        paceCurves[h.id] = 0.72 + Math.random() * 0.42;
+      } else if (raceStyle === 'mid' && h.id === decoyLeaderId) {
+        // Leads first half, fights hard after getting passed
+        finishTargets[h.id] = 74 + Math.random() * 12;
+        paceCurves[h.id] = 0.50 + Math.random() * 0.18;
       } else {
-        // Randomly spread losers anywhere from close 2nd (85%) all the way down to lagging way behind (24%)!
-        finishTargets[h.id] = 24 + Math.random() * 61;
-        paceCurves[h.id] = 0.65 + Math.random() * 0.9;
+        // Everyone else gets totally randomized pace & spread (even fake late surges!)
+        finishTargets[h.id] = 28 + Math.random() * 56;
+        paceCurves[h.id] = 0.55 + Math.random() * 1.65;
       }
     });
     if (raceTickTimer) clearInterval(raceTickTimer);
