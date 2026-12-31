@@ -7718,18 +7718,28 @@
 
     let ticks = 0;
     const totalTicks = 85; // ~7.6s realistic race with wide randomized spreads!
-    // Assign each horse a distinct pace profile for THIS race (huge variance every run!)
+    // Assign each horse a distinct pace profile for THIS race (huge variance + 35% dramatic comeback!)
+    const isComebackRace = Math.random() < 0.35;
+    window._lastRaceLeadIdx = undefined;
+    window._comebackAnnounced = false;
     const finishTargets = {};
     const paceCurves = {};
+    const loserIds = RACE_HORSES.filter(h => h.id !== winnerId).map(h => h.id);
+    const decoyLeaderId = loserIds[Math.floor(Math.random() * loserIds.length)];
     RACE_HORSES.forEach(h => {
       if (h.id === winnerId) {
         finishTargets[h.id] = 92.5;
+        // On comeback races, the winner lags way behind early and explodes past everyone in the final 30%!
+        paceCurves[h.id] = isComebackRace ? (2.5 + Math.random() * 0.7) : (0.65 + Math.random() * 0.9);
+      } else if (isComebackRace && h.id === decoyLeaderId) {
+        // Decoy sprints ahead early so the comeback feels jaw-dropping!
+        finishTargets[h.id] = 81 + Math.random() * 7;
+        paceCurves[h.id] = 0.40 + Math.random() * 0.12;
       } else {
         // Randomly spread losers anywhere from close 2nd (85%) all the way down to lagging way behind (24%)!
         finishTargets[h.id] = 24 + Math.random() * 61;
+        paceCurves[h.id] = 0.65 + Math.random() * 0.9;
       }
-      // Random early-burst vs steady vs late-kick curve
-      paceCurves[h.id] = 0.65 + Math.random() * 0.9;
     });
     if (raceTickTimer) clearInterval(raceTickTimer);
     raceTickTimer = setInterval(() => {
@@ -7790,7 +7800,10 @@
         const second = RACE_HORSES[sortedIdx[1]];
         const gap = racePositions[sortedIdx[0]] - racePositions[sortedIdx[1]];
         const leadProg = Math.round((racePositions[leadIdx] - 4) / (92.5 - 4) * 100);
-        if (window._lastRaceLeadIdx !== undefined && window._lastRaceLeadIdx !== leadIdx && ticks > 8) {
+        if (isComebackRace && ld.id === winnerId && leadProg >= 58 && !window._comebackAnnounced) {
+          window._comebackAnnounced = true;
+          banner.textContent = `🔥🔥 대역전극!! ${ld.id}번 ${ld.name} 폭풍 추월로 선두 탈환!!`;
+        } else if (window._lastRaceLeadIdx !== undefined && window._lastRaceLeadIdx !== leadIdx && ticks > 8) {
           banner.textContent = `🚨 역전!! ${ld.id}번 ${ld.name} 치고 나갑니다!!`;
         } else if (ticks <= 10) {
           banner.textContent = `🚦 빵!! 힘찬 출발! ${ld.id}번 ${ld.name} 스타트 선두!`;
