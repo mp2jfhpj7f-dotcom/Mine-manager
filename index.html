@@ -2240,6 +2240,7 @@
       if (t.startsWith('+') && t.endsWith('G')) return;
       if (t === '1.5x!' || t.startsWith('역속성')) return;
       if (/^분신\s+\d/.test(t)) return;
+      if (t.includes('치명타')) return;
       if (ft.bubble || /[🔥❄️💥🌋🧊⚡🌑✨🕳️☀️☄️💣👥😤💪😈⏳]/.test(t) || t.includes('저주') || t.includes('지뢰') || t.includes('분신') || t.includes('버서커') || t.includes('광속')) {
         pushSkillLog(t, ft.color || '#fde68a', ft.caster || _currentSkillCaster);
       }
