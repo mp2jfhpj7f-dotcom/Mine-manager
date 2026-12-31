@@ -1390,7 +1390,7 @@
       { id: 'flame_burn', icon: '🔥', name: '불꽃 화상', desc: '광산 자동 발동 · 적중 시 3초간 초당 공격력의 30% 지속 화상 피해' },
     ]},
     { key: 'l_water', rarity: 'legend', elem: 'water', name: '빙하가 깃든 검', skills: [
-      { id: 'eternal_freeze', icon: '🧊', name: '만년설 빙결', desc: '광산 자동 발동 · 22% 확률로 1초 완전 빙결 + 2.5초간 45% 둔화' },
+      { id: 'eternal_freeze', icon: '🧊', name: '만년설 빙결', desc: '광산 자동 발동 · 22% 확률로 1초 완전 빙결 + 2.0초간 30% 둔화' },
       { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 적중 시 주변 다른 적 2명에게 공격력의 55% 냉기 연쇄' },
     ]},
     { key: 'l_earth', rarity: 'legend', elem: 'earth', name: '대지의 기운이 깃든 검', skills: [
@@ -5082,8 +5082,8 @@
               }
             } else if (sk.id === 'eternal_freeze' && Math.random() < skProb(0.22)) {
               target.stunTimer = Math.max(target.stunTimer, 1.0);
-              target.slowTimer = Math.max(target.slowTimer, 2.5);
-              target.slowPct = Math.max(target.slowPct, 0.45);
+              target.slowTimer = Math.max(target.slowTimer, 2.0);
+              target.slowPct = Math.max(target.slowPct, 0.30);
               effects.push({ x: target.x, y: target.y, kind: 'ice_block', radius: 30, life: 0.48, maxLife: 0.48 });
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 64, color: '#bae6fd', color2: '#38bdf8', fill: 'rgba(125,211,252,0.32)', life: 0.34, maxLife: 0.34 });
               floatTexts.push({ text: '🧊 빙결!', x: target.x, y: target.y - 36, color: '#e0f2fe', big: true, life: 0.65, maxLife: 0.65 });
