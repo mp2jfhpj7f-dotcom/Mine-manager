@@ -804,7 +804,7 @@
     <p id="title-save-info" style="margin:0;font-size:12px;color:#e7d8c5;text-shadow:0 2px 6px rgba(0,0,0,0.95);display:none;"></p>
     <div id="title-ranking-card" style="width:100%;max-width:300px;margin-top:8px;padding:11px 14px;border-radius:14px;background:rgba(16,12,9,0.78);border:1px solid rgba(250,204,21,0.38);backdrop-filter:blur(6px);text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
-        <span id="title-ranking-heading" style="font-size:13px;font-weight:800;color:#fef08a;letter-spacing:0.3px;">🏆 전체 유저 랭킹</span>
+        <span id="title-ranking-heading" style="font-size:13px;font-weight:800;color:#fef08a;letter-spacing:0.3px;">🏆 전체 유저 TOP 10</span>
         <span style="font-size:10px;color:#6ee7b7;font-weight:700;">실시간 순위</span>
       </div>
       <div id="title-ranking-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;"></div>
@@ -1840,7 +1840,7 @@
         });
       }
     }
-    return saved.sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
+    return saved.sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave).slice(0, 10);
   }
   function getRankings() {
     try {
@@ -1872,7 +1872,7 @@
       list.push(entry);
     }
     list.sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
-    safeSet('fd_rankings', JSON.stringify(list.slice(0, 200)));
+    safeSet('fd_rankings', JSON.stringify(list.slice(0, 10)));
     renderTitleRankings();
     if (_serverSaveReady) try {
       fetch('api/ranking', {
@@ -1881,7 +1881,7 @@
         body: JSON.stringify(entry),
       }).then(r => r.ok ? r.json() : null).then(res => {
         if (res && Array.isArray(res.rankings)) {
-          safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 200)));
+          safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 10)));
           renderTitleRankings();
         }
       }).catch(() => {});
@@ -1910,7 +1910,7 @@
     const el = document.getElementById('title-ranking-list');
     if (el) el.innerHTML = renderRankingListHtml(list);
     const hd = document.getElementById('title-ranking-heading');
-    if (hd) hd.textContent = `🏆 전체 유저 랭킹 (${list.length}명)`;
+    if (hd) hd.textContent = '🏆 전체 유저 TOP 10';
     syncTitleNickInput();
   }
   function openRankingModal() {
@@ -1918,12 +1918,12 @@
     const html = `
       <div style="display:flex;flex-direction:column;gap:7px;text-align:left;width:100%;">
         <div style="font-size:12px;color:#fde68a;text-align:center;margin-bottom:2px;">내 닉네임: <strong>${(playerNickname || '미설정').replace(/</g, '&lt;')}</strong> · 누적 <strong>${totalGoldEarned.toLocaleString()}G</strong> · 최고 W${bestWave}</div>
-        <div style="font-size:11px;color:#a8a29e;text-align:center;margin-bottom:4px;">전체 참여 유저 ${list.length}명 · 누적 골드 기준 실시간</div>
+        <div style="font-size:11px;color:#a8a29e;text-align:center;margin-bottom:4px;">플레이 중인 전체 유저 누적 골드 기준 TOP 10</div>
         <div style="display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
           ${renderRankingListHtml(list)}
         </div>
       </div>`;
-    openModal(`🏆 전체 유저 랭킹 (${list.length}명)`, '닉네임으로 시작한 모든 유저가 실시간 표시됩니다.', html);
+    openModal('🏆 전체 유저 TOP 10', '모든 플레이어의 실시간 순위 TOP 10입니다.', html);
   }
   function openResetWithRankingModal(fromTitle) {
     const curTotal = totalGoldEarned;
@@ -2237,7 +2237,7 @@
     return;
     try {
       if (window.initialData && Array.isArray(window.initialData.rankings) && window.initialData.rankings.length > 0) {
-        safeSet('fd_rankings', JSON.stringify(window.initialData.rankings.slice(0, 200)));
+        safeSet('fd_rankings', JSON.stringify(window.initialData.rankings.slice(0, 10)));
         renderTitleRankings();
       }
     } catch {}
@@ -2261,7 +2261,7 @@
         safeSet('fd_passport_cd_until', String(passportCooldownUntil));
       }
       if (Array.isArray(res.rankings) && res.rankings.length > 0) {
-        safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 200)));
+        safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 10)));
       }
       if (res.exists && res.data && typeof res.data === 'object') {
         _serverHasSlot = true;
