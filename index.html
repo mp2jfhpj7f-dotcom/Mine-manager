@@ -921,7 +921,7 @@
 
     <div class="panel">
       <div class="inv-head" style="flex-wrap:wrap;gap:6px;">
-        <span class="inv-title">무기고 (<span id="inv-count">1</span>/100)</span>
+        <span class="inv-title">무기고 (<span id="inv-count">1</span>/60)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="btn-sell-all-normal" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
           <button id="btn-sell-to-epic" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(192,132,252,0.55);color:#e9d5ff;">🧹 에픽까지 일괄판매</button>
@@ -1038,7 +1038,7 @@
         <div class="gacha-head">
           <span class="gacha-title">⚔️ 무기뽑기</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-family:var(--font-display);color:#fde68a;">1회 5,000원 (<span id="shop-weapon-count">1</span>/100)</span>
+            <span style="font-family:var(--font-display);color:#fde68a;">1회 5,000원 (<span id="shop-weapon-count">1</span>/60)</span>
             <button class="codex-btn" id="btn-open-sword-codex" type="button">📖 도감</button>
           </div>
         </div>
@@ -1153,7 +1153,7 @@
 
     <div class="panel">
       <div class="inv-head" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/100자루)</span>
+        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/60자루)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="back-btn" id="btn-sell-all-normal-weapons" type="button" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
           <button class="back-btn" id="btn-go-forge" type="button" style="min-height:32px;font-size:12px;padding:0 10px;">제련소로 이동 →</button>
@@ -1426,9 +1426,9 @@
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
 
-  // ---- 5 Miners (Max 30) & Weapons (Max 100) ----
+  // ---- 5 Miners (Max 30) & Weapons (Max 60) ----
   const MAX_MINERS = 30;
-  const MAX_WEAPONS = 100;
+  const MAX_WEAPONS = 60;
   const MINERS = [
     { id: 'daily',  rank: '노말',   rankColor: '#d6d3d1', name: '일당바리', spdMult: 1.0, rate: 76, refund: 500,   img: 'miner-daily.png' },
     { id: 'global', rank: '레어',   rankColor: '#60a5fa', name: '외노자',   spdMult: 1.2, rate: 15, refund: 1200,  img: 'miner-global.png', skills: [
