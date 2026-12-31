@@ -6234,7 +6234,9 @@
   }
 
   function openSwordCodexModal() {
-    const html = `<div class="codex-list" style="margin-bottom:0;">${SWORD_CATALOG.map(def => {
+    const rarRank = { normal: 0, epic: 1, legend: 2 };
+    const sortedCatalog = [...SWORD_CATALOG].sort((a, b) => (rarRank[a.rarity] ?? 9) - (rarRank[b.rarity] ?? 9));
+    const html = `<div class="codex-list" style="margin-bottom:0;">${sortedCatalog.map(def => {
       const rar = SWORD_RARITY[def.rarity];
       const elem = ELEMS[def.elem];
       const ec = ELEM_COMBAT[def.elem] || ELEM_COMBAT.fire;
