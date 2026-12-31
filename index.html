@@ -7596,12 +7596,12 @@
   // ---- Horse Racing (경마장 · 마권 5,000G 전용) ----
   const RACE_TICKET_PRICE = 5000;
   const RACE_HORSES = [
-    // Exact 100.0% RTP (zero house edge): every horse's probability * odds === 1.00 exactly!
-    { id: 1, name: '광산 질주왕', emoji: '🐎', odds: 2.5,  weight: 40, color: '#60a5fa', tag: '안정형',     tint: '' },
-    { id: 2, name: '다크호스',    emoji: '🏇', odds: 4.0,  weight: 25, color: '#a78bfa', tag: '밸런스',     tint: 'hue-rotate(210deg) saturate(1.25)' },
-    { id: 3, name: '번개 곡괭이', emoji: '🐎', odds: 5.0,  weight: 20, color: '#fde047', tag: '막판 스퍼트', tint: 'hue-rotate(38deg) brightness(1.3) saturate(1.6) drop-shadow(0 0 6px #fde047)' },
-    { id: 4, name: '불꽃 갈기',   emoji: '🐎', odds: 10.0, weight: 10, color: '#fb923c', tag: '도박형',     tint: 'hue-rotate(-22deg) brightness(1.15) saturate(2.1) drop-shadow(0 0 6px #f97316)' },
-    { id: 5, name: '황금 조랑말', emoji: '🦄', odds: 20.0, weight: 5,  color: '#facc15', tag: '대박 로또!',  tint: 'drop-shadow(0 0 6px #facc15)' },
+    // Exact 110.0% RTP: every horse's probability * odds === 1.10 exactly!
+    { id: 1, name: '광산 질주왕', emoji: '🐎', odds: 2.75, weight: 40, color: '#60a5fa', tag: '안정형',     tint: '' },
+    { id: 2, name: '다크호스',    emoji: '🏇', odds: 4.4,  weight: 25, color: '#a78bfa', tag: '밸런스',     tint: 'hue-rotate(210deg) saturate(1.25)' },
+    { id: 3, name: '번개 곡괭이', emoji: '🐎', odds: 5.5,  weight: 20, color: '#fde047', tag: '막판 스퍼트', tint: 'hue-rotate(38deg) brightness(1.3) saturate(1.6) drop-shadow(0 0 6px #fde047)' },
+    { id: 4, name: '불꽃 갈기',   emoji: '🐎', odds: 11.0, weight: 10, color: '#fb923c', tag: '도박형',     tint: 'hue-rotate(-22deg) brightness(1.15) saturate(2.1) drop-shadow(0 0 6px #f97316)' },
+    { id: 5, name: '황금 조랑말', emoji: '🦄', odds: 22.0, weight: 5,  color: '#facc15', tag: '대박 로또!',  tint: 'drop-shadow(0 0 6px #facc15)' },
   ];
   let racePickId = 1;
   let raceTicketBet = 1;
@@ -7656,7 +7656,7 @@
         const active = h.id === racePickId ? ' active' : '';
         return `<button type="button" class="race-hbtn${active}" data-hid="${h.id}" ${raceRunning ? 'disabled' : ''}>` +
           `<span>${h.emoji} <strong>${h.id}번 ${h.name}</strong> <span style="font-size:11px;color:var(--text-dim);">· ${h.tag}</span></span>` +
-          `<span style="color:${h.color};font-weight:900;">×${h.odds.toFixed(1)}</span>` +
+          `<span style="color:${h.color};font-weight:900;">×${(Math.round(h.odds * 100) / 100).toFixed(Math.abs(h.odds * 10 % 1) > 1e-6 ? 2 : 1)}</span>` +
           `</button>`;
       }).join('');
       list.querySelectorAll('.race-hbtn').forEach(btn => {
