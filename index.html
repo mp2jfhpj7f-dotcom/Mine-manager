@@ -1414,30 +1414,14 @@
       { id: 'solar_judgment', icon: '☀️', name: '태양의 심판', desc: '광산 자동 발동 · 25% 확률로 거대 광역 120% 태양 폭발 피해' },
       { id: 'divine_mark',    icon: '🌟', name: '신성의 낙인', desc: '광산 자동 발동 · 적중 시 3초간 받는 피해 +25% 신성 표식' },
     ]},
-    // ---- 9 Axes (3 Rarities x 3 Elements: heavy damage x1.35, slower speed x0.76, shorter reach x0.84) ----
-    { key: 'n_axe_fire',  rarity: 'normal', elem: 'fire',  weaponType: 'axe', name: '불도끼', skills: [] },
-    { key: 'n_axe_water', rarity: 'normal', elem: 'water', weaponType: 'axe', name: '물도끼', skills: [] },
-    { key: 'n_axe_earth', rarity: 'normal', elem: 'earth', weaponType: 'axe', name: '돌도끼', skills: [] },
-    { key: 'e_axe_fire',  rarity: 'epic',   elem: 'fire',  weaponType: 'axe', name: '찬란한 불도끼', skills: [
-      { id: 'axe_rend', icon: '🪓', name: '열화 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 90% 작렬 일격' },
+    // ---- 3 Iron Axes (No element: Normal / Epic / Legend — heavy dmg x1.35, slower speed x0.76, shorter reach x0.84) ----
+    { key: 'n_axe_iron', rarity: 'normal', elem: 'none', weaponType: 'axe', name: '쇠도끼', skills: [] },
+    { key: 'e_axe_iron', rarity: 'epic',   elem: 'none', weaponType: 'axe', name: '찬란한 쇠도끼', skills: [
+      { id: 'axe_rend', icon: '🪓', name: '강철 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 90% 작렬 일격' },
     ]},
-    { key: 'e_axe_water', rarity: 'epic',   elem: 'water', weaponType: 'axe', name: '찬란한 물도끼', skills: [
-      { id: 'axe_chill_cleave', icon: '🌊', name: '빙해 휩쓸기', desc: '광산 자동 발동 · 20% 확률로 주변 적 85% 피해 + 1.8초 30% 둔화' },
-    ]},
-    { key: 'e_axe_earth', rarity: 'epic',   elem: 'earth', weaponType: 'axe', name: '찬란한 돌도끼', skills: [
-      { id: 'axe_crush', icon: '🪨', name: '바위 찍기', desc: '광산 자동 발동 · 18% 확률로 105% 강타 + 0.7초 기절' },
-    ]},
-    { key: 'l_axe_fire',  rarity: 'legend', elem: 'fire',  weaponType: 'axe', name: '화염이 깃든 도끼', skills: [
-      { id: 'axe_hell_whirl', icon: '🔥', name: '업화의 회오리', desc: '광산 자동 발동 · 24% 확률로 광역 130% 화염 회오리 피해' },
-      { id: 'flame_burn',     icon: '🌋', name: '불꽃 화상', desc: '광산 자동 발동 · 적중 시 3초간 초당 공격력의 30% 지속 화상 피해' },
-    ]},
-    { key: 'l_axe_water', rarity: 'legend', elem: 'water', weaponType: 'axe', name: '빙하가 깃든 도끼', skills: [
-      { id: 'axe_glacier_slam', icon: '🧊', name: '빙하 분쇄', desc: '광산 자동 발동 · 22% 확률로 광역 115% 피해 + 1.1초 완전 빙결' },
-      { id: 'ice_shards',       icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 적중 시 주변 다른 적 2명에게 공격력의 55% 냉기 연쇄' },
-    ]},
-    { key: 'l_axe_earth', rarity: 'legend', elem: 'earth', weaponType: 'axe', name: '대지의 기운이 깃든 도끼', skills: [
-      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 대지 가르기', desc: '광산 자동 발동 · 22% 확률로 최대 체력 2.2% 고정 피해 + 100% 충격파' },
-      { id: 'earth_shatter',   icon: '🔨', name: '대지의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
+    { key: 'l_axe_iron', rarity: 'legend', elem: 'none', weaponType: 'axe', name: '전설의 쇠도끼', skills: [
+      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 22% 확률로 최대 체력 2.2% 고정 피해 + 100% 충격파' },
+      { id: 'earth_shatter',   icon: '🔨', name: '강철의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
@@ -1588,26 +1572,31 @@
       ? { dark: '#2e1065', mid: '#7c3aed', bright: '#ddd6fe', gem: '#c084fc', glow: '#8b5cf6' }
       : { dark: '#44403c', mid: '#a8a29e', bright: '#fde68a', gem: '#4ade80', glow: '#eab308' };
 
-    // ---- AXE artwork (Normal single blade -> Epic double blade -> Legend mythic battle-axe!) ----
+    // ---- IRON AXE artwork (forged steel palette: Normal single blade -> Epic double blade -> Legend golden-trimmed war-axe!) ----
     if (def.weaponType === 'axe') {
-      const aura = legendEvoLayers(lv, pal, elem);
+      const ironPal = rarity === 'legend'
+        ? { dark: '#1e293b', mid: '#94a3b8', bright: '#fef08a', gem: '#facc15', glow: '#facc15' }
+        : (rarity === 'epic'
+          ? { dark: '#334155', mid: '#cbd5e1', bright: '#e0f2fe', gem: '#c084fc', glow: '#c084fc' }
+          : { dark: '#334155', mid: '#94a3b8', bright: '#f1f5f9', gem: '#cbd5e1', glow: '#94a3b8' });
+      const aura = legendEvoLayers(lv, ironPal, 'light');
       const isDouble = rarity !== 'normal';
       return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" style="${aura.style || ''}">
         ${aura.back}
         <g transform="rotate(-38 32 32)">
           <!-- Heavy war-axe handle -->
           <rect x="29" y="13" width="6" height="45" rx="2.5" fill="${rarity==='legend'?'#451a03':'#5c3a21'}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M29 36 H35 M29 44 H35 M29 52 H35" stroke="${pal.bright}" stroke-width="1.2" opacity="0.6"/>
-          <!-- Right crescent blade -->
-          <path d="M34 15 Q52 10 53 26 Q52 40 34 34 L34 29 Q44 31 44 25 Q44 19 34 20 Z" fill="${pal.mid}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M47 14 Q52 24 47 34" stroke="${pal.bright}" stroke-width="2.1" stroke-linecap="round" opacity="0.88"/>
-          <!-- Left blade (Epic & Legend double-axe!) -->
-          ${isDouble ? `<path d="M30 15 Q12 10 11 26 Q12 40 30 34 L30 29 Q20 31 20 25 Q20 19 30 20 Z" fill="${pal.mid}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M17 14 Q12 24 17 34" stroke="${pal.bright}" stroke-width="2.1" stroke-linecap="round" opacity="0.88"/>` : `<path d="M29 20 L22 25 L29 29 Z" fill="${pal.dark}" stroke="#14110f" stroke-width="1.5"/>`}
+          <path d="M29 36 H35 M29 44 H35 M29 52 H35" stroke="${ironPal.bright}" stroke-width="1.2" opacity="0.6"/>
+          <!-- Right steel crescent blade -->
+          <path d="M34 15 Q52 10 53 26 Q52 40 34 34 L34 29 Q44 31 44 25 Q44 19 34 20 Z" fill="${ironPal.mid}" stroke="#14110f" stroke-width="1.8"/>
+          <path d="M47 14 Q52 24 47 34" stroke="${ironPal.bright}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>
+          <!-- Left steel blade (Epic & Legend double-axe!) -->
+          ${isDouble ? `<path d="M30 15 Q12 10 11 26 Q12 40 30 34 L30 29 Q20 31 20 25 Q20 19 30 20 Z" fill="${ironPal.mid}" stroke="#14110f" stroke-width="1.8"/>
+          <path d="M17 14 Q12 24 17 34" stroke="${ironPal.bright}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>` : `<path d="M29 20 L22 25 L29 29 Z" fill="${ironPal.dark}" stroke="#14110f" stroke-width="1.5"/>`}
           <!-- Center collar + core gem -->
-          <rect x="26.5" y="17" width="11" height="15" rx="3" fill="${pal.dark}" stroke="${rarity==='legend'?'#fef08a':'#14110f'}" stroke-width="1.7"/>
-          <polygon points="32,19 36,24.5 32,30 28,24.5" fill="${pal.gem}" stroke="#14110f" stroke-width="1.2"/>
-          ${rarity==='legend' ? `<polygon points="32,4 36,15 28,15" fill="${pal.bright}" stroke="#14110f" stroke-width="1.4"/>` : ''}
+          <rect x="26.5" y="17" width="11" height="15" rx="3" fill="${ironPal.dark}" stroke="${rarity==='legend'?'#fef08a':'#14110f'}" stroke-width="1.7"/>
+          <polygon points="32,19 36,24.5 32,30 28,24.5" fill="${ironPal.gem}" stroke="#14110f" stroke-width="1.2"/>
+          ${rarity==='legend' ? `<polygon points="32,4 36,15 28,15" fill="${ironPal.bright}" stroke="#14110f" stroke-width="1.4"/>` : ''}
         </g>
         ${aura.front}
       </svg>`;
@@ -2463,12 +2452,21 @@
       SLOTS.forEach(s => s.minerId = null);
       const rawW = JSON.parse(safeGet('fd_weapons', '[]'));
       if (Array.isArray(rawW) && rawW.length > 0) {
-        weapons = rawW.slice(0, MAX_WEAPONS).map(item => ({
-          id: Number(item.id) || nextWId++,
-          defKey: SWORD_BY_KEY[item.defKey] ? item.defKey : 'n_fire',
-          level: Math.max(0, Math.min(20, Number(item.level) || 0)),
-          cooldown: 0,
-        }));
+        const mapOldAxe = (k) => {
+          if (k === 'n_axe_fire' || k === 'n_axe_water' || k === 'n_axe_earth') return 'n_axe_iron';
+          if (k === 'e_axe_fire' || k === 'e_axe_water' || k === 'e_axe_earth') return 'e_axe_iron';
+          if (k === 'l_axe_fire' || k === 'l_axe_water' || k === 'l_axe_earth') return 'l_axe_iron';
+          return k;
+        };
+        weapons = rawW.slice(0, MAX_WEAPONS).map(item => {
+          const dk = mapOldAxe(item.defKey);
+          return {
+            id: Number(item.id) || nextWId++,
+            defKey: SWORD_BY_KEY[dk] ? dk : 'n_fire',
+            level: Math.max(0, Math.min(20, Number(item.level) || 0)),
+            cooldown: 0,
+          };
+        });
         weapons.forEach(w => { if (w.id >= nextWId) nextWId = w.id + 1; });
       } else {
         weapons = [{ id: nextWId++, defKey: 'n_fire', level: 0, cooldown: 0 }];
