@@ -78,8 +78,8 @@
   const settings = () => Object.assign({
     syncIntervalMs: 90000,
     minSyncGapMs: 15000,
-    rankingCacheTtlMs: 60000,
-    rankingRefreshCooldownMs: 30000,
+    rankingCacheTtlMs: 15000,
+    rankingRefreshCooldownMs: 5000,
     rankingLimit: 10,
     passportCooldownSec: 1200,
     maxGoldJumpPerSync: 500000000
@@ -388,9 +388,9 @@
       const migrated = window.MineGameVersion ? window.MineGameVersion.migrateSaveData(saveObj) : saveObj;
       const rev = parseInt(localStorage.getItem(REV_KEY) || '1', 10) || 1;
       const totalGold = Math.max(0, Number(migrated.fd_total_gold) || 0);
-      const bestWave = Math.max(1, Math.min(30, Number(migrated.fd_best_wave) || 1));
+      const bestWave = Math.max(1, Math.min(999999, Number(migrated.fd_best_wave) || 1));
       const bestLevel = Math.max(0, Math.min(20, Number(migrated.fd_best_level) || 0));
-      const unlockedMine = Math.max(0, Math.min(4, Number(migrated.fd_unlocked_mine) || 0));
+      const unlockedMine = Math.max(0, Math.min(5, Number(migrated.fd_unlocked_mine) || 0));
       const rankingVerified = localStorage.getItem(VERIFIED_KEY) !== '0' && migrated.fd_ranking_verified !== '0';
 
       const payload = {

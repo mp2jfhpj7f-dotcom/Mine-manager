@@ -2008,6 +2008,14 @@
         </div>
       </div>`;
     openModal('🏆 전체 유저 TOP 10', '모든 플레이어의 실시간 순위 TOP 10입니다.', html);
+    if (window.MineCloudService && window.MineCloudService.isReady()) {
+      window.MineCloudService.fetchRankings(true).then(() => {
+        const refreshed = renderRankingListHtml(getLiveRankings());
+        const mBody = document.querySelector('#modal-back .modal .modal-body');
+        const listWrap = mBody && mBody.querySelector('div[style*="overflow-y:auto"]');
+        if (listWrap) listWrap.innerHTML = refreshed;
+      }).catch(() => {});
+    }
   }
   function openResetWithRankingModal(fromTitle) {
     const curTotal = totalGoldEarned;

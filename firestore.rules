@@ -26,7 +26,7 @@ service cloud.firestore {
           !('bestWave' in request.resource.data)
           || (request.resource.data.bestWave is number
               && request.resource.data.bestWave >= 1
-              && request.resource.data.bestWave <= 30)
+              && request.resource.data.bestWave <= 999999)
         )
         && (
           !('bestLevel' in request.resource.data)
@@ -38,7 +38,7 @@ service cloud.firestore {
           !('unlockedMine' in request.resource.data)
           || (request.resource.data.unlockedMine is number
               && request.resource.data.unlockedMine >= 0
-              && request.resource.data.unlockedMine <= 4)
+              && request.resource.data.unlockedMine <= 5)
         )
         && (
           !('nickname' in request.resource.data)
@@ -82,13 +82,13 @@ service cloud.firestore {
         && data.totalGold <= 1000000000000
         && data.bestWave is number
         && data.bestWave >= 1
-        && data.bestWave <= 30
+        && data.bestWave <= 999999
         && data.bestLevel is number
         && data.bestLevel >= 0
         && data.bestLevel <= 20
         && data.unlockedMine is number
         && data.unlockedMine >= 0
-        && data.unlockedMine <= 4
+        && data.unlockedMine <= 5
         && data.updatedAt == request.time;
     }
   }
