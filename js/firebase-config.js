@@ -1,24 +1,19 @@
 /**
  * 광산 매니저 - Firebase Spark (무료 요금제) 설정 파일
  * ------------------------------------------------------------------
- * 사용법:
- * 1) Firebase 콘솔(https://console.firebase.google.com)에서 프로젝트 생성 (Spark 무료 요금제)
- * 2) [프로젝트 설정] -> [내 앱] -> 웹 앱(</>) 등록
- * 3) 아래 firebaseConfig 값을 복사해서 붙여 넣으면 즉시 활성화됩니다.
- *
  * 보안 안내:
  * - 아래 값은 브라우저가 어떤 Firebase 프로젝트에 접속할지 알려 주는 공개 식별자입니다.
  * - 관리자 비밀키(Service Account JSON 등)는 절대 이 파일이나 GitHub 저장소에 넣지 마세요.
  * - 실제 데이터 보호는 같은 저장소의 firestore.rules 파일이 담당합니다.
- * - 값이 비어 있으면 자동으로 "기기별 LocalStorage 모드"로 안전하게 동작합니다.
  */
 window.MINE_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBBVjLso0ksHfzB1yWlUTdVCDQBkvz2ZC8",
+  authDomain: "mine-manager-64d90.firebaseapp.com",
+  projectId: "mine-manager-64d90",
+  storageBucket: "mine-manager-64d90.firebasestorage.app",
+  messagingSenderId: "991892968677",
+  appId: "1:991892968677:web:708f2d7a92c983089f700c",
+  measurementId: "G-4S2GYCM3GW"
 };
 
 window.MINE_GAME_SETTINGS = {
