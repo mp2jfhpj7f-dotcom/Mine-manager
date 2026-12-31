@@ -988,7 +988,7 @@
       <div class="mine-battle-head">
         <button class="back-btn" id="btn-mine-back" type="button">← 광산 선택</button>
         <div class="battle-mine-title" id="battle-mine-title">토파즈 광산</div>
-        <span style="font-family:var(--font-display);font-size:16px;color:#93c5fd;">WAVE <span id="hud-wave">1</span>/30</span>
+        <span style="font-family:var(--font-display);font-size:16px;color:#93c5fd;">WAVE <span id="hud-wave">1</span>/<span id="hud-wave-max">30</span></span>
       </div>
 
       <div class="battle-subbar">
@@ -1448,6 +1448,7 @@
     { id: 'ruby',    name: '루비 광산',       color: '#fb7185', floorA: '#28181b', floorB: '#211417', pathA: '#3c2429', pathB: '#331e22', hpMult: 69.6,   goldMult: 5.1,  tier: '중급',   maxMiners: 2,  elems: ['fire'] },
     { id: 'emerald', name: '에메랄드 광산',   color: '#34d399', floorA: '#16261f', floorB: '#121f19', pathA: '#223a2f', pathB: '#1c3127', hpMult: 211.2,  goldMult: 9.0,  tier: '상급',   maxMiners: 3,  elems: ['earth', 'water'] },
     { id: 'diamond', name: '다이아몬드 광산', color: '#bae6fd', floorA: '#1c2430', floorB: '#161d27', pathA: '#2c384a', pathB: '#242e3d', hpMult: 1440.0, goldMult: 16.4, tier: '최상급', maxMiners: 3,  elems: ['fire', 'water', 'earth', 'light', 'dark'] },
+    { id: 'neutron', name: '중성자별',       color: '#38bdf8', floorA: '#0b1026', floorB: '#070a19', pathA: '#1c254d', pathB: '#151c3d', hpMult: 4320.0, goldMult: 49.2, tier: '우주',   maxMiners: 1,  endless: true, elems: ['fire', 'water', 'earth', 'light', 'dark'] },
   ];
 
   function gemSvg(color, size = 40) {
@@ -2922,7 +2923,7 @@
       return `<button class="mine-card" type="button" data-mine="${m.id}" data-locked="${locked ? '1' : '0'}" style="border-color:${locked ? 'rgba(255,255,255,0.14)' : m.color + '66'};${locked ? 'opacity:0.55;filter:grayscale(0.65);' : ''}">
         <div>${locked ? '<div style="font-size:32px;line-height:44px;">🔒</div>' : gemSvg(m.color, 44)}</div>
         <div class="mine-name" style="color:${locked ? '#a8a29e' : m.color}">${m.name}</div>
-        <div class="mine-meta">${locked ? `${prevName} 최종보스 처치 시 오픈` : `${m.tier} · 보스 러시 30W`}</div>
+        <div class="mine-meta">${locked ? `${prevName} 최종보스 처치 시 오픈` : (m.endless ? `${m.tier} · 무한 웨이브(∞) · 외계인 10종` : `${m.tier} · 보스 러시 30W`)}</div>
         <div class="mine-meta">체력 x${m.hpMult} · 보상 x${m.goldMult}</div>
         <div class="mine-meta" style="color:${locked ? '#a8a29e' : '#fde68a'};font-weight:700;">👥 최대 배치: ${m.maxMiners}명</div>
         <span class="mine-enter" style="${locked ? 'background:#3f3a36;color:#d6d3d1;' : ''}">${locked ? '잠김' : '입장하기'}</span>
@@ -3612,7 +3613,8 @@
     const allElems = ['fire', 'water', 'earth'];
     waveElem = allElems[Math.floor(Math.random() * allElems.length)];
     // Every wave spawns exactly 1 boss!
-    if (wave === MAX_WAVE) spawnQueue.push('final_boss');
+    const isEndless = !!(currentMine && currentMine.endless);
+    if (!isEndless && wave === MAX_WAVE) spawnQueue.push('final_boss');
     else spawnQueue.push('boss');
     spawnTimer = 0.2;
     renderAll();
@@ -3624,8 +3626,10 @@
     const elemKey = waveElem;
     // Smooth 1-boss-per-wave scaling (milestone boss every 5W, final boss at 30W)
     const scale = Math.pow(1.118, wave - 1);
-    const isFinal = type === 'final_boss' || wave === MAX_WAVE;
+    const isEndless = !!m.endless;
+    const isFinal = !isEndless && (type === 'final_boss' || wave === MAX_WAVE);
     const isMid = !isFinal && (wave % 5 === 0);
+    const alienIdx = isEndless ? ((wave - 1) % 10) : -1;
     const hpMultWave = isFinal ? 2.6 : (isMid ? 1.6 : 1.0);
     const goldMultWave = isFinal ? 2.5 : (isMid ? 1.65 : 1.0);
     const baseHp = 480 * scale * m.hpMult * hpMultWave;
@@ -3643,7 +3647,7 @@
     }
     enemies.push({
       phase: Math.random() * Math.PI * 2,
-      type, elem: elemKey, mineId: m.id, color: m.color,
+      type, elem: elemKey, mineId: m.id, color: m.color, alienIdx,
       x: start[0]*TILE_W+TILE_W/2, y: start[1]*TILE_H+TILE_H/2,
       seg: 0, hp: hpMax, maxHp: hpMax, speed, reward, radius, dmgHp, hitFlash: 0,
       slowTimer: 0, slowPct: 0, stunTimer: 0, burnTimer: 0, burnDps: 0, shatterStacks: 0, divineMarkTimer: 0
@@ -3685,6 +3689,162 @@
       ctx.stroke();
       ctx.restore();
     });
+  }
+
+  // 10 distinct Canvas2D alien sprites for Neutron Star (무한 웨이브)
+  function drawAlienEnemy(x, y, r, idx, t, hitFlash, stroke, lw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = stroke || '#0f172a';
+    ctx.lineWidth = lw || 2.6;
+    const hf = !!hitFlash;
+    const wobble = Math.sin(t * 1.4) * (r * 0.08);
+    const body = (c) => hf ? '#ffffff' : c;
+
+    if (idx === 0) {
+      // 0: 클래식 그레이 외계인
+      ctx.fillStyle = body('#cbd5e1');
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.85);
+      ctx.bezierCurveTo(-r * 0.9, r * 0.35, -r * 0.98, -r * 0.88, 0, -r * 0.95);
+      ctx.bezierCurveTo(r * 0.98, -r * 0.88, r * 0.9, r * 0.35, 0, r * 0.85);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.06, r * 0.24, r * 0.34, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(r * 0.34, -r * 0.06, r * 0.24, r * 0.34, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(-r * 0.30, -r * 0.16, r * 0.07, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.30, -r * 0.16, r * 0.07, 0, Math.PI * 2); ctx.fill();
+    } else if (idx === 1) {
+      // 1: UFO 비행접시 침략자
+      ctx.fillStyle = body('rgba(125,211,252,0.75)');
+      ctx.beginPath(); ctx.arc(0, -r * 0.12, r * 0.56, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = body('#4ade80');
+      ctx.beginPath(); ctx.arc(0, -r * 0.26, r * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.arc(-r * 0.09, -r * 0.29, r * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.09, -r * 0.29, r * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = body('#64748b');
+      ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 0.98, r * 0.34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      [-0.56, -0.18, 0.18, 0.56].forEach((ox, i) => {
+        ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#f43f5e';
+        ctx.beginPath(); ctx.arc(r * ox, r * 0.16, r * 0.09, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (idx === 2) {
+      // 2: 외눈 사이클롭스 슬라임
+      ctx.strokeStyle = body('#34d399'); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-r * 0.25, -r * 0.65); ctx.lineTo(-r * 0.45, -r * 1.15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * 0.25, -r * 0.65); ctx.lineTo(r * 0.45, -r * 1.15); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(-r * 0.45, -r * 1.15, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.45, -r * 1.15, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = stroke || '#0f172a'; ctx.lineWidth = lw || 2.6;
+      ctx.fillStyle = body('#10b981');
+      ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.86, r * 0.72, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(Math.sin(t) * r * 0.06, -r * 0.06, r * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.arc(Math.sin(t) * r * 0.06, -r * 0.06, r * 0.08, 0, Math.PI * 2); ctx.fill();
+    } else if (idx === 3) {
+      // 3: 문어형 크라켄 외계인
+      ctx.fillStyle = body('#a855f7');
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.ellipse(i * r * 0.28, r * 0.56 + (i % 2 === 0 ? wobble : -wobble), r * 0.14, r * 0.36, i * 0.15, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(0, -r * 0.16, r * 0.74, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      [-0.3, 0, 0.3].forEach((ox, i) => {
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(ox * r, -r * (i === 1 ? 0.36 : 0.08), r * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#020617';
+        ctx.beginPath(); ctx.arc(ox * r, -r * (i === 1 ? 0.36 : 0.08), r * 0.06, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (idx === 4) {
+      // 4: 로봇 메카 에일리언
+      ctx.strokeStyle = body('#38bdf8'); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.72); ctx.lineTo(0, -r * 1.18); ctx.stroke();
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, -r * 1.2, r * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = stroke || '#0f172a'; ctx.lineWidth = lw || 2.6;
+      ctx.fillStyle = body('#475569');
+      ctx.beginPath(); ctx.roundRect(-r * 0.76, -r * 0.72, r * 1.52, r * 1.38, r * 0.22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(-r * 0.56, -r * 0.34, r * 1.12, r * 0.34, r * 0.08); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(-r * 0.28 + Math.sin(t * 2) * r * 0.08, -r * 0.17, r * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.28 + Math.sin(t * 2) * r * 0.08, -r * 0.17, r * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-r * 0.36, r * 0.2, r * 0.72, r * 0.16);
+    } else if (idx === 5) {
+      // 5: 뿔 달린 화성 전사
+      ctx.fillStyle = body('#fde68a');
+      ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.56); ctx.lineTo(-r * 0.85, -r * 1.22); ctx.lineTo(-r * 0.12, -r * 0.74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * 0.45, -r * 0.56); ctx.lineTo(r * 0.85, -r * 1.22); ctx.lineTo(r * 0.12, -r * 0.74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = body('#e11d48');
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.moveTo(-r * 0.48, -r * 0.22); ctx.lineTo(-r * 0.14, -r * 0.04); ctx.lineTo(-r * 0.48, r * 0.06); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.48, -r * 0.22); ctx.lineTo(r * 0.14, -r * 0.04); ctx.lineTo(r * 0.48, r * 0.06); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(-r * 0.26, r * 0.34); ctx.lineTo(-r * 0.14, r * 0.54); ctx.lineTo(-r * 0.02, r * 0.34); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.02, r * 0.34); ctx.lineTo(r * 0.14, r * 0.54); ctx.lineTo(r * 0.26, r * 0.34); ctx.closePath(); ctx.fill();
+    } else if (idx === 6) {
+      // 6: 결정체 별빛 정령
+      ctx.save(); ctx.rotate(t * 0.5);
+      ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.12, r * 0.34, 0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = body('#22d3ee');
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.98); ctx.lineTo(r * 0.72, 0); ctx.lineTo(0, r * 0.94); ctx.lineTo(-r * 0.72, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.arc(0, -r * 0.08, r * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.arc(0, -r * 0.08, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (idx === 7) {
+      // 7: 삼안 박쥐형 외계인
+      ctx.fillStyle = body('#312e81');
+      ctx.beginPath(); ctx.moveTo(-r * 0.45, 0); ctx.lineTo(-r * 1.24, -r * 0.48 + wobble); ctx.lineTo(-r * 0.96, r * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * 0.45, 0); ctx.lineTo(r * 1.24, -r * 0.48 - wobble); ctx.lineTo(r * 0.96, r * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = body('#6366f1');
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      [[-0.26, -0.06], [0.26, -0.06], [0, -0.34]].forEach(([ox, oy]) => {
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(ox * r, oy * r, r * 0.13, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (idx === 8) {
+      // 8: 행성 고리 괴물
+      ctx.fillStyle = body('#f59e0b');
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = body('#fde68a'); ctx.lineWidth = Math.max(4, r * 0.16);
+      ctx.beginPath(); ctx.ellipse(0, r * 0.06, r * 1.08, r * 0.28, -0.25, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = stroke || '#0f172a'; ctx.lineWidth = lw || 2.2;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -r * 0.14, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(0, -r * 0.14, r * 0.13, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 9: 펄서 네뷸라 제왕
+      const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.25);
+      g.addColorStop(0, hf ? '#ffffff' : '#f0abfc');
+      g.addColorStop(0.55, hf ? '#e2e8f0' : '#4c1d95');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = body('#7e22ce');
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + t * 0.3;
+        const rr = i % 2 === 0 ? r * 0.92 : r * 0.58;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-r * 0.32, -r * 0.08, r * 0.64, r * 0.16);
+      ctx.fillRect(-r * 0.08, -r * 0.32, r * 0.16, r * 0.64);
+    }
+    ctx.restore();
   }
 
   function drawGemBody(x, y, r, mineId, fillColor, strokeColor, lw) {
@@ -4424,11 +4584,15 @@
         ctx.beginPath(); ctx.arc(en.x, drawY, r * 1.68, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Gem body
+      // Alien body (Neutron Star: 10 unique shapes!) or Gem body
       const fill = en.hitFlash > 0 ? '#ffffff' : (en.stunTimer > 0 ? '#bae6fd' : en.color);
       const stroke = en.burnTimer > 0 ? '#fb923c' : (en.shatterStacks > 0 ? '#facc15' : (isFinal ? '#f0abfc' : (isBoss ? '#fda4af' : '#14110f')));
       const lw = isBoss ? 3.5 : ((en.burnTimer > 0 || en.shatterStacks > 0) ? 3 : 2.3);
-      drawGemBody(en.x, drawY, r, mid, fill, stroke, lw);
+      if (mid === 'neutron') {
+        drawAlienEnemy(en.x, drawY, r, Number.isInteger(en.alienIdx) && en.alienIdx >= 0 ? en.alienIdx : 0, walkPhase, en.hitFlash > 0, stroke, lw);
+      } else {
+        drawGemBody(en.x, drawY, r, mid, fill, stroke, lw);
+      }
 
       // Unique gem personality props (for normal sprites!)
       if (!isBoss) {
@@ -4465,7 +4629,7 @@
       }
 
       // Boss crown/horns + fierce glowing eyes & grin
-      if (isBoss) {
+      if (isBoss && mid !== 'neutron') {
         ctx.fillStyle = isFinal ? '#e879f9' : '#facc15';
         ctx.strokeStyle = '#14110f'; ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -5216,7 +5380,7 @@
         if (goldChanged) updateHud();
 
         if (spawnQueue.length === 0 && enemies.length === 0 && waveActive) {
-          if (wave >= MAX_WAVE) {
+          if (!(currentMine && currentMine.endless) && wave >= MAX_WAVE) {
             bestWave = Math.max(bestWave, MAX_WAVE);
             safeSet('fd_best_wave', bestWave);
             const clearedMine = currentMine;
@@ -5306,6 +5470,8 @@
     const hpEl = document.getElementById('hud-hp');
     if (hpEl) hpEl.textContent = hp;
     document.getElementById('hud-wave').textContent = wave;
+    const wMaxEl = document.getElementById('hud-wave-max');
+    if (wMaxEl) wMaxEl.textContent = (currentMine && currentMine.endless) ? '∞' : '30';
   }
 
   const RARITY_ORDER = { legend: 3, epic: 2, normal: 1 };
