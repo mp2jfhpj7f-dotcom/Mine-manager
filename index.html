@@ -5274,6 +5274,7 @@
 
             let bestGoal = curS, bestGoalScore = -1e9;
             for (const cand of SLOTS) {
+              if (cand.id !== curS.id && claimedSlotIds.has(cand.id)) continue;
               const cx = cand.c*TILE_W+TILE_W/2, cy = cand.r*TILE_H+TILE_H/2;
               let slotScore = 0;
               // Dual-hand hit bonus: prefer spots where BOTH hands reach the enemy NOW & PREDICTED ahead!
@@ -5314,10 +5315,10 @@
                 targetSlot = bestGoal;
                 unit.moveCooldown = 0.35;
               } else {
-                // Step 1 adjacent pedestal closer to bestGoal (allow overlap so miners never stall or vanish!)
+                // Try stepping 1 adjacent unoccupied pedestal closer to bestGoal (no overlapping!)
                 let bestStep = null, bestStepDist = Math.hypot(bestGoal.c - curS.c, bestGoal.r - curS.r);
                 for (const adj of SLOTS) {
-                  if (adj.id === curS.id) continue;
+                  if (adj.id === curS.id || claimedSlotIds.has(adj.id)) continue;
                   if (Math.hypot(adj.c - curS.c, adj.r - curS.r) <= 1.5) {
                     const nd = Math.hypot(bestGoal.c - adj.c, bestGoal.r - adj.r);
                     if (nd < bestStepDist) { bestStepDist = nd; bestStep = adj; }
