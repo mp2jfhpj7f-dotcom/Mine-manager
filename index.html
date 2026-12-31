@@ -1086,15 +1086,15 @@
         <button class="gacha-btn" id="btn-fuse-star" type="button" style="background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border-color:#fef08a;color:#1c1917;font-weight:900;">합성할 광부를 선택하세요</button>
         <div style="width:100%;height:1px;background:rgba(254,205,211,0.2);margin:4px 0 2px;"></div>
         <div class="gacha-head" style="margin-bottom:0;">
-          <span style="font-size:12px;font-weight:800;color:#fda4af;">✨ 특수: SCV → ??? 홍승호</span>
-          <span style="font-family:var(--font-display);font-size:11.5px;color:#fecdd3;">보유 SCV <span id="shop-scv-count">0</span>/2명</span>
+          <span style="font-size:12px;font-weight:800;color:#fda4af;">✨ 진화: SCV +5 → ??? 홍승호</span>
+          <span style="font-family:var(--font-display);font-size:11.5px;color:#fecdd3;">보유 SCV+5 <span id="shop-scv-count">0</span>/1명</span>
         </div>
         <div class="gacha-rates" style="margin-top:0;">
-          <span class="rate-chip" style="color:#facc15;">재료: SCV 2명</span>
-          <span class="rate-chip" style="color:#fb7185;">성공 30%</span>
-          <span class="rate-chip" style="color:#fca5a5;">실패 70% · 소멸</span>
+          <span class="rate-chip" style="color:#facc15;">재료: SCV +5 (1명)</span>
+          <span class="rate-chip" style="color:#6ee7b7;">확정 진화 100%</span>
+          <span class="rate-chip" style="color:#fde68a;">장착 무기 계승</span>
         </div>
-        <button class="gacha-btn" id="btn-fuse-hong" type="button" style="min-height:40px;font-size:13.5px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">SCV 2명 합성하기 (30%)</button>
+        <button class="gacha-btn" id="btn-fuse-hong" type="button" style="min-height:40px;font-size:13.5px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">SCV +5 진화시키기 → ??? 홍승호</button>
       </div>
     </div>
 
@@ -1142,6 +1142,7 @@
       <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
         <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/20명)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-open-lineup" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(56,189,248,0.6);color:#bae6fd;">📸 라인업</button>
           <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
           <button id="btn-sell-all-normal-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
         </div>
@@ -2844,71 +2845,45 @@
   }
 
   function fuseScvToHong() {
-    const scvs = miners.filter(m => m.typeId === 'scv');
-    if (scvs.length < 2) {
-      openModal('SCV 부족', `홍승호 합성은 SCV가 2명 필요해요!\n(현재 보유 SCV: ${scvs.length}명)`);
+    const scv5s = miners.filter(m => m.typeId === 'scv' && minerStar(m) >= 5);
+    if (scv5s.length < 1) {
+      openModal('진화 조건 미달', '??? 홍승호는 SCV +5 광부가 1명 필요해요!\n상점 광부 합성에서 SCV를 +5까지 올려 주세요.');
       return;
     }
-    // Prefer unequipped SCVs first to protect geared ones
-    const sorted = [...scvs].sort((a, b) => {
-      const aEq = a.weaponIds.filter(x => x !== null).length;
-      const bEq = b.weaponIds.filter(x => x !== null).length;
-      return aEq - bEq;
-    });
-    const targets = sorted.slice(0, 2);
-    const hasWep = targets.some(u => u.weaponIds.some(x => x !== null));
+    const target = scv5s[0];
     const html = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <img src="miner-scv.png" alt="SCV" style="width:58px;height:58px;border-radius:12px;border:2px solid #facc15;object-fit:cover;">
-        <span style="font-size:20px;font-weight:900;color:#fda4af;">+</span>
-        <img src="miner-scv.png" alt="SCV" style="width:58px;height:58px;border-radius:12px;border:2px solid #facc15;object-fit:cover;">
-        <span style="font-size:20px;font-weight:900;color:#fde68a;">→</span>
-        <img src="miner-hong.png" alt="홍승호" style="width:62px;height:62px;border-radius:12px;border:2px solid #fb7185;object-fit:cover;box-shadow:0 0 18px rgba(251,113,133,0.55);">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="miner-img-wrap"><img src="miner-scv.png" alt="SCV" style="width:62px;height:62px;border-radius:12px;border:2px solid #facc15;object-fit:cover;"><span class="miner-star-badge">+5</span></div>
+        <span style="font-size:22px;font-weight:900;color:#fde68a;">→</span>
+        <img src="miner-hong.png" alt="홍승호" style="width:66px;height:66px;border-radius:12px;border:2px solid #fb7185;object-fit:cover;box-shadow:0 0 18px rgba(251,113,133,0.65);">
       </div>
       <div style="font-size:12.5px;color:#fecdd3;text-align:center;line-height:1.5;">
-        성공 확률: <strong style="color:#4ade80;">30% (??? 홍승호 획득)</strong><br>
-        실패 확률: <strong style="color:#fca5a5;">70% (SCV 2명 소멸)</strong>
-        ${hasWep ? '<br><span style="color:#fde68a;">※ 착용 중인 무기는 무기고로 자동 반환됩니다.</span>' : ''}
+        진화 확률: <strong style="color:#4ade80;">100% 확정 진화 (??? 홍승호)</strong><br>
+        <span style="color:#fde68a;">※ 장착 중인 무기와 배치 자리는 그대로 계승됩니다!</span>
       </div>
-      <button type="button" id="btn-confirm-fuse-hong" class="gacha-btn" style="width:100%;min-height:42px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">⚗️ 지금 합성하기!</button>
+      <button type="button" id="btn-confirm-fuse-hong" class="gacha-btn" style="width:100%;min-height:42px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">🌟 지금 진화시키기!</button>
     </div>`;
-    openModal('⚗️ SCV 2명 합성', '합성에 성공하면 ??? 홍승호가 탄생합니다!', html);
+    openModal('✨ SCV +5 확정 진화', '??? 홍승호의 진정한 형태가 깨어납니다!', html);
     document.getElementById('modal-btn').textContent = '취소';
     const cfBtn = document.getElementById('btn-confirm-fuse-hong');
     if (cfBtn) {
       cfBtn.addEventListener('click', () => {
-        const ids = new Set(targets.map(t => t.id));
-        targets.forEach(t => unplaceMiner(t.id));
-        miners = miners.filter(m => !ids.has(m.id));
-        const ok = Math.random() < 0.30;
-        if (ok) {
-          const hong = MINER_BY_ID['hong'];
-          const newUnit = { id: nextMId++, typeId: 'hong', weaponIds: [null, null], slotId: null };
-          miners.push(newUnit);
-          selectedMinerId = newUnit.id;
-          const emptySlot = SLOTS.find(s => s.minerId === null);
-          if (emptySlot) placeMinerOnSlot(newUnit.id, emptySlot.id);
-          playSfx('mythic');
-          triggerScreenShake(true);
-          triggerVibrate([80, 40, 120, 40, 180]);
-          openModal(
-            '🌟 합성 대성공!! ??? 홍승호 강림!!',
-            `30%의 기적을 뚫었습니다!\n공격속도 ${hong.spdMult}배 · 무기 최대 2자루 장착`,
-            `<img src="${hong.img}" alt="${hong.name}">`
-          );
-          document.getElementById('modal-back').classList.add('mythic-fx');
-        } else {
-          if (!getMinerUnit(selectedMinerId)) selectedMinerId = miners.length ? miners[0].id : null;
-          playSfx('break');
-          triggerScreenShake(true);
-          openModal(
-            '💥 합성 실패...',
-            '아쉽습니다... 70% 확률로 SCV 2명이 연기처럼 사라졌습니다.',
-            `<div style="display:flex;align-items:center;gap:12px;filter:grayscale(0.9) opacity(0.55);"><img src="miner-scv.png" style="width:74px;height:74px;border-radius:12px;border:2px solid #ef4444;"><img src="miner-scv.png" style="width:74px;height:74px;border-radius:12px;border:2px solid #ef4444;"></div>`
-          );
-        }
+        const hong = MINER_BY_ID['hong'];
+        target.typeId = 'hong';
+        target.star = 0;
+        selectedMinerId = target.id;
+        playSfx('mythic');
+        triggerScreenShake(true);
+        triggerVibrate([80, 40, 120, 40, 180]);
+        openModal(
+          '🌟 진화 완료!! ??? 홍승호 강림!!',
+          `SCV +5가 ??? 홍승호로 진화했어요!\n공격속도 ${hong.spdMult}배 · 무기 최대 2자루 장착 그대로 계승!`,
+          `<img src="${hong.img}" alt="${hong.name}">`
+        );
+        document.getElementById('modal-back').classList.add('mythic-fx');
         document.getElementById('modal-btn').textContent = '확인';
         saveProgress();
+        if (typeof flushServerSave === 'function') flushServerSave('hong_evolve', true);
         renderAll();
       });
     }
@@ -6068,7 +6043,7 @@
         <span class="codex-badge" style="color:${m.rankColor}">${m.rank}</span>
         <span style="font-family:var(--font-display);font-size:14px;">${m.name}</span>
         <span style="font-size:11px;color:var(--ok);font-weight:700;">공속 ${m.spdMult}배</span>
-        <span style="font-size:10px;color:${m.rate > 0 ? 'var(--text-dim)' : '#fda4af'};">${m.rate > 0 ? `확률 ${m.rate}%` : 'SCV 2명 합성 (30%)'}</span>
+        <span style="font-size:10px;color:${m.rate > 0 ? 'var(--text-dim)' : '#fda4af'};">${m.rate > 0 ? `확률 ${m.rate}%` : 'SCV +5 확정 진화'}</span>
         ${m.secretSkills && !miners.some(u => u.typeId === m.id)
           ? `<div style="margin-top:5px;padding:6px;border-radius:7px;background:rgba(251,113,133,0.12);border:1px dashed rgba(251,113,133,0.45);width:100%;text-align:center;font-size:12px;font-weight:900;color:#fda4af;letter-spacing:2px;">???</div>`
           : (m.skills && m.skills.length ? `<div style="margin-top:4px;display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;font-size:9.5px;color:#fef08a;line-height:1.25;">${m.skills.map(sk => `<div>${sk.icon} <strong>${sk.name}</strong><br><span style="color:#d6d3d1;">${sk.desc}</span></div>`).join('')}</div>` : '')}
@@ -6195,11 +6170,11 @@
     document.getElementById('btn-draw-miner').disabled = gold < 10000 || miners.length >= MAX_MINERS;
     const dm10 = document.getElementById('btn-draw-miner-10');
     if (dm10) dm10.disabled = gold < 100000 || miners.length + 10 > MAX_MINERS;
-    const scvCnt = miners.filter(m => m.typeId === 'scv').length;
+    const scv5Cnt = miners.filter(m => m.typeId === 'scv' && minerStar(m) >= 5).length;
     const scvEl = document.getElementById('shop-scv-count');
-    if (scvEl) scvEl.textContent = scvCnt;
+    if (scvEl) scvEl.textContent = scv5Cnt;
     const fuseBtn = document.getElementById('btn-fuse-hong');
-    if (fuseBtn) fuseBtn.disabled = scvCnt < 2;
+    if (fuseBtn) fuseBtn.disabled = scv5Cnt < 1;
     renderMinerFusePanel();
 
     const waveBtn = document.getElementById('btn-wave');
@@ -6419,6 +6394,55 @@
   if (openRankBtn) openRankBtn.addEventListener('click', openRankingModal);
   document.getElementById('btn-forge').addEventListener('click', startEnhance);
   document.getElementById('btn-sell').addEventListener('click', sellSelected);
+  const openLineupBtn = document.getElementById('btn-open-lineup');
+  function openLineupModal() {
+    const mineName = (MINES[unlockedMineIdx] || MINES[0]).name;
+    const wShort = (wid) => {
+      const w = wid ? getWeapon(wid) : null;
+      if (!w) return '-';
+      const d = SWORD_BY_KEY[w.defKey];
+      if (!d) return '-';
+      const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
+      return `${em}+${w.level} ${d.name}`;
+    };
+    const minerCards = getSortedMiners().map(u => {
+      const mt = minerType(u);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid ${mt.rankColor}66;">` +
+        `<span class="miner-img-wrap" style="flex-shrink:0;"><img src="${mt.img}" alt="${mt.name}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">${minerStarBadgeHtml(u)}</span>` +
+        `<div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;font-size:11px;">` +
+          `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><strong style="color:${mt.rankColor};font-size:10px;">${mt.rank}</strong><strong style="color:#fff8ea;font-size:12px;">${mt.name}</strong><span style="color:#6ee7b7;font-size:10px;">공속 ${minerSpdMult(u)}배</span></div>` +
+          `<div style="color:#fde68a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">왼: ${wShort(u.weaponIds[1])}</div>` +
+          `<div style="color:#fde68a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">오: ${wShort(u.weaponIds[0])}</div>` +
+        `</div></div>`;
+    }).join('');
+    const weaponCards = getSortedWeapons().map(w => {
+      const def = SWORD_BY_KEY[w.defKey] || SWORD_CATALOG[0];
+      const rar = SWORD_RARITY[def.rarity];
+      const owner = findWeaponOwner(w.id);
+      const ownerTag = owner ? `${minerType(owner).name}${minerStar(owner) > 0 ? `+${minerStar(owner)}` : ''}` : '미장착';
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid ${rar.color}88;text-align:center;">` +
+        `${swordSvg(w, 34)}` +
+        `<div style="font-size:10.5px;font-weight:800;color:${rar.color};">+${w.level}</div>` +
+        `<div style="font-size:9.5px;color:#fff8ea;line-height:1.15;word-break:keep-all;">${def.name}</div>` +
+        `<div style="font-size:8.5px;color:${owner ? '#6ee7b7' : '#94a3b8'};">${ownerTag}</div>` +
+        `</div>`;
+    }).join('');
+    const html = `<div style="display:flex;flex-direction:column;gap:12px;width:100%;max-height:68vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;">` +
+      `<div style="padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);font-size:11.5px;color:#e0f2fe;line-height:1.45;text-align:center;">` +
+        `<strong>${(playerNickname || '플레이어').replace(/</g, '&lt;')}</strong> · ${mineName} · 최고 W${bestWave}<br>` +
+        `누적 <strong>${totalGoldEarned.toLocaleString()}G</strong> · 광부 <strong>${miners.length}명</strong> · 무기 <strong>${weapons.length}자루</strong>` +
+      `</div>` +
+      `<div style="text-align:left;"><div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px;">⛏️ 보유 광부 (${miners.length}명)</div>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;">${minerCards}</div></div>` +
+      `<div style="text-align:left;"><div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:6px;">⚔️ 보유 무기 (${weapons.length}자루)</div>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;">${weaponCards}</div></div>` +
+      `</div>`;
+    openModal('📸 내 라인업 전체 보기', '보유 중인 모든 광부와 무기를 한눈에!', html);
+    document.querySelector('#modal-back .modal')?.classList.add('codex-modal');
+    document.getElementById('modal-btn').textContent = '닫기';
+  }
+  if (openLineupBtn) openLineupBtn.addEventListener('click', openLineupModal);
+
   const prioBtn = document.getElementById('btn-priority-order');
   function openPriorityModal() {
     priorityOrder = priorityOrder.filter(id => miners.some(m => m.id === id)).slice(0, 10);
