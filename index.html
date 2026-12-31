@@ -560,6 +560,35 @@
   .miner-card .m-rank { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,0.45); }
   .miner-card .m-name { font-family: var(--font-display); font-size: 15px; line-height: 1.1; color: var(--text); }
   .miner-card .m-spd { font-size: 11px; color: var(--ok); font-weight: 700; }
+  .miner-img-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .miner-star-badge {
+    position: absolute; right: -4px; bottom: -3px;
+    padding: 1px 5px; border-radius: 999px;
+    background: linear-gradient(180deg, #facc15 0%, #b45309 100%);
+    border: 1px solid #fef9c3; color: #1c1917;
+    font-family: var(--font-display); font-size: 10px; font-weight: 900; line-height: 1.15;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.75); pointer-events: none; z-index: 3;
+  }
+  .fuse-target-list {
+    display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding: 2px 1px 4px; width: 100%;
+  }
+  .fuse-tbtn {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px; border-radius: 10px;
+    border: 1.5px solid rgba(251,113,133,0.35); background: rgba(0,0,0,0.3);
+    color: var(--text); font-size: 11.5px; cursor: pointer; text-align: left;
+  }
+  .fuse-tbtn.active {
+    border-color: #facc15; background: rgba(250,204,21,0.16);
+    box-shadow: 0 0 10px rgba(250,204,21,0.28);
+  }
+  .fuse-preview {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 10px;
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(254,205,211,0.28);
+    font-size: 12px; color: #f5ede2; flex-wrap: wrap;
+  }
   .miner-card .m-eq { position: absolute; top: 5px; left: 6px; font-size: 10px; font-weight: 800; background: var(--ok); color: #14110f; border-radius: 99px; padding: 1px 6px; }
   .miner-card .m-fire {
     position: absolute; top: 5px; right: 5px;
@@ -1045,15 +1074,27 @@
 
       <div class="gacha-box" style="border-color:rgba(251,113,133,0.65);background:linear-gradient(180deg,rgba(76,17,36,0.45) 0%,rgba(28,18,22,0.85) 100%);">
         <div class="gacha-head">
-          <span class="gacha-title" style="color:#fda4af;">⚗️ SCV 합성</span>
-          <span style="font-family:var(--font-display);color:#fecdd3;">보유 SCV <span id="shop-scv-count">0</span>/2명</span>
+          <span class="gacha-title" style="color:#fda4af;">⚗️ 광부 합성</span>
+          <span style="font-family:var(--font-display);font-size:12px;color:#fecdd3;">레어 이상 · 최대 +5</span>
         </div>
         <div class="gacha-rates">
-          <span class="rate-chip" style="color:#facc15;">재료: SCV 2명</span>
-          <span class="rate-chip" style="color:#fb7185;">성공 30% · ??? 홍승호</span>
-          <span class="rate-chip" style="color:#fca5a5;">실패 70% · SCV 2명 소멸</span>
+          <span class="rate-chip" style="color:#facc15;">+1: 같은 광부 1명 ~ +5: 5명</span>
+          <span class="rate-chip" style="color:#6ee7b7;">+1마다 공속 +0.1배</span>
         </div>
-        <button class="gacha-btn" id="btn-fuse-hong" type="button" style="background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">SCV 2명 합성하기 (30%)</button>
+        <div id="shop-fuse-targets" class="fuse-target-list"></div>
+        <div id="shop-fuse-preview" class="fuse-preview" style="display:none;"></div>
+        <button class="gacha-btn" id="btn-fuse-star" type="button" style="background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border-color:#fef08a;color:#1c1917;font-weight:900;">합성할 광부를 선택하세요</button>
+        <div style="width:100%;height:1px;background:rgba(254,205,211,0.2);margin:4px 0 2px;"></div>
+        <div class="gacha-head" style="margin-bottom:0;">
+          <span style="font-size:12px;font-weight:800;color:#fda4af;">✨ 특수: SCV → ??? 홍승호</span>
+          <span style="font-family:var(--font-display);font-size:11.5px;color:#fecdd3;">보유 SCV <span id="shop-scv-count">0</span>/2명</span>
+        </div>
+        <div class="gacha-rates" style="margin-top:0;">
+          <span class="rate-chip" style="color:#facc15;">재료: SCV 2명</span>
+          <span class="rate-chip" style="color:#fb7185;">성공 30%</span>
+          <span class="rate-chip" style="color:#fca5a5;">실패 70% · 소멸</span>
+        </div>
+        <button class="gacha-btn" id="btn-fuse-hong" type="button" style="min-height:40px;font-size:13.5px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);border-color:#fecdd3;color:#fff8ea;">SCV 2명 합성하기 (30%)</button>
       </div>
     </div>
 
@@ -1759,6 +1800,13 @@
 
   function getMinerUnit(id) { return miners.find(m => m.id === id) || null; }
   function minerType(unit) { return MINER_BY_ID[unit ? unit.typeId : 'daily'] || MINERS[0]; }
+  function minerStar(unit) { return Math.max(0, Math.min(5, Number(unit && unit.star) || 0)); }
+  function minerSpdMult(unit) { return +(minerType(unit).spdMult + minerStar(unit) * 0.1).toFixed(1); }
+  function minerStarBadgeHtml(unit) {
+    const s = minerStar(unit);
+    return s > 0 ? `<span class="miner-star-badge">+${s}</span>` : '';
+  }
+  let selectedFuseMinerId = null;
   function activeMiner() {
     const u = getMinerUnit(selectedMinerId) || miners[0];
     return minerType(u);
@@ -1782,7 +1830,7 @@
     const dmg = Math.round((20 * rar.dmgMult * ec.dmgMult) * Math.pow(1.255, lv) + lv * 3);
     const baseSpd = (1.55 + lv * 0.04) * ec.spdMult;
     const unit = ownerUnit || findWeaponOwner(w.id);
-    const spdMult = unit ? minerType(unit).spdMult : 1.0;
+    const spdMult = unit ? minerSpdMult(unit) : 1.0;
     const speed = +(baseSpd * spdMult).toFixed(2);
     const baseSwordRange = (145 + Math.min(lv, 20) * 2.25) * 1.5; // +0: ~218px, +20: 285px (1.5x)
     const range = def.weaponType === 'spear' ? ((155 + Math.min(lv, 20) * 2.5) * 1.5) : baseSwordRange; // Spear: +0: ~233px, +20: ~308px (1.5x)
@@ -2207,7 +2255,7 @@
       fd_selected_weapon: selectedWeaponId === null ? '' : String(selectedWeaponId),
       fd_selected_miner: selectedMinerId === null ? '' : String(selectedMinerId),
       fd_weapons: JSON.stringify(weapons.map(w => ({ id: w.id, defKey: w.defKey, level: w.level }))),
-      fd_miner_list: JSON.stringify(miners.map(m => ({ id: m.id, typeId: m.typeId, weaponIds: m.weaponIds, slotId: m.slotId }))),
+      fd_miner_list: JSON.stringify(miners.map(m => ({ id: m.id, typeId: m.typeId, weaponIds: m.weaponIds, slotId: m.slotId, star: minerStar(m) }))),
       fd_current_mine: currentMine ? currentMine.id : '',
       fd_active_tab: activeTab,
       fd_item_protect: String(itemProtectCount),
@@ -2384,7 +2432,7 @@
               if (sl && sl.minerId === null) sl.minerId = id;
               else slotId = null;
             }
-            return { id, typeId, weaponIds: wIds, slotId };
+            return { id, typeId, weaponIds: wIds, slotId, star: Math.max(0, Math.min(5, Number(m.star) || 0)) };
           });
         }
       } else {
@@ -5358,7 +5406,7 @@
     const selUnit = getMinerUnit(selectedMinerId) || miners[0];
     const am = minerType(selUnit);
     document.getElementById('active-miner-pill').innerHTML =
-      `<img src="${am.img}" alt="${am.name}"><span><strong>${am.name}</strong> <span style="color:var(--ok);">공속 ${am.spdMult}배 · 쌍수</span></span>`;
+      `<span class="miner-img-wrap"><img src="${am.img}" alt="${am.name}">${minerStarBadgeHtml(selUnit)}</span><span><strong>${am.name}${minerStar(selUnit) > 0 ? ` +${minerStar(selUnit)}` : ''}</strong> <span style="color:var(--ok);">공속 ${minerSpdMult(selUnit)}배 · 쌍수</span></span>`;
     const we = ELEMS[waveElem] || ELEMS.earth;
     document.getElementById('wave-elem-pill').textContent = waveActive ? `${we.emoji} ${we.label}` : '보스 러시 · 30W';
 
@@ -5540,10 +5588,10 @@
           ${prioBadge}
           ${eq && prioIdx < 0 ? '<span class="m-eq">출전</span>' : ''}
           ${miners.length>1 && !priorityPickMode ? `<button class="m-fire" type="button" data-fire="${u.id}">해고+${mt.refund}G</button>` : ''}
-          <img src="${mt.img}" alt="${mt.name}">
+          <div class="miner-img-wrap"><img src="${mt.img}" alt="${mt.name}">${minerStarBadgeHtml(u)}</div>
           <span class="m-rank" style="color:${mt.rankColor}">${mt.rank}</span>
           <span class="m-name">${mt.name}</span>
-          <span class="m-spd">공속 ${mt.spdMult}배</span>
+          <span class="m-spd">공속 ${minerSpdMult(u)}배</span>
           <div class="miner-weapons-row">
             <button class="mw-slot ${u.weaponIds[1]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="1" style="padding:3px 4px;min-height:36px;">${weaponHandVisual(u.weaponIds[1], '왼손+', 24)}</button>
             <button class="mw-slot ${u.weaponIds[0]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="0" style="padding:3px 4px;min-height:36px;">${weaponHandVisual(u.weaponIds[0], '오른손+', 24)}</button>
@@ -5868,6 +5916,108 @@
   document.getElementById('btn-open-sword-codex').addEventListener('click', openSwordCodexModal);
   document.getElementById('btn-open-miner-codex').addEventListener('click', openMinerCodexModal);
 
+  function fuseMinerStar() {
+    const target = getMinerUnit(selectedFuseMinerId);
+    if (!target || target.typeId === 'daily') {
+      openModal('대상 선택 필요', '레어 이상 광부를 먼저 선택해 주세요!');
+      return;
+    }
+    const mt = minerType(target);
+    const curStar = minerStar(target);
+    if (curStar >= 5) {
+      openModal('최대 강화', `${mt.name} 광부는 이미 최대 +5예요!`);
+      return;
+    }
+    const need = curStar + 1;
+    const pool = miners
+      .filter(m => m.id !== target.id && m.typeId === target.typeId)
+      .sort((a, b) => {
+        const sDiff = minerStar(a) - minerStar(b);
+        if (sDiff !== 0) return sDiff;
+        const aEq = (a.weaponIds || []).filter(x => x !== null).length;
+        const bEq = (b.weaponIds || []).filter(x => x !== null).length;
+        return aEq - bEq;
+      });
+    if (pool.length < need) {
+      openModal('재료 광부 부족', `${mt.name} +${curStar} → +${curStar + 1} 합성에는 같은 광부 ${need}명이 필요해요!\n(현재 보유 재료: ${pool.length}명)`);
+      return;
+    }
+    const consumed = pool.slice(0, need);
+    const consumedIds = new Set(consumed.map(m => m.id));
+    consumed.forEach(m => {
+      // Unplace and preserve any equipped weapons back in inventory
+      unplaceMiner(m.id);
+      if (Array.isArray(m.weaponIds)) m.weaponIds = [null, null];
+    });
+    miners = miners.filter(m => !consumedIds.has(m.id));
+    priorityOrder = priorityOrder.filter(id => !consumedIds.has(id));
+    target.star = curStar + 1;
+    if (!miners.some(m => m.id === selectedMinerId)) selectedMinerId = target.id;
+    const newSpd = minerSpdMult(target);
+    playSfx('ok');
+    saveProgress();
+    if (typeof flushServerSave === 'function') flushServerSave('miner_fuse', true);
+    renderAll();
+    openModal('✨ 광부 합성 성공!', `[${mt.rank}] ${mt.name} +${curStar} → +${target.star}!\n공격속도 ${newSpd}배 (+0.1배 상승)\n재료 ${need}명의 장착 무기는 무기고로 안전하게 돌려놨어요.`);
+  }
+
+  function renderMinerFusePanel() {
+    const tList = document.getElementById('shop-fuse-targets');
+    const prevEl = document.getElementById('shop-fuse-preview');
+    const btn = document.getElementById('btn-fuse-star');
+    if (!tList || !prevEl || !btn) return;
+    const eligible = getSortedMiners().filter(m => m.typeId !== 'daily');
+    if (eligible.length === 0) {
+      tList.innerHTML = `<div style="font-size:11.5px;color:#bba996;padding:6px 2px;">보유한 레어 이상 광부가 아직 없어요.</div>`;
+      prevEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '레어 이상 광부 필요';
+      btn.onclick = null;
+      return;
+    }
+    if (!selectedFuseMinerId || !eligible.some(m => m.id === selectedFuseMinerId)) {
+      selectedFuseMinerId = eligible[0].id;
+    }
+    tList.innerHTML = eligible.map(u => {
+      const mt = minerType(u);
+      const active = u.id === selectedFuseMinerId;
+      const s = minerStar(u);
+      return `<button type="button" class="fuse-tbtn${active ? ' active' : ''}" data-fuse-id="${u.id}">` +
+        `<span class="miner-img-wrap"><img src="${mt.img}" alt="${mt.name}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;">${minerStarBadgeHtml(u)}</span>` +
+        `<span style="display:flex;flex-direction:column;line-height:1.15;"><strong style="color:${mt.rankColor};font-size:11px;">${mt.name}</strong><span style="font-size:10px;color:#6ee7b7;">공속 ${minerSpdMult(u)}배</span></span>` +
+        `</button>`;
+    }).join('');
+    tList.querySelectorAll('.fuse-tbtn').forEach(el => {
+      el.onclick = () => {
+        selectedFuseMinerId = Number(el.dataset.fuseId);
+        renderMinerFusePanel();
+      };
+    });
+
+    const target = getMinerUnit(selectedFuseMinerId) || eligible[0];
+    const mt = minerType(target);
+    const curStar = minerStar(target);
+    const curSpd = minerSpdMult(target);
+    if (curStar >= 5) {
+      prevEl.style.display = 'flex';
+      prevEl.innerHTML = `<span><strong>${mt.name}</strong> <span style="color:#facc15;font-weight:900;">MAX +5</span></span><span style="color:#6ee7b7;font-weight:800;">공속 ${curSpd}배</span>`;
+      btn.disabled = true;
+      btn.textContent = '✨ 최대 강화(+5) 달성!';
+      btn.onclick = null;
+      return;
+    }
+    const need = curStar + 1;
+    const have = miners.filter(m => m.id !== target.id && m.typeId === target.typeId).length;
+    const nextSpd = +(curSpd + 0.1).toFixed(1);
+    prevEl.style.display = 'flex';
+    prevEl.innerHTML =
+      `<span><strong>${mt.name}</strong> <span style="color:#fde68a;font-weight:800;">+${curStar} → +${curStar + 1}</span> · 재료 <strong style="color:${have >= need ? '#6ee7b7' : '#fca5a5'}">${have}/${need}명</strong></span>` +
+      `<span style="color:#6ee7b7;font-weight:800;">공속 ${curSpd} → ${nextSpd}배</span>`;
+    btn.disabled = have < need;
+    btn.textContent = have >= need ? `⚗️ ${mt.name} +${curStar + 1} 합성하기!` : `재료 부족 (${have}/${need}명)`;
+    btn.onclick = fuseMinerStar;
+  }
+
   function renderAll() {
     updateHud();
     document.getElementById('btn-speed').textContent = `${speedMult}x`;
@@ -5884,6 +6034,7 @@
     if (scvEl) scvEl.textContent = scvCnt;
     const fuseBtn = document.getElementById('btn-fuse-hong');
     if (fuseBtn) fuseBtn.disabled = scvCnt < 2;
+    renderMinerFusePanel();
 
     const waveBtn = document.getElementById('btn-wave');
     waveBtn.disabled = waveActive;
@@ -6382,8 +6533,8 @@
         const eqSummary = (lTag || rTag) ? [lTag, rTag].filter(Boolean).join(' · ') : '미장착 (맨주먹)';
         const active = u.id === selectedForeignMinerId;
         return `<button type="button" class="foreign-mbtn${active ? ' active' : ''}" data-fid="${u.id}" style="text-align:left;">` +
-          `<img src="${mt.img}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;flex-shrink:0;">` +
-          `<span style="display:flex;flex-direction:column;line-height:1.25;"><span>${mt.name}</span><em style="font-style:normal;font-size:10px;color:${(lTag || rTag) ? '#fde68a' : '#94a3b8'};font-weight:700;">${eqSummary}</em></span></button>`;
+          `<span class="miner-img-wrap" style="flex-shrink:0;"><img src="${mt.img}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;">${minerStarBadgeHtml(u)}</span>` +
+          `<span style="display:flex;flex-direction:column;line-height:1.25;"><span>${mt.name}${minerStar(u) > 0 ? ` <strong style="color:#facc15;">+${minerStar(u)}</strong>` : ''}</span><em style="font-style:normal;font-size:10px;color:${(lTag || rTag) ? '#fde68a' : '#94a3b8'};font-weight:700;">${eqSummary}</em></span></button>`;
       }).join('');
       mPick.querySelectorAll('.foreign-mbtn').forEach(btn => {
         btn.onclick = () => {
