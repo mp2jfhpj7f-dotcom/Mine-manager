@@ -5552,6 +5552,35 @@
               );
             }
             addGold(enemies[i].reward); goldChanged = true;
+            // Neutron Star: 10% random drop (마권 / 여권 / 파괴방지권) with popup modal!
+            if (currentMine && currentMine.id === 'neutron' && Math.random() < 0.10) {
+              const pick = Math.floor(Math.random() * 3);
+              let dropIcon = '🎫', dropName = '마권', dropTotal = 0;
+              if (pick === 0) {
+                raceTicketCount += 1;
+                safeSet('fd_item_race_ticket', String(raceTicketCount));
+                dropIcon = '🎫'; dropName = '마권'; dropTotal = raceTicketCount;
+              } else if (pick === 1) {
+                passportCount += 1;
+                safeSet('fd_item_passport', String(passportCount));
+                dropIcon = '🛂'; dropName = '여권'; dropTotal = passportCount;
+              } else {
+                itemProtectCount += 1;
+                safeSet('fd_item_protect', String(itemProtectCount));
+                dropIcon = '🛡️'; dropName = '파괴방지권'; dropTotal = itemProtectCount;
+              }
+              playSfx('mythic');
+              saveProgress();
+              updateHud();
+              openModal(
+                `🎁 중성자별 드롭!`,
+                `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">` +
+                `<div style="font-size:44px;line-height:1;">${dropIcon}</div>` +
+                `<div style="font-family:var(--font-display);font-size:19px;color:#fde68a;">${dropName} +1 획득!</div>` +
+                `<div style="font-size:12.5px;color:#d6d3d1;">현재 보유: <strong style="color:#6ee7b7;">${dropTotal}장</strong></div>` +
+                `</div>`
+              );
+            }
             // 홍승호 '분노 축적' + '버서커 모드' on enemy kill!
             miners.forEach(mu => {
               if (mu.typeId !== 'hong') return;
