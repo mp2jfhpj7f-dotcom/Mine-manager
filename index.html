@@ -6168,9 +6168,9 @@
     document.getElementById('profile-miner-count').textContent = miners.length;
     document.getElementById('profile-weapon-count').textContent = weapons.length;
     document.getElementById('profile-stats').innerHTML = `
-      <div class="p-stat"><div class="pk">보유 광부</div><div class="pv">${miners.length}/20</div></div>
+      <div class="p-stat"><div class="pk">보유 광부</div><div class="pv">${miners.length}/${MAX_MINERS}</div></div>
       <div class="p-stat"><div class="pk">출전 광부</div><div class="pv" style="color:var(--ok);">${deployedCount}명</div></div>
-      <div class="p-stat"><div class="pk">보유 무기</div><div class="pv">${weapons.length}/50</div></div>
+      <div class="p-stat"><div class="pk">보유 무기</div><div class="pv">${weapons.length}/${MAX_WEAPONS}</div></div>
     `;
     const pwGrid = document.getElementById('profile-weapon-grid');
     pwGrid.innerHTML = getSortedWeapons().map(item => {
@@ -6179,7 +6179,7 @@
       const elem = ELEMS[def.elem];
       const owner = findWeaponOwner(item.id);
       const ownerLabel = weaponOwnerHandLabel(item.id, owner);
-      const skBadge = (def.skills && def.skills.length) ? `<span class="pw-sk">✦${def.skills.length}</span>` : '';
+      const skBadge = '';
       const sel = item.id === selectedWeaponId ? 'selected' : '';
       const eqCls = owner ? 'equipped' : '';
       const eqStamp = owner ? '<span class="pw-equipped-stamp">장착중</span>' : '';
