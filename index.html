@@ -2640,13 +2640,19 @@
     const m = getMinerUnit(minerId);
     const slot = SLOTS.find(s => s.id === slotId);
     if (!m || !slot) return;
-    if (m.slotId !== null) {
-      const old = SLOTS.find(s => s.id === m.slotId);
-      if (old && old.minerId === m.id) old.minerId = null;
-    }
+    const oldSlotId = m.slotId;
+    const oldSlot = oldSlotId !== null ? SLOTS.find(s => s.id === oldSlotId) : null;
+    if (oldSlot && oldSlot.minerId === m.id) oldSlot.minerId = null;
     if (slot.minerId !== null && slot.minerId !== m.id) {
       const prevM = getMinerUnit(slot.minerId);
-      if (prevM) prevM.slotId = null;
+      if (prevM) {
+        // Swap displaced miner into the old slot (or first empty slot) so no miner ever disappears!
+        const fallback = oldSlot || SLOTS.find(s => s.id !== slot.id && s.minerId === null);
+        if (fallback) {
+          fallback.minerId = prevM.id;
+          prevM.slotId = fallback.id;
+        }
+      }
     }
     slot.minerId = m.id;
     m.slotId = slot.id;
@@ -5268,7 +5274,6 @@
 
             let bestGoal = curS, bestGoalScore = -1e9;
             for (const cand of SLOTS) {
-              if (cand.id !== curS.id && claimedSlotIds.has(cand.id)) continue;
               const cx = cand.c*TILE_W+TILE_W/2, cy = cand.r*TILE_H+TILE_H/2;
               let slotScore = 0;
               // Dual-hand hit bonus: prefer spots where BOTH hands reach the enemy NOW & PREDICTED ahead!
@@ -5309,10 +5314,10 @@
                 targetSlot = bestGoal;
                 unit.moveCooldown = 0.35;
               } else {
-                // Try stepping 1 adjacent unoccupied pedestal closer to bestGoal first!
+                // Step 1 adjacent pedestal closer to bestGoal (allow overlap so miners never stall or vanish!)
                 let bestStep = null, bestStepDist = Math.hypot(bestGoal.c - curS.c, bestGoal.r - curS.r);
                 for (const adj of SLOTS) {
-                  if (adj.id === curS.id || claimedSlotIds.has(adj.id)) continue;
+                  if (adj.id === curS.id) continue;
                   if (Math.hypot(adj.c - curS.c, adj.r - curS.r) <= 1.5) {
                     const nd = Math.hypot(bestGoal.c - adj.c, bestGoal.r - adj.r);
                     if (nd < bestStepDist) { bestStepDist = nd; bestStep = adj; }
