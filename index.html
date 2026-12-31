@@ -5784,7 +5784,8 @@
     // Compact quick-select buttons right below the battlefield (shows range circles + equipped weapons!)
     const qBtnsEl = document.getElementById('battle-miner-qbtns');
     if (qBtnsEl) {
-      const sortedM = getSortedMiners();
+      const deployedOnly = getSortedMiners().filter(u => u.slotId !== null);
+      const sortedM = deployedOnly.length > 0 ? deployedOnly : getSortedMiners();
       const shortWTag = (wid) => {
         const w = wid ? getWeapon(wid) : null;
         if (!w) return '';
