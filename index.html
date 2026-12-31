@@ -5379,15 +5379,26 @@
       sPassEl.style.color = passportCount > 0 ? '#6ee7b7' : '#fca5a5';
     }
 
-    // Compact text-only quick-select buttons right below the battlefield (shows range circles!)
+    // Compact quick-select buttons right below the battlefield (shows range circles + equipped weapons!)
     const qBtnsEl = document.getElementById('battle-miner-qbtns');
     if (qBtnsEl) {
       const sortedM = getSortedMiners();
+      const shortWTag = (wid) => {
+        const w = wid ? getWeaponById(wid) : null;
+        if (!w) return '';
+        const d = SWORD_BY_KEY[w.defKey];
+        if (!d) return '';
+        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
+        return `${em}+${w.level}`;
+      };
       qBtnsEl.innerHTML = sortedM.map((u, idx) => {
         const mt = minerType(u);
         const placed = u.slotId !== null && u.slotId !== undefined;
         const sel = u.id === selectedMinerId;
-        return `<button type="button" class="miner-qbtn${placed ? ' placed' : ''}${sel ? ' selected' : ''}" data-qid="${u.id}"><span class="qdot"></span>${idx + 1}. ${mt.name}</button>`;
+        const lw = shortWTag(u.weaponIds && u.weaponIds[1]);
+        const rw = shortWTag(u.weaponIds && u.weaponIds[0]);
+        const wTxt = (lw || rw) ? ` <span style="font-size:10px;opacity:0.9;color:#fde68a;">(${[lw, rw].filter(Boolean).join('·')})</span>` : ` <span style="font-size:10px;opacity:0.55;">(맨손)</span>`;
+        return `<button type="button" class="miner-qbtn${placed ? ' placed' : ''}${sel ? ' selected' : ''}" data-qid="${u.id}"><span class="qdot"></span>${idx + 1}. ${mt.name}${wTxt}</button>`;
       }).join('');
       qBtnsEl.querySelectorAll('.miner-qbtn').forEach(btn => {
         btn.onclick = () => {
@@ -6356,13 +6367,23 @@
     // Miner picker (shows equipped weapons!)
     const mPick = document.getElementById('foreign-miner-pick');
     if (mPick) {
+      const fWeaponTag = (wid, handLabel) => {
+        const w = wid ? getWeaponById(wid) : null;
+        if (!w) return '';
+        const d = SWORD_BY_KEY[w.defKey];
+        if (!d) return '';
+        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
+        return `${handLabel} ${em}+${w.level} ${d.name}`;
+      };
       mPick.innerHTML = getSortedMiners().map(u => {
         const mt = MINER_BY_ID[u.typeId] || MINERS[0];
-        const eqCnt = (u.weaponIds || []).filter(Boolean).length;
+        const lTag = fWeaponTag(u.weaponIds && u.weaponIds[1], '왼');
+        const rTag = fWeaponTag(u.weaponIds && u.weaponIds[0], '오');
+        const eqSummary = (lTag || rTag) ? [lTag, rTag].filter(Boolean).join(' · ') : '미장착 (맨주먹)';
         const active = u.id === selectedForeignMinerId;
-        return `<button type="button" class="foreign-mbtn${active ? ' active' : ''}" data-fid="${u.id}">` +
-          `<img src="${mt.img}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;">` +
-          `<span>${mt.name} <em style="font-style:normal;color:#fde68a;">무기${eqCnt}</em></span></button>`;
+        return `<button type="button" class="foreign-mbtn${active ? ' active' : ''}" data-fid="${u.id}" style="text-align:left;">` +
+          `<img src="${mt.img}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;flex-shrink:0;">` +
+          `<span style="display:flex;flex-direction:column;line-height:1.25;"><span>${mt.name}</span><em style="font-style:normal;font-size:10px;color:${(lTag || rTag) ? '#fde68a' : '#94a3b8'};font-weight:700;">${eqSummary}</em></span></button>`;
       }).join('');
       mPick.querySelectorAll('.foreign-mbtn').forEach(btn => {
         btn.onclick = () => {
