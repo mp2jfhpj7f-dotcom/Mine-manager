@@ -518,16 +518,21 @@
   .wave-btn:disabled { opacity: 0.5; cursor: default; }
 
   /* Shop Gacha */
-  .gacha-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  @media (min-width: 720px) { .gacha-row { grid-template-columns: 1fr 1fr; } }
+  .gacha-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 720px) {
+    .gacha-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gacha-row > .gacha-box:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
 
   .gacha-box {
     border-radius: 14px; border: 1.5px solid var(--border-bright);
     background: linear-gradient(165deg, #2b211a 0%, #191310 100%);
     padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    min-width: 0; overflow: hidden; box-sizing: border-box;
   }
-  .gacha-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .gacha-title { font-family: var(--font-display); font-size: 20px; color: var(--gold); }
+  .gacha-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .gacha-head > div { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .gacha-title { font-family: var(--font-display); font-size: 19px; color: var(--gold); white-space: nowrap; }
   .gacha-rates { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-dim); }
   .rate-chip { background: rgba(0,0,0,0.35); border: 1px solid rgba(140,102,62,0.4); border-radius: 99px; padding: 3px 8px; font-weight: 700; }
   .gacha-btn {
@@ -627,12 +632,14 @@
   }
   .hand-btn.filled { border-style: solid; color: var(--text); background: #261e18; }
 
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; align-items: stretch; }
   .shop-card {
     border-radius: 14px; border: 1.5px dashed var(--border-bright);
     background: rgba(20, 15, 12, 0.55); padding: 14px 10px;
     display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+    min-width: 0; box-sizing: border-box;
   }
+  .shop-card > button, .shop-card > div:last-child { margin-top: auto; }
   .shop-card .shop-icon { font-size: 26px; line-height: 1; }
   .shop-card .shop-name { font-family: var(--font-display); font-size: 16px; }
   .shop-card .shop-desc { font-size: 12px; color: var(--text-dim); }
