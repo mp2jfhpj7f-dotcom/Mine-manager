@@ -2646,11 +2646,14 @@
     if (slot.minerId !== null && slot.minerId !== m.id) {
       const prevM = getMinerUnit(slot.minerId);
       if (prevM) {
-        // Swap displaced miner into the old slot (or first empty slot) so no miner ever disappears!
-        const fallback = oldSlot || SLOTS.find(s => s.id !== slot.id && s.minerId === null);
-        if (fallback) {
-          fallback.minerId = prevM.id;
-          prevM.slotId = fallback.id;
+        if (oldSlot) {
+          // Moving a deployed miner onto another miner's tile: swap positions cleanly!
+          oldSlot.minerId = prevM.id;
+          prevM.slotId = oldSlot.id;
+        } else {
+          // Bringing an unplaced miner onto an occupied tile: return displaced miner to roster
+          // so the mine's maxMiners cap can NEVER be exceeded!
+          prevM.slotId = null;
         }
       }
     }
@@ -2763,9 +2766,7 @@
     const newUnit = { id: nextMId++, typeId: picked.id, weaponIds: [null, null], slotId: null };
     miners.push(newUnit);
     selectedMinerId = newUnit.id;
-    // Auto-place into an empty battlefield slot if available
-    const emptySlot = SLOTS.find(s => s.minerId === null);
-    if (emptySlot) placeMinerOnSlot(newUnit.id, emptySlot.id);
+    // Do NOT auto-place pulled miners onto SLOTS (prevents exceeding maxMiners cap!)
     playSfx(picked.id === 'hong' || picked.id === 'scv' ? 'mythic' : 'ok');
     const canSellM = miners.length > 1;
     const mArtHtml = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
@@ -2883,8 +2884,7 @@
       for (const m of MINERS) { acc += m.rate; if (r < acc) { picked = m; break; } }
       const newUnit = { id: nextMId++, typeId: picked.id, weaponIds: [null, null], slotId: null };
       miners.push(newUnit);
-      const emptySlot = SLOTS.find(s => s.minerId === null);
-      if (emptySlot) placeMinerOnSlot(newUnit.id, emptySlot.id);
+      // Do NOT auto-place pulled miners onto SLOTS (prevents exceeding maxMiners cap!)
       if (picked.id === 'hong') hasHong = true;
       if (picked.id === 'scv') hasScv = true;
       pulled.push({ unit: newUnit, picked });
