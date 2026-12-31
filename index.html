@@ -546,20 +546,20 @@
 
   .miner-roster {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 5px;
   }
   .miner-card {
-    border-radius: 12px; border: 1.5px solid var(--border);
-    background: #1a1512; padding: 10px 8px;
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+    border-radius: 10px; border: 1.5px solid var(--border);
+    background: #1a1512; padding: 6px 5px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
     position: relative;
   }
-  .miner-card.equipped { border-color: var(--gold); background: #2d231a; box-shadow: 0 0 12px rgba(246,184,70,0.3); }
-  .miner-card img { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--border); }
-  .miner-card .m-rank { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,0.45); }
-  .miner-card .m-name { font-family: var(--font-display); font-size: 15px; line-height: 1.1; color: var(--text); }
-  .miner-card .m-spd { font-size: 11px; color: var(--ok); font-weight: 700; }
+  .miner-card.equipped { border-color: var(--gold); background: #2d231a; box-shadow: 0 0 10px rgba(246,184,70,0.28); }
+  .miner-card img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1.5px solid var(--border); }
+  .miner-card .m-rank { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; background: rgba(0,0,0,0.45); }
+  .miner-card .m-name { font-family: var(--font-display); font-size: 12.5px; line-height: 1.08; color: var(--text); }
+  .miner-card .m-spd { font-size: 10px; color: var(--ok); font-weight: 700; }
   .miner-img-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
   .miner-star-badge {
     position: absolute; right: -4px; bottom: -3px;
@@ -5744,9 +5744,9 @@
           <span class="m-rank" style="color:${mt.rankColor}">${mt.rank}</span>
           <span class="m-name">${mt.name}</span>
           <span class="m-spd">공속 ${minerSpdMult(u)}배</span>
-          <div class="miner-weapons-row">
-            <button class="mw-slot ${u.weaponIds[1]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="1" style="padding:3px 4px;min-height:36px;">${weaponHandVisual(u.weaponIds[1], '왼손+', 24)}</button>
-            <button class="mw-slot ${u.weaponIds[0]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="0" style="padding:3px 4px;min-height:36px;">${weaponHandVisual(u.weaponIds[0], '오른손+', 24)}</button>
+          <div class="miner-weapons-row" style="gap:3px;width:100%;">
+            <button class="mw-slot ${u.weaponIds[1]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="1" style="padding:2px 2px;min-height:30px;font-size:9.5px;">${weaponHandVisual(u.weaponIds[1], '왼+', 19)}</button>
+            <button class="mw-slot ${u.weaponIds[0]!==null?'filled':''}" type="button" data-uid="${u.id}" data-hand="0" style="padding:2px 2px;min-height:30px;font-size:9.5px;">${weaponHandVisual(u.weaponIds[0], '오+', 19)}</button>
           </div>
         </div>`;
       }).join('');
