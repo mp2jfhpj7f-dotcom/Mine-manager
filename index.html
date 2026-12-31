@@ -7619,8 +7619,9 @@
       track.innerHTML = RACE_HORSES.map((h, i) => {
         const picked = h.id === racePickId ? ' picked' : '';
         const rem = Math.max(0, Math.min(100, Math.round((92.5 - racePositions[i]) / (92.5 - 4) * 100)));
+        const prog = 100 - rem;
         return `<div class="race-lane${picked}${raceRunning ? ' running' : ''}" id="race-lane-${h.id}">` +
-          `<span class="race-lane-pct${rem === 0 ? ' done' : ''}" id="race-pct-${h.id}">${rem === 0 ? '골인!' : `${rem}%`}</span>` +
+          `<span class="race-lane-pct${prog === 100 ? ' done' : ''}" id="race-pct-${h.id}">${prog === 100 ? '골인!' : `${prog}%`}</span>` +
           `<div class="race-finish-line"></div>` +
           `<span class="race-crown" id="race-crown-${h.id}">👑</span>` +
           `<div class="race-runner${raceRunning ? ' gallop' : ''}" id="race-runner-${h.id}" style="left:${racePositions[i]}%;animation-delay:-${(i * 0.09).toFixed(2)}s;${h.tint ? `filter:${h.tint};` : ''}">${h.emoji}</div>` +
@@ -7744,8 +7745,9 @@
         }
         const pctEl = document.getElementById(`race-pct-${h.id}`);
         if (pctEl) {
-          pctEl.textContent = rem === 0 ? '골인!' : `${rem}%`;
-          pctEl.classList.toggle('done', rem === 0);
+          const prog = 100 - rem;
+          pctEl.textContent = prog === 100 ? '골인!' : `${prog}%`;
+          pctEl.classList.toggle('done', prog === 100);
         }
       });
       // Update live 1st-place crown + golden aura!
