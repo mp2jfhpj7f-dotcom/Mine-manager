@@ -5146,12 +5146,13 @@
                 }
               }
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.22)) {
-              const pDmg = Math.round(target.maxHp * 0.022);
+              const pPct = 0.022 + lv * 0.0005; // +0.05% maxHP dmg per enhance (+20강 => 3.2%)
+              const pDmg = Math.round(target.maxHp * pPct);
               const critDmg = skDmg(1.30);
               target.hp -= (pDmg + critDmg);
               target.hitFlash = 0.14;
               effects.push({ x: target.x, y: target.y, kind: 'axe_spin', radius: 122, color: '#ef4444', life: 0.46, maxLife: 0.46 });
-              floatTexts.push({ text: `💥 거인 치명타! -2.2% +${critDmg}`, x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.85, maxLife: 0.85 });
+              floatTexts.push({ text: `💥 거인 치명타! -${(pPct*100).toFixed(1)}% +${critDmg}`, x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.85, maxLife: 0.85 });
             } else if (sk.id === 'shadow_pierce' && Math.random() < skProb(0.20)) {
               const pDmg = skDmg(0.80);
               target.hp -= pDmg; target.hitFlash = 0.08;
@@ -5694,6 +5695,12 @@
     const st = weaponStats(w, owner || null);
     const wTypeLabel = def.weaponType === 'axe' ? '도끼' : (def.weaponType === 'spear' ? '창' : '검');
     const ownerText = owner ? `${minerType(owner).name}${minerStar(owner) > 0 ? ` +${minerStar(owner)}` : ''} (${owner.weaponIds[0] === w.id ? '오른손' : '왼손'})` : '미장착';
+    const lv = Math.max(0, Math.min(20, Number(w.level) || 0));
+    const pBonusTxt = (lv * 0.6).toFixed(1);
+    const dMultTxt = (1 + lv * 0.04).toFixed(2);
+    const scaleBanner = (def.skills && def.skills.length)
+      ? `<div style="width:100%;padding:6px 9px;border-radius:8px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);font-size:11px;color:#fde68a;text-align:center;">⚡ <strong>+${lv}강</strong> 스킬 보정 · 발동 <strong>+${pBonusTxt}%</strong> · 스킬 피해 <strong>×${dMultTxt}배</strong></div>`
+      : '';
     const skillsHtml = (def.skills && def.skills.length)
       ? def.skills.map(sk => `<div style="padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid ${rar.color}55;text-align:left;font-size:11.5px;line-height:1.4;">${sk.icon} <strong style="color:${def.rarity==='legend'?'#fef08a':'#f5d0fe'}">${sk.name}</strong><div style="color:#d6d3d1;font-size:11px;margin-top:2px;">${sk.desc.replace('광산 자동 발동 · ', '')}</div></div>`).join('')
       : `<div style="font-size:11.5px;color:#a8a29e;">기본 공격 전용 무기입니다.</div>`;
@@ -5708,6 +5715,7 @@
         <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">공격속도</div><div style="font-family:var(--font-display);font-size:14px;color:#6ee7b7;">${st.speed}</div></div>
         <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">사거리</div><div style="font-family:var(--font-display);font-size:14px;color:#93c5fd;">${Math.round(st.range)}</div></div>
       </div>
+      ${scaleBanner}
       <div style="width:100%;display:flex;flex-direction:column;gap:6px;">${skillsHtml}</div>
       <div style="font-size:11.5px;color:#fca5a5;">판매가: <strong>${sellValue(w).toLocaleString()}G</strong></div>
     </div>`;
