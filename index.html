@@ -5076,13 +5076,31 @@
             const centerY = sumW > 0 ? sumWY / sumW : prioEn.y;
 
             // Compute best unoccupied pedestal slot clustered around the enemy center with dual-hand coverage
+            // Predict where the priority enemy will be in ~1.8s along PATH_CELLS
+            const predictEnemyPos = (en, sec) => {
+              let seg = Math.max(0, Math.min(PATH_CELLS.length - 1, en.seg || 0));
+              let px = en.x, py = en.y;
+              let rem = Math.max(0, (en.speed || 25) * (en.slowTimer > 0 ? (1 - (en.slowPct || 0.35)) : 1) * sec);
+              while (rem > 0 && seg + 1 < PATH_CELLS.length) {
+                const nxt = PATH_CELLS[seg + 1];
+                const tx = nxt[0] * TILE_W + TILE_W / 2;
+                const ty = nxt[1] * TILE_H + TILE_H / 2;
+                const d = Math.hypot(tx - px, ty - py);
+                if (d <= rem) { px = tx; py = ty; rem -= d; seg += 1; }
+                else { px += (tx - px) * (rem / d); py += (ty - py) * (rem / d); rem = 0; }
+              }
+              return { x: px, y: py };
+            };
+            const predPrio = predictEnemyPos(prioEn, 1.8);
+            const mapCx = (COLS * TILE_W) / 2, mapCy = (ROWS * TILE_H) / 2;
+
             let bestGoal = curS, bestGoalScore = -1e9;
             for (const cand of SLOTS) {
               if (cand.id !== curS.id && claimedSlotIds.has(cand.id)) continue;
               const cx = cand.c*TILE_W+TILE_W/2, cy = cand.r*TILE_H+TILE_H/2;
               let slotScore = 0;
-              // Dual-hand hit bonus: prefer spots where BOTH left/right weapon circles reach the mob!
-              let handsHit = 0;
+              // Dual-hand hit bonus: prefer spots where BOTH hands reach the enemy NOW & PREDICTED ahead!
+              let handsHitNow = 0, handsHitPred = 0;
               for (let hi = 0; hi < 2; hi++) {
                 const wid = unit.weaponIds[hi];
                 if (wid === null || wid === undefined) continue;
@@ -5090,9 +5108,10 @@
                 if (!wObj) continue;
                 const rng = weaponStats(wObj, unit).range;
                 const handCx = cx + handRangeOffset(unit, hi, rng);
-                if (Math.hypot(prioEn.x - handCx, prioEn.y - cy) <= rng) handsHit++;
+                if (Math.hypot(prioEn.x - handCx, prioEn.y - cy) <= rng) handsHitNow++;
+                if (Math.hypot(predPrio.x - handCx, predPrio.y - cy) <= rng) handsHitPred++;
               }
-              slotScore += handsHit * 350;
+              slotScore += handsHitNow * 280 + handsHitPred * 220;
               for (const en of enemies) {
                 const dist = Math.hypot(en.x - cx, en.y - cy);
                 if (dist <= maxRange) {
@@ -5101,9 +5120,13 @@
                   slotScore += 180 + isBossEn * 320 + counterBonus * 140 + en.seg * 12;
                 }
               }
-              // Strongly pull toward the CENTER of the mob/boss instead of idling at outer maxRange edge
-              slotScore -= Math.hypot(centerX - cx, centerY - cy) * 2.4;
-              if (cand.id === curS.id) slotScore += 8;
+              // Pull toward midpoint of current & predicted position + gentle pull to battlefield center
+              const aimX = prioEn.x * 0.45 + predPrio.x * 0.55;
+              const aimY = prioEn.y * 0.45 + predPrio.y * 0.55;
+              slotScore -= Math.hypot(aimX - cx, aimY - cy) * 1.9;
+              slotScore -= Math.hypot(mapCx - cx, mapCy - cy) * 0.45;
+              // Stay bonus to prevent unnecessary hopping when already in a strong center dual-hand angle
+              if (cand.id === curS.id) slotScore += 55;
               if (slotScore > bestGoalScore) { bestGoalScore = slotScore; bestGoal = cand; }
             }
 
