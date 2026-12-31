@@ -1394,7 +1394,7 @@
       { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 적중 시 주변 다른 적 2명에게 공격력의 55% 냉기 연쇄' },
     ]},
     { key: 'l_earth', rarity: 'legend', elem: 'earth', name: '대지의 기운이 깃든 검', skills: [
-      { id: 'quake_wave', icon: '⚡', name: '지진파', desc: '광산 자동 발동 · 20% 확률로 넓은 범위 90% 충격파 + 0.8초 기절' },
+      { id: 'quake_wave', icon: '⚡', name: '지진파', desc: '광산 자동 발동 · 20% 확률로 치명타 220% 일격 + 0.8초 기절' },
       { id: 'earth_shatter', icon: '🔨', name: '대지의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
     // ---- 6 Spears (Light & Dark, longer reach +55px, light <-> dark 1.5x) ----
@@ -1420,7 +1420,7 @@
       { id: 'axe_rend', icon: '🪓', name: '강철 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 90% 작렬 일격' },
     ]},
     { key: 'l_axe_iron', rarity: 'legend', elem: 'none', weaponType: 'axe', name: '다리우스의 도끼', skills: [
-      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 22% 확률로 최대 체력 2.2% 고정 피해 + 100% 충격파' },
+      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 22% 확률로 최대 체력 2.2% 고정 피해 + 치명타 230% 일격' },
       { id: 'earth_shatter',   icon: '🔨', name: '강철의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
   ];
@@ -5099,17 +5099,13 @@
                 }
               }
             } else if (sk.id === 'quake_wave' && Math.random() < skProb(0.20)) {
-              const aoeDmg = skDmg(0.90);
-              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 122, color: '#facc15', color2: '#a8a29e', fill: 'rgba(234,179,8,0.28)', life: 0.40, maxLife: 0.40 });
-              effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 112, color: '#fde047', seed: Math.random() * 2, life: 0.38, maxLife: 0.38 });
-              floatTexts.push({ text: '⚡ 지진파!', x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.65, maxLife: 0.65 });
-              for (const o of enemies) {
-                if (Math.hypot(o.x - target.x, o.y - target.y) <= 120) {
-                  o.hp -= aoeDmg;
-                  o.stunTimer = Math.max(o.stunTimer, 0.8);
-                  o.hitFlash = 0.08;
-                }
-              }
+              const critDmg = skDmg(1.20);
+              target.hp -= critDmg;
+              target.stunTimer = Math.max(target.stunTimer, 0.8);
+              target.hitFlash = 0.12;
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 92, color: '#facc15', color2: '#a8a29e', fill: 'rgba(234,179,8,0.28)', life: 0.36, maxLife: 0.36 });
+              effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 88, color: '#fde047', seed: Math.random() * 2, life: 0.34, maxLife: 0.34 });
+              floatTexts.push({ text: `💥 지진 치명타! +${critDmg}`, x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.72, maxLife: 0.72 });
             } else if (sk.id === 'earth_shatter') {
               target.shatterStacks = Math.min(5, (target.shatterStacks || 0) + 1);
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 4, radius: 24, color: '#facc15', color2: '#4ade80', dotR: 3.2, seed: Math.random(), life: 0.22, maxLife: 0.22 });
@@ -5154,13 +5150,11 @@
               }
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.22)) {
               const pDmg = Math.round(target.maxHp * 0.022);
-              const sDmg = skDmg(1.00);
-              target.hp -= pDmg;
+              const critDmg = skDmg(1.30);
+              target.hp -= (pDmg + critDmg);
+              target.hitFlash = 0.14;
               effects.push({ x: target.x, y: target.y, kind: 'axe_spin', radius: 122, color: '#ef4444', life: 0.46, maxLife: 0.46 });
-              floatTexts.push({ text: `⚒️ 거인의 일격 -2.2%!`, x: target.x, y: target.y - 34, color: '#fef08a', big: true, life: 0.85, maxLife: 0.85 });
-              for (const o of enemies) {
-                if (Math.hypot(o.x - target.x, o.y - target.y) <= 130) { o.hp -= sDmg; o.hitFlash = 0.09; }
-              }
+              floatTexts.push({ text: `💥 거인 치명타! -2.2% +${critDmg}`, x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.85, maxLife: 0.85 });
             } else if (sk.id === 'shadow_pierce' && Math.random() < skProb(0.20)) {
               const pDmg = skDmg(0.80);
               target.hp -= pDmg; target.hitFlash = 0.08;
