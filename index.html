@@ -993,13 +993,13 @@
     </div>
 
     <div id="mine-battle-screen" style="display:none; flex-direction:column; gap:10px;">
-      <div class="mine-battle-head">
-        <button class="back-btn" id="btn-mine-back" type="button">← 광산 선택</button>
-        <div class="battle-mine-title" id="battle-mine-title">토파즈 광산</div>
-        <span style="font-family:var(--font-display);font-size:16px;color:#93c5fd;">WAVE <span id="hud-wave">1</span>/<span id="hud-wave-max">30</span></span>
+      <div class="mine-battle-head" style="flex-wrap:nowrap;gap:6px;">
+        <button class="back-btn" id="btn-mine-back" type="button" style="min-height:34px;padding:0 10px;font-size:12.5px;white-space:nowrap;">← 광산</button>
+        <div class="battle-mine-title" id="battle-mine-title" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">토파즈 광산</div>
+        <span style="font-family:var(--font-display);font-size:14px;color:#93c5fd;white-space:nowrap;">W<span id="hud-wave">1</span>/<span id="hud-wave-max">30</span></span>
       </div>
 
-      <div class="battle-subbar">
+      <div class="battle-subbar" style="display:none;">
         <div class="active-miner-pill" id="active-miner-pill"></div>
         <span class="elem-rule-pill" id="wave-elem-pill">보스 러시 · 30W</span>
       </div>
@@ -1015,7 +1015,7 @@
             <button class="wave-btn" id="btn-wave" type="button">웨이브 1 시작</button>
           </div>
           <div class="miner-qbtns" id="battle-miner-qbtns"></div>
-          <span class="field-hint">버튼으로 광부 선택 → 사거리 확인 · 받침대 터치/드래그 배치</span>
+          <span class="field-hint" style="display:none;">버튼으로 광부 선택 → 사거리 확인 · 받침대 터치/드래그 배치</span>
         </div>
       </div>
 
