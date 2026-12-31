@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 기본값: 모든 경로 접근 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 사용자 개인 저장 데이터 (/users/{uid})
+    // - 오직 해당 익명 인증 UID 본인만 읽기/쓰기 가능
+    // - 다른 플레이어의 데이터 읽기/수정/삭제 완전 차단
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAny(['saveData', 'passportCooldownUntil'])
+        && (
+          !('totalGold' in request.resource.data)
+          || (request.resource.data.totalGold is number
+              && request.resource.data.totalGold >= 0
+              && request.resource.data.totalGold <= 1000000000000)
+        )
+        && (
+          !('bestWave' in request.resource.data)
+          || (request.resource.data.bestWave is number
+              && request.resource.data.bestWave >= 1
+              && request.resource.data.bestWave <= 30)
+        )
+        && (
+          !('bestLevel' in request.resource.data)
+          || (request.resource.data.bestLevel is number
+              && request.resource.data.bestLevel >= 0
+              && request.resource.data.bestLevel <= 20)
+        )
+        && (
+          !('unlockedMine' in request.resource.data)
+          || (request.resource.data.unlockedMine is number
+              && request.resource.data.unlockedMine >= 0
+              && request.resource.data.unlockedMine <= 4)
+        )
+        && (
+          !('nickname' in request.resource.data)
+          || (request.resource.data.nickname is string
+              && request.resource.data.nickname.size() >= 1
+              && request.resource.data.nickname.size() <= 14)
+        );
+
+      allow delete: if false;
+    }
+
+    // 공개 온라인 랭킹 (/rankings/{uid})
+    // - 누구나 읽기 가능 (TOP 10 조회)
+    // - 본인 문서만 작성/갱신 가능 (다른 사람 랭킹 수정/삭제 불가)
+    // - 비정상 수치 및 급격한 골드 점프 차단
+    match /rankings/{uid} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && isValidRanking(request.resource.data)
+        && request.resource.data.totalGold <= 500000000;
+
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && isValidRanking(request.resource.data)
+        && request.resource.data.totalGold >= resource.data.totalGold
+        && (request.resource.data.totalGold - resource.data.totalGold) <= 500000000;
+
+      allow delete: if false;
+    }
+
+    function isValidRanking(data) {
+      return data.keys().hasAll(['uid', 'name', 'totalGold', 'bestWave', 'bestLevel', 'unlockedMine', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 14
+        && data.totalGold is number
+        && data.totalGold >= 0
+        && data.totalGold <= 1000000000000
+        && data.bestWave is number
+        && data.bestWave >= 1
+        && data.bestWave <= 30
+        && data.bestLevel is number
+        && data.bestLevel >= 0
+        && data.bestLevel <= 20
+        && data.unlockedMine is number
+        && data.unlockedMine >= 0
+        && data.unlockedMine <= 4
+        && data.updatedAt == request.time;
+    }
+  }
+}
