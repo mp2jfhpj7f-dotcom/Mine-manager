@@ -556,7 +556,7 @@
     position: relative;
   }
   .miner-card.equipped { border-color: var(--gold); background: #2d231a; box-shadow: 0 0 12px rgba(246,184,70,0.3); }
-  .miner-card img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; border: 1.5px solid var(--border); }
+  .miner-card img { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--border); }
   .miner-card .m-rank { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,0.45); }
   .miner-card .m-name { font-family: var(--font-display); font-size: 15px; line-height: 1.1; color: var(--text); }
   .miner-card .m-spd { font-size: 11px; color: var(--ok); font-weight: 700; }
@@ -920,7 +920,7 @@
 
     <div class="panel">
       <div class="inv-head" style="flex-wrap:wrap;gap:6px;">
-        <span class="inv-title">무기고 (<span id="inv-count">1</span>/50)</span>
+        <span class="inv-title">무기고 (<span id="inv-count">1</span>/100)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="btn-sell-all-normal" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
           <button id="btn-sell-to-epic" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(192,132,252,0.55);color:#e9d5ff;">🧹 에픽까지 일괄판매</button>
@@ -1013,7 +1013,7 @@
 
       <div class="panel" style="display:none;">
         <div class="inv-head" style="margin-bottom:6px;">
-          <span class="inv-title">출전 광부 (<span id="battle-miner-count">1</span>/20)</span>
+          <span class="inv-title">출전 광부 (<span id="battle-miner-count">1</span>/30)</span>
           <span style="font-size:12px;color:var(--text-dim);">초록 점 = 배치됨</span>
         </div>
         <div class="miner-strip" id="battle-miner-strip"></div>
@@ -1037,7 +1037,7 @@
         <div class="gacha-head">
           <span class="gacha-title">⚔️ 무기뽑기</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-family:var(--font-display);color:#fde68a;">1회 5,000원 (<span id="shop-weapon-count">1</span>/50)</span>
+            <span style="font-family:var(--font-display);color:#fde68a;">1회 5,000원 (<span id="shop-weapon-count">1</span>/100)</span>
             <button class="codex-btn" id="btn-open-sword-codex" type="button">📖 도감</button>
           </div>
         </div>
@@ -1056,7 +1056,7 @@
         <div class="gacha-head">
           <span class="gacha-title" style="color:#c4b5fd;">⛏️ 광부뽑기</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-family:var(--font-display);color:#ddd6fe;">1회 10,000원 (<span id="shop-miner-count">1</span>/20)</span>
+            <span style="font-family:var(--font-display);color:#ddd6fe;">1회 10,000원 (<span id="shop-miner-count">1</span>/30)</span>
             <button class="codex-btn miner" id="btn-open-miner-codex" type="button">📖 도감</button>
           </div>
         </div>
@@ -1140,7 +1140,7 @@
 
     <div class="panel">
       <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-        <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/20명)</span>
+        <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/30명)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="btn-open-lineup" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(56,189,248,0.6);color:#bae6fd;">📸 라인업</button>
           <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
@@ -1151,9 +1151,12 @@
     </div>
 
     <div class="panel">
-      <div class="inv-head" style="margin-bottom:8px;">
-        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/50자루)</span>
-        <button class="back-btn" id="btn-go-forge" type="button" style="min-height:34px;font-size:13px;padding:0 10px;">제련소로 이동 →</button>
+      <div class="inv-head" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/100자루)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="back-btn" id="btn-sell-all-normal-weapons" type="button" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
+          <button class="back-btn" id="btn-go-forge" type="button" style="min-height:32px;font-size:12px;padding:0 10px;">제련소로 이동 →</button>
+        </div>
       </div>
       <div class="profile-weapon-grid" id="profile-weapon-grid"></div>
     </div>
@@ -1413,9 +1416,9 @@
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
 
-  // ---- 5 Miners (Max 20) & Weapons (Max 50) ----
-  const MAX_MINERS = 20;
-  const MAX_WEAPONS = 50;
+  // ---- 5 Miners (Max 30) & Weapons (Max 100) ----
+  const MAX_MINERS = 30;
+  const MAX_WEAPONS = 100;
   const MINERS = [
     { id: 'daily',  rank: '노말',   rankColor: '#d6d3d1', name: '일당바리', spdMult: 1.0, rate: 76, refund: 500,   img: 'miner-daily.png' },
     { id: 'global', rank: '레어',   rankColor: '#60a5fa', name: '외노자',   spdMult: 1.2, rate: 15, refund: 1200,  img: 'miner-global.png', skills: [
@@ -5913,6 +5916,7 @@
       const sel = item.id === selectedWeaponId ? 'selected' : '';
       const eqCls = owner ? 'equipped' : '';
       const eqStamp = owner ? '<span class="pw-equipped-stamp">장착중</span>' : '';
+      const sellPrice = sellValue(item);
       return `<button class="pw-card ${sel} ${eqCls}" type="button" data-wid="${item.id}" style="border-color:${item.id===selectedWeaponId?'#f6b846':(owner?'rgba(248,113,113,0.75)':rar.color+'66')};">
         ${skBadge}
         ${eqStamp}
@@ -5921,8 +5925,38 @@
         <span style="font-family:var(--font-display);font-size:14px;color:${rar.color};">+${item.level}</span>
         <span style="font-size:11px;color:var(--text-dim);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${def.name}</span>
         <span class="pw-owner ${owner?'':'free'}" style="${owner ? 'color:#f87171;font-weight:900;' : ''}">${ownerLabel}</span>
+        ${weapons.length > 1 ? `<span class="pw-sell" data-sell-wid="${item.id}" style="margin-top:3px;padding:2px 6px;border-radius:6px;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;font-size:9.5px;font-weight:800;cursor:pointer;">판매 +${sellPrice.toLocaleString()}G</span>` : ''}
       </button>`;
     }).join('');
+    pwGrid.querySelectorAll('.pw-sell').forEach(sbtn => {
+      sbtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      sbtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (weapons.length <= 1) { openModal('판매 불가', '최소 1자루의 무기는 남겨둬야 해요!'); return; }
+        const wid = Number(sbtn.dataset.sellWid);
+        const w = getWeapon(wid); if (!w) return;
+        const def = SWORD_BY_KEY[w.defKey] || SWORD_CATALOG[0];
+        const price = sellValue(w);
+        const doSell = () => {
+          miners.forEach(m => { if (m.weaponIds[0] === wid) m.weaponIds[0] = null; if (m.weaponIds[1] === wid) m.weaponIds[1] = null; });
+          weapons = weapons.filter(x => x.id !== wid);
+          gold += price;
+          if (selectedWeaponId === wid) selectedWeaponId = weapons[0].id;
+          playSfx('ok');
+          saveProgress();
+          if (typeof flushServerSave === 'function') flushServerSave('sell_weapon', true);
+          renderAll();
+        };
+        if (def.rarity === 'epic' || def.rarity === 'legend' || w.level >= 5) {
+          openModal('⚠️ 무기 판매 확인', `[${SWORD_RARITY[def.rarity].label}] +${w.level} ${def.name}\n정말 판매할까요? (+${price.toLocaleString()}G)`);
+          const mBtn = document.getElementById('modal-btn');
+          mBtn.textContent = `판매 (+${price.toLocaleString()}G)`;
+          mBtn.onclick = () => { mBtn.textContent = '확인'; mBtn.onclick = closeModal; closeModal(); doSell(); };
+          return;
+        }
+        doSell();
+      });
+    });
     pwGrid.querySelectorAll('.pw-card').forEach(btn => {
       btn.addEventListener('click', () => {
         const wid = Number(btn.dataset.wid);
@@ -6402,6 +6436,47 @@
   if (openRankBtn) openRankBtn.addEventListener('click', openRankingModal);
   document.getElementById('btn-forge').addEventListener('click', startEnhance);
   document.getElementById('btn-sell').addEventListener('click', sellSelected);
+  const sellAllNormalWBtn = document.getElementById('btn-sell-all-normal-weapons');
+  if (sellAllNormalWBtn) {
+    sellAllNormalWBtn.addEventListener('click', () => {
+      const candidates = weapons.filter(w => {
+        const d = SWORD_BY_KEY[w.defKey];
+        if (!d || d.rarity !== 'normal') return false;
+        return !findWeaponOwner(w.id);
+      });
+      if (candidates.length === 0) {
+        openModal('판매할 무기 없음', '미장착 상태인 노말 무기가 없어요!\n(장착 중인 무기는 안전하게 보호됩니다.)');
+        return;
+      }
+      const maxSell = Math.max(0, weapons.length - 1);
+      const list = candidates.slice(0, maxSell);
+      if (list.length === 0) {
+        openModal('판매 불가', '최소 1자루의 무기는 남겨둬야 해요!');
+        return;
+      }
+      const totalRefund = list.reduce((sum, w) => sum + sellValue(w), 0);
+      openModal(
+        '🧹 노말 무기 일괄판매',
+        `미장착 노말 무기 ${list.length}자루를 모두 판매할까요?\n(예상 환급 골드: +${totalRefund.toLocaleString()}G)\n※ 장착 중이거나 에픽/레전드 무기는 보호됩니다.`
+      );
+      const mBtn = document.getElementById('modal-btn');
+      mBtn.textContent = `${list.length}자루 판매 (+${totalRefund.toLocaleString()}G)`;
+      mBtn.onclick = () => {
+        mBtn.textContent = '확인';
+        mBtn.onclick = closeModal;
+        const sellIds = new Set(list.map(w => w.id));
+        weapons = weapons.filter(w => !sellIds.has(w.id));
+        gold += totalRefund;
+        if (!weapons.some(w => w.id === selectedWeaponId)) selectedWeaponId = weapons[0].id;
+        playSfx('ok');
+        saveProgress();
+        if (typeof flushServerSave === 'function') flushServerSave('bulk_sell_weapons', true);
+        renderAll();
+        closeModal();
+      };
+    });
+  }
+
   const openLineupBtn = document.getElementById('btn-open-lineup');
   function openLineupModal() {
     const mineName = (MINES[unlockedMineIdx] || MINES[0]).name;
