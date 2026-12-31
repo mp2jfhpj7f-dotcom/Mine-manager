@@ -399,7 +399,9 @@
   }
   .race-progress-bar {
     position: absolute; left: 0; top: 0; bottom: 0; width: 0%; z-index: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(74, 222, 128, 0.06) 0%, rgba(250, 204, 21, 0.26) 100%);
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.28) 0%, rgba(250, 204, 21, 0.56) 72%, rgba(254, 240, 138, 0.80) 100%);
+    border-right: 2px solid #fef08a;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
     transition: width 0.08s linear;
   }
   @keyframes crownBob {
@@ -7784,9 +7786,26 @@
 
       if (banner && ticks < totalTicks) {
         const ld = RACE_HORSES[leadIdx];
-        banner.textContent = ticks > 60
-          ? `🔥 결승선 직전! ${ld.id}번 ${ld.name} 선두 질주!`
-          : `🏃 현재 선두: ${ld.id}번 ${ld.name}!`;
+        const sortedIdx = RACE_HORSES.map((_, i) => i).sort((a, b) => racePositions[b] - racePositions[a]);
+        const second = RACE_HORSES[sortedIdx[1]];
+        const gap = racePositions[sortedIdx[0]] - racePositions[sortedIdx[1]];
+        const leadProg = Math.round((racePositions[leadIdx] - 4) / (92.5 - 4) * 100);
+        if (window._lastRaceLeadIdx !== undefined && window._lastRaceLeadIdx !== leadIdx && ticks > 8) {
+          banner.textContent = `🚨 역전!! ${ld.id}번 ${ld.name} 치고 나갑니다!!`;
+        } else if (ticks <= 10) {
+          banner.textContent = `🚦 빵!! 힘찬 출발! ${ld.id}번 ${ld.name} 스타트 선두!`;
+        } else if (leadProg >= 82) {
+          banner.textContent = gap < 4
+            ? `💥 사진 판정 직전!! ${ld.id}번 ${ld.name} vs ${second.id}번 ${second.name}!!`
+            : `🔥 결승선 눈앞!! ${ld.id}번 ${ld.name} 독주 체제!!`;
+        } else if (gap < 3.5) {
+          banner.textContent = `⚡ 불꽃 접전! ${ld.id}번 ${ld.name} ↔ ${second.id}번 ${second.name} 나란히!`;
+        } else if (ticks % 28 < 14) {
+          banner.textContent = `🏃 ${ld.id}번 ${ld.name} 선두 질주! (${leadProg}%)`;
+        } else {
+          banner.textContent = `📣 ${second.id}번 ${second.name}, ${ld.id}번 ${ld.name} 바짝 추격 중!`;
+        }
+        window._lastRaceLeadIdx = leadIdx;
       }
 
       if (ticks >= totalTicks) {
