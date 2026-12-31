@@ -6406,14 +6406,17 @@
     const btn = document.getElementById('btn-fuse-star');
     if (!tList || !prevEl || !btn) return;
     const allRare = getSortedMiners().filter(m => m.typeId !== 'daily');
+    // If a type ALREADY has any +1~+5 miner, NEVER show +0 copies of that type in the fuse list!
+    const starredTypes = new Set(allRare.filter(m => minerStar(m) > 0).map(m => m.typeId));
     const typeCounts = {};
     allRare.forEach(m => { typeCounts[m.typeId] = (typeCounts[m.typeId] || 0) + 1; });
     const seenBaseTypes = new Set();
     const eligible = allRare.filter(m => {
-      if (minerStar(m) > 0) return true; // Always show +1~+5 enhanced miners
+      if (minerStar(m) > 0) return true;
+      if (starredTypes.has(m.typeId)) return false;
       if ((typeCounts[m.typeId] || 0) >= 2 && !seenBaseTypes.has(m.typeId)) {
         seenBaseTypes.add(m.typeId);
-        return true; // Show 1 card if duplicate +0 exists to fuse into +1
+        return true;
       }
       return false;
     });
