@@ -5695,6 +5695,35 @@
       return a.id - b.id;
     });
   }
+  function openWeaponInfoModal(w) {
+    if (!w) return;
+    const def = SWORD_BY_KEY[w.defKey] || SWORD_CATALOG[0];
+    const rar = SWORD_RARITY[def.rarity];
+    const owner = findWeaponOwner(w.id);
+    const st = weaponStats(w, owner || null);
+    const wTypeLabel = def.weaponType === 'axe' ? '도끼' : (def.weaponType === 'spear' ? '창' : '검');
+    const ownerText = owner ? `${minerType(owner).name}${minerStar(owner) > 0 ? ` +${minerStar(owner)}` : ''} (${owner.weaponIds[0] === w.id ? '오른손' : '왼손'})` : '미장착';
+    const skillsHtml = (def.skills && def.skills.length)
+      ? def.skills.map(sk => `<div style="padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid ${rar.color}55;text-align:left;font-size:11.5px;line-height:1.4;">${sk.icon} <strong style="color:${def.rarity==='legend'?'#fef08a':'#f5d0fe'}">${sk.name}</strong><div style="color:#d6d3d1;font-size:11px;margin-top:2px;">${sk.desc.replace('광산 자동 발동 · ', '')}</div></div>`).join('')
+      : `<div style="font-size:11.5px;color:#a8a29e;">기본 공격 전용 무기입니다.</div>`;
+    const html = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
+      <div style="padding:10px;border-radius:14px;background:rgba(255,255,255,0.04);border:1.5px solid ${rar.color}88;">${swordSvg(w, 86)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <span class="rate-chip" style="color:${rar.color};border-color:${rar.color}66;">${rar.label} · ${wTypeLabel}</span>
+        <span class="rate-chip" style="color:#6ee7b7;">${ownerText}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;">
+        <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">공격력</div><div style="font-family:var(--font-display);font-size:14px;color:#fde68a;">${st.dmg.toLocaleString()}</div></div>
+        <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">공격속도</div><div style="font-family:var(--font-display);font-size:14px;color:#6ee7b7;">${st.speed}</div></div>
+        <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">사거리</div><div style="font-family:var(--font-display);font-size:14px;color:#93c5fd;">${Math.round(st.range)}</div></div>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:6px;">${skillsHtml}</div>
+      <div style="font-size:11.5px;color:#fca5a5;">판매가: <strong>${sellValue(w).toLocaleString()}G</strong></div>
+    </div>`;
+    openModal(`+${w.level} ${def.name}`, '상세 정보 (꾸욱 누르기로 열림)', html);
+    document.getElementById('modal-btn').textContent = '닫기';
+  }
+
   function renderInvStrip(el, forBattleEquip = false) {
     el.innerHTML = getSortedWeapons().map(item => {
       const def = SWORD_BY_KEY[item.defKey] || SWORD_CATALOG[0];
@@ -5715,7 +5744,36 @@
       </button>`;
     }).join('');
     el.querySelectorAll('.w-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
+      let longPressFired = false;
+      let holdTimer = null;
+      let sx = 0, sy = 0;
+      if (!forBattleEquip) {
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          longPressFired = false;
+          sx = e.clientX; sy = e.clientY;
+          holdTimer = setTimeout(() => {
+            holdTimer = null;
+            longPressFired = true;
+            try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) {}
+            const wid = Number(btn.dataset.id);
+            const wObj = getWeapon(wid);
+            if (wObj) openWeaponInfoModal(wObj);
+          }, 350);
+        });
+        btn.addEventListener('pointermove', (e) => {
+          if (holdTimer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) {
+            clearTimeout(holdTimer); holdTimer = null;
+          }
+        });
+        const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+        btn.addEventListener('pointerup', cancelHold);
+        btn.addEventListener('pointercancel', cancelHold);
+        btn.addEventListener('pointerleave', cancelHold);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+      btn.addEventListener('click', (e) => {
+        if (longPressFired) { e.preventDefault(); e.stopPropagation(); longPressFired = false; return; }
         if (smithState === 'striking') return;
         const wid = Number(btn.dataset.id);
         selectedWeaponId = wid;
