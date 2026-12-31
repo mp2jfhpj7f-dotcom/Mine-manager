@@ -5926,38 +5926,8 @@
         <span style="font-family:var(--font-display);font-size:12px;color:${rar.color};">+${item.level}</span>
         <span style="font-size:9.5px;color:var(--text-dim);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${def.name}</span>
         <span class="pw-owner ${owner?'':'free'}" style="${owner ? 'color:#f87171;font-weight:900;' : ''}">${ownerLabel}</span>
-        ${weapons.length > 1 ? `<span class="pw-sell" data-sell-wid="${item.id}" style="margin-top:3px;padding:2px 6px;border-radius:6px;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;font-size:9.5px;font-weight:800;cursor:pointer;">판매 +${sellPrice.toLocaleString()}G</span>` : ''}
       </button>`;
     }).join('');
-    pwGrid.querySelectorAll('.pw-sell').forEach(sbtn => {
-      sbtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
-      sbtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (weapons.length <= 1) { openModal('판매 불가', '최소 1자루의 무기는 남겨둬야 해요!'); return; }
-        const wid = Number(sbtn.dataset.sellWid);
-        const w = getWeapon(wid); if (!w) return;
-        const def = SWORD_BY_KEY[w.defKey] || SWORD_CATALOG[0];
-        const price = sellValue(w);
-        const doSell = () => {
-          miners.forEach(m => { if (m.weaponIds[0] === wid) m.weaponIds[0] = null; if (m.weaponIds[1] === wid) m.weaponIds[1] = null; });
-          weapons = weapons.filter(x => x.id !== wid);
-          gold += price;
-          if (selectedWeaponId === wid) selectedWeaponId = weapons[0].id;
-          playSfx('ok');
-          saveProgress();
-          if (typeof flushServerSave === 'function') flushServerSave('sell_weapon', true);
-          renderAll();
-        };
-        if (def.rarity === 'epic' || def.rarity === 'legend' || w.level >= 5) {
-          openModal('⚠️ 무기 판매 확인', `[${SWORD_RARITY[def.rarity].label}] +${w.level} ${def.name}\n정말 판매할까요? (+${price.toLocaleString()}G)`);
-          const mBtn = document.getElementById('modal-btn');
-          mBtn.textContent = `판매 (+${price.toLocaleString()}G)`;
-          mBtn.onclick = () => { mBtn.textContent = '확인'; mBtn.onclick = closeModal; closeModal(); doSell(); };
-          return;
-        }
-        doSell();
-      });
-    });
     pwGrid.querySelectorAll('.pw-card').forEach(btn => {
       btn.addEventListener('click', () => {
         const wid = Number(btn.dataset.wid);
