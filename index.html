@@ -6793,7 +6793,6 @@
       }
     }
     if (!foreignTrip) return;
-    const scr = document.getElementById('mine-foreign-screen');
     if (scr && scr.style.display !== 'none') renderForeignScreen();
     else if (Date.now() >= foreignTrip.endAt) {
       const openForBtn = document.getElementById('btn-open-foreign');
