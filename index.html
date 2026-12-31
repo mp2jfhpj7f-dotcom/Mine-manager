@@ -660,19 +660,20 @@
   .p-stat .pk { font-size: 11px; color: var(--text-dim); }
   .p-stat .pv { font-family: var(--font-display); font-size: 19px; color: var(--text); margin-top: 2px; }
   .profile-weapon-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 5px;
   }
   .pw-card {
-    border-radius: 12px; border: 1.5px solid var(--border);
-    background: #1a1512; padding: 8px 6px;
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+    border-radius: 10px; border: 1.5px solid var(--border);
+    background: #1a1512; padding: 5px 3px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px;
     cursor: pointer; position: relative; color: var(--text);
+    -webkit-user-select: none; user-select: none; touch-action: pan-y;
   }
-  .pw-card.selected { border-color: var(--gold); background: #2e241b; box-shadow: 0 0 12px rgba(246,184,70,0.3); }
-  .pw-card .pw-elem { position: absolute; top: 5px; right: 6px; font-size: 12px; }
+  .pw-card.selected { border-color: var(--gold); background: #2e241b; box-shadow: 0 0 10px rgba(246,184,70,0.3); }
+  .pw-card .pw-elem { position: absolute; top: 3px; right: 4px; font-size: 10px; }
   .pw-card .pw-owner {
-    font-size: 10px; font-weight: 700; margin-top: 2px; padding: 1px 6px; border-radius: 99px;
-    background: rgba(52,211,153,0.16); color: var(--ok); max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 8.5px; font-weight: 700; margin-top: 1px; padding: 1px 4px; border-radius: 99px;
+    background: rgba(52,211,153,0.16); color: var(--ok); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .pw-card.equipped { box-shadow: inset 0 0 0 1px rgba(248,113,113,0.45); }
   .pw-card .pw-equipped-stamp {
@@ -5921,9 +5922,9 @@
         ${skBadge}
         ${eqStamp}
         <span class="pw-elem">${elem.emoji}</span>
-        ${swordSvg(item, 40)}
-        <span style="font-family:var(--font-display);font-size:14px;color:${rar.color};">+${item.level}</span>
-        <span style="font-size:11px;color:var(--text-dim);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${def.name}</span>
+        ${swordSvg(item, 32)}
+        <span style="font-family:var(--font-display);font-size:12px;color:${rar.color};">+${item.level}</span>
+        <span style="font-size:9.5px;color:var(--text-dim);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${def.name}</span>
         <span class="pw-owner ${owner?'':'free'}" style="${owner ? 'color:#f87171;font-weight:900;' : ''}">${ownerLabel}</span>
         ${weapons.length > 1 ? `<span class="pw-sell" data-sell-wid="${item.id}" style="margin-top:3px;padding:2px 6px;border-radius:6px;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;font-size:9.5px;font-weight:800;cursor:pointer;">판매 +${sellPrice.toLocaleString()}G</span>` : ''}
       </button>`;
@@ -5972,13 +5973,27 @@
         const startX = e.clientX, startY = e.clientY;
         let ghost = null;
         let dragging = false;
+        let cancelledBeforeHold = false;
         let lastDrop = null;
+        let lastClientX = startX, lastClientY = startY;
+
+        const armDrag = () => {
+          if (cancelledBeforeHold || dragging) return;
+          dragging = true;
+          try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) {}
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.innerHTML = swordSvg(w, 56);
+          ghost.style.left = lastClientX + 'px';
+          ghost.style.top = lastClientY + 'px';
+          document.body.appendChild(ghost);
+        };
+        const holdTimer = setTimeout(armDrag, 260);
 
         const clearDrop = () => {
           if (lastDrop) { lastDrop.classList.remove('drag-over'); lastDrop = null; }
         };
         let scrollRaf = null;
-        let lastClientY = startY;
         const stopAutoScroll = () => {
           if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; }
         };
@@ -6001,16 +6016,17 @@
         };
         const onMove = (ev) => {
           const dx = ev.clientX - startX, dy = ev.clientY - startY;
-          if (!dragging && Math.hypot(dx, dy) > 8) {
-            dragging = true;
-            ghost = document.createElement('div');
-            ghost.className = 'drag-ghost';
-            ghost.innerHTML = swordSvg(w, 60);
-            document.body.appendChild(ghost);
-          }
-          if (!dragging) return;
-          if (ev.cancelable) ev.preventDefault();
+          lastClientX = ev.clientX;
           lastClientY = ev.clientY;
+          if (!dragging) {
+            if (Math.hypot(dx, dy) > 10) {
+              // User is scrolling before long-press threshold -> cancel drag!
+              cancelledBeforeHold = true;
+              clearTimeout(holdTimer);
+            }
+            return;
+          }
+          if (ev.cancelable) ev.preventDefault();
           if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScrollStep);
           ghost.style.left = ev.clientX + 'px';
           ghost.style.top = ev.clientY + 'px';
@@ -6022,8 +6038,10 @@
           }
         };
         const onEnd = (ev) => {
+          clearTimeout(holdTimer);
           const wasDragging = dragging;
           dragging = false;
+          cancelledBeforeHold = true;
           stopAutoScroll();
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onEnd);
