@@ -911,7 +911,7 @@
           <button class="back-btn" id="btn-open-foreign" type="button" style="min-height:36px;font-size:13px;padding:0 12px;border-color:rgba(56,189,248,0.65);color:#bae6fd;background:rgba(14,116,144,0.22);">✈️ 외화벌이</button>
         </div>
       </div>
-      <p class="section-desc" style="margin-top:6px;">역속성 공격 시 <strong style="color:#fde68a;">1.5배 데미지</strong>! (💧물 &gt; 🔥불 &gt; 🪨돌 &gt; 💧물)</p>
+      <p class="section-desc" style="margin-top:6px;">광산을 클리어해 다음 보석 광산을 해금하세요!</p>
       <div class="mine-grid" id="mine-grid"></div>
     </div>
 
@@ -964,7 +964,7 @@
 
       <div class="battle-subbar">
         <div class="active-miner-pill" id="active-miner-pill"></div>
-        <span class="elem-rule-pill" id="wave-elem-pill">💧&gt;🔥&gt;🪨&gt;💧 (1.5x)</span>
+        <span class="elem-rule-pill" id="wave-elem-pill">보스 러시 · 30W</span>
       </div>
 
       <div class="field-wrap">
@@ -1308,7 +1308,7 @@
     dark:  { label: '어둠',   emoji: '🌑', color: '#a78bfa', beats: 'light' },
   };
   function isCounter(attackerElem, defenderElem) {
-    return ELEMS[attackerElem] && ELEMS[attackerElem].beats === defenderElem;
+    return false;
   }
 
   // ---- 9 Swords (3 Rarities x 3 Elements) ----
@@ -5360,7 +5360,7 @@
     document.getElementById('active-miner-pill').innerHTML =
       `<img src="${am.img}" alt="${am.name}"><span><strong>${am.name}</strong> <span style="color:var(--ok);">공속 ${am.spdMult}배 · 쌍수</span></span>`;
     const we = ELEMS[waveElem] || ELEMS.earth;
-    document.getElementById('wave-elem-pill').textContent = waveActive ? `이번 웨이브: ${we.emoji} ${we.label}` : '💧>🔥>🪨>💧 · ✨↔🌑 (1.5x)';
+    document.getElementById('wave-elem-pill').textContent = waveActive ? `${we.emoji} ${we.label}` : '보스 러시 · 30W';
 
     document.getElementById('battle-miner-count').textContent = miners.length;
     document.getElementById('shop-miner-count').textContent = miners.length;
@@ -5388,7 +5388,8 @@
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
-        return `+${w.level}`;
+        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
+        return `${em}+${w.level}`;
       };
       qBtnsEl.innerHTML = sortedM.map((u, idx) => {
         const mt = minerType(u);
@@ -5827,7 +5828,7 @@
       const baseSpd = +(1.55 * ec.spdMult).toFixed(2);
       const skillsHtml = (def.skills && def.skills.length)
         ? def.skills.map(sk => `<div class="codex-sk">${sk.icon} <strong style="color:${def.rarity==='legend'?'#fef08a':'#f5d0fe'}">${sk.name}</strong> · ${sk.desc.replace('광산 자동 발동 · ', '')}</div>`).join('')
-        : '<div class="codex-sk">기본 공격 전용 (역속성 1.5배 적용)</div>';
+        : '<div class="codex-sk">기본 공격 전용</div>';
       return `<div class="codex-card ${def.rarity}">
         ${swordSvg({ defKey: def.key, level: 0 }, 44)}
         <div class="codex-body">
@@ -5841,7 +5842,7 @@
         </div>
       </div>`;
     }).join('')}</div>`;
-    openModal(`📖 검 · 창 · 스킬 도감 (${SWORD_CATALOG.length}종)`, '노말 80% · 에픽 15% · 레전드 5%\n창(✨빛↔🌑어둠 1.5배)은 검 사거리의 정확히 2배!', html);
+    openModal(`📖 검 · 창 · 스킬 도감 (${SWORD_CATALOG.length}종)`, '노말 80% · 에픽 15% · 레전드 5%\n창은 검보다 사거리가 더 길어요!', html);
     document.querySelector('#modal-back .modal')?.classList.add('codex-modal');
     document.getElementById('modal-btn').textContent = '닫기';
   }
@@ -6371,7 +6372,8 @@
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
-        return `${handLabel} +${w.level} ${d.name}`;
+        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
+        return `${handLabel} ${em}+${w.level} ${d.name}`;
       };
       mPick.innerHTML = getSortedMiners().map(u => {
         const mt = MINER_BY_ID[u.typeId] || MINERS[0];
