@@ -793,6 +793,10 @@
     </div>
     <h1 class="title-heading">광산 매니저</h1>
     <p class="title-sub">제련소 · 보석 광산 · 상점</p>
+    <div style="width:100%;max-width:260px;display:flex;flex-direction:column;gap:4px;margin-bottom:2px;">
+      <input id="title-nick-input" type="text" maxlength="14" placeholder="닉네임 입력 (최대 14자)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(250,204,21,0.58);background:rgba(16,12,9,0.82);color:#fff8ea;font-size:15px;font-weight:700;text-align:center;outline:none;box-shadow:0 4px 16px rgba(0,0,0,0.45);">
+      <span id="title-nick-hint" style="font-size:11px;color:#fde68a;text-shadow:0 1px 4px rgba(0,0,0,0.9);display:none;">닉네임을 입력하면 바로 랭킹에 반영돼요!</span>
+    </div>
     <div class="title-btn-row">
       <button class="title-start-btn" id="btn-title-start" type="button">시작하기</button>
       <button class="title-sub-btn" id="btn-title-new" type="button" style="display:none;">처음부터 새로하기</button>
@@ -800,10 +804,10 @@
     <p id="title-save-info" style="margin:0;font-size:12px;color:#e7d8c5;text-shadow:0 2px 6px rgba(0,0,0,0.95);display:none;"></p>
     <div id="title-ranking-card" style="width:100%;max-width:300px;margin-top:8px;padding:11px 14px;border-radius:14px;background:rgba(16,12,9,0.78);border:1px solid rgba(250,204,21,0.38);backdrop-filter:blur(6px);text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
-        <span style="font-size:13px;font-weight:800;color:#fef08a;letter-spacing:0.3px;">🏆 누적 골드 TOP 5</span>
+        <span id="title-ranking-heading" style="font-size:13px;font-weight:800;color:#fef08a;letter-spacing:0.3px;">🏆 전체 유저 랭킹</span>
         <span style="font-size:10px;color:#6ee7b7;font-weight:700;">실시간 순위</span>
       </div>
-      <div id="title-ranking-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
+      <div id="title-ranking-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;"></div>
     </div>
   </div>
 </div>
@@ -1794,20 +1798,49 @@
     totalGoldEarned += v;
     renderTitleRankings();
   }
+  let playerNickname = safeGet('fd_nickname', '').trim().slice(0, 14);
+  let passportCooldownUntil = Math.max(0, Number(safeGet('fd_passport_cd_until', '0')) || 0);
+  let serverClockOffsetSec = 0;
+  const PASSPORT_COOLDOWN_SEC = 20 * 60;
+  function getServerNowSec() {
+    return Math.floor(Date.now() / 1000) + serverClockOffsetSec;
+  }
+  function getPassportCooldownRemaining() {
+    if (!passportCooldownUntil) return 0;
+    return Math.max(0, passportCooldownUntil - getServerNowSec());
+  }
+  function syncTitleNickInput() {
+    const inp = document.getElementById('title-nick-input');
+    if (inp && playerNickname && !inp.value) inp.value = playerNickname;
+  }
   function getLiveRankings() {
     const saved = getRankings().map(r => ({ ...r, live: false }));
-    const hasProgress = (typeof hasSavedGame === 'function' ? hasSavedGame() : false) || totalGoldEarned > 2000 || bestWave > 1 || unlockedMineIdx > 0;
-    if (hasProgress && totalGoldEarned > 0) {
+    const myNick = (playerNickname || '').trim();
+    const hasProgress = (typeof hasSavedGame === 'function' ? hasSavedGame() : false) || totalGoldEarned > 2000 || bestWave > 1 || unlockedMineIdx > 0 || !!myNick;
+    if (hasProgress) {
       const mName = (typeof MINES !== 'undefined' && MINES[unlockedMineIdx]) ? MINES[unlockedMineIdx].name.replace(' 광산', '') : '토파즈';
-      saved.push({
-        name: '현재 플레이',
-        totalGold: Math.max(0, Math.floor(Number(totalGoldEarned) || 0)),
-        mineName: mName,
-        bestWave: Math.max(1, Number(bestWave) || 1),
-        live: true,
-      });
+      const myGold = Math.max(0, Math.floor(Number(totalGoldEarned) || 0));
+      const myWave = Math.max(1, Number(bestWave) || 1);
+      const matchIdx = myNick ? saved.findIndex(r => r.name === myNick) : -1;
+      if (matchIdx >= 0) {
+        saved[matchIdx] = {
+          ...saved[matchIdx],
+          totalGold: Math.max(saved[matchIdx].totalGold, myGold),
+          mineName: mName,
+          bestWave: Math.max(saved[matchIdx].bestWave, myWave),
+          live: true,
+        };
+      } else {
+        saved.push({
+          name: myNick || '현재 플레이',
+          totalGold: myGold,
+          mineName: mName,
+          bestWave: myWave,
+          live: true,
+        });
+      }
     }
-    return saved.sort((a, b) => b.totalGold - a.totalGold).slice(0, 5);
+    return saved.sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
   }
   function getRankings() {
     try {
@@ -1821,29 +1854,34 @@
           bestWave: Math.max(1, Math.floor(Number(r.bestWave) || 1)),
           date: String(r.date || '')
         }))
-        .sort((a, b) => b.totalGold - a.totalGold)
-        .slice(0, 5);
+        .sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
     } catch { return []; }
   }
   function saveRankingEntry(name, score) {
-    const cleanName = String(name || '').trim().slice(0, 14) || '광부';
+    const cleanName = String(name || playerNickname || '').trim().slice(0, 14) || '광부';
     const d = new Date();
     const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
     const curMineObj = MINES[Math.max(0, Math.min(MINES.length - 1, unlockedMineIdx))];
     const curMineName = curMineObj ? curMineObj.name.replace(' 광산', '') : '토파즈';
     const list = getRankings();
     const entry = { name: cleanName, totalGold: Math.max(0, Math.floor(score || 0)), mineName: curMineName, bestWave: Math.max(1, bestWave || 1), date: dateStr };
-    list.push(entry);
-    list.sort((a, b) => b.totalGold - a.totalGold);
-    safeSet('fd_rankings', JSON.stringify(list.slice(0, 5)));
-    try {
+    const existingIdx = list.findIndex(r => r.name === cleanName);
+    if (existingIdx >= 0) {
+      list[existingIdx] = entry;
+    } else {
+      list.push(entry);
+    }
+    list.sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
+    safeSet('fd_rankings', JSON.stringify(list.slice(0, 200)));
+    renderTitleRankings();
+    if (_serverSaveReady) try {
       fetch('api/ranking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry),
       }).then(r => r.ok ? r.json() : null).then(res => {
         if (res && Array.isArray(res.rankings)) {
-          safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 5)));
+          safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 200)));
           renderTitleRankings();
         }
       }).catch(() => {});
@@ -1853,13 +1891,13 @@
     if (!list.length) {
       return '<div style="text-align:center;color:rgba(255,243,201,0.55);padding:8px 0;font-size:12px;">아직 기록이 없어요!</div>';
     }
-    const medals = ['🥇', '🥈', '🥉', '4위', '5위'];
+    const medals = ['🥇', '🥈', '🥉'];
     return list.map((r, i) => `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:8px;background:${r.live ? 'rgba(52,211,153,0.16)' : (i === 0 ? 'rgba(250,204,21,0.16)' : 'rgba(255,255,255,0.05)')};border:${r.live ? '1px solid rgba(52,211,153,0.5)' : '1px solid transparent'};">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-          <span style="min-width:22px;text-align:center;font-weight:800;color:${i < 3 ? '#fef08a' : '#d6d3d1'};">${medals[i]}</span>
+          <span style="min-width:28px;text-align:center;font-weight:800;font-size:${i < 3 ? '13px' : '11px'};color:${i < 3 ? '#fef08a' : '#d6d3d1'};">${i < 3 ? medals[i] : `${i + 1}위`}</span>
           <div style="display:flex;flex-direction:column;min-width:0;">
-            <span style="color:#fff8ea;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:138px;line-height:1.15;">${r.name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}${r.live ? ' <span style="font-size:9px;padding:1px 4px;border-radius:4px;background:#10b981;color:#052e16;font-weight:900;vertical-align:middle;">LIVE</span>' : ''}</span>
+            <span style="color:#fff8ea;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:138px;line-height:1.15;">${r.name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}${r.live ? ' <span style="font-size:9px;padding:1px 4px;border-radius:4px;background:#10b981;color:#052e16;font-weight:900;vertical-align:middle;">나</span>' : ''}</span>
             <span style="color:rgba(254,240,138,0.75);font-size:10px;line-height:1.15;">${r.mineName ? `${r.mineName} 해금 · ` : ''}최고 W${r.bestWave || 1}</span>
           </div>
         </div>
@@ -1868,17 +1906,24 @@
     `).join('');
   }
   function renderTitleRankings() {
+    const list = getLiveRankings();
     const el = document.getElementById('title-ranking-list');
-    if (el) el.innerHTML = renderRankingListHtml(getLiveRankings());
+    if (el) el.innerHTML = renderRankingListHtml(list);
+    const hd = document.getElementById('title-ranking-heading');
+    if (hd) hd.textContent = `🏆 전체 유저 랭킹 (${list.length}명)`;
+    syncTitleNickInput();
   }
   function openRankingModal() {
     const list = getLiveRankings();
     const html = `
       <div style="display:flex;flex-direction:column;gap:7px;text-align:left;width:100%;">
-        <div style="font-size:12px;color:#fde68a;text-align:center;margin-bottom:4px;">내 현재 누적 골드: <strong>${totalGoldEarned.toLocaleString()}G</strong> · ${(MINES[unlockedMineIdx] ? MINES[unlockedMineIdx].name.replace(' 광산', '') : '토파즈')} 해금 · 최고 W${bestWave}</div>
-        ${renderRankingListHtml(list)}
+        <div style="font-size:12px;color:#fde68a;text-align:center;margin-bottom:2px;">내 닉네임: <strong>${(playerNickname || '미설정').replace(/</g, '&lt;')}</strong> · 누적 <strong>${totalGoldEarned.toLocaleString()}G</strong> · 최고 W${bestWave}</div>
+        <div style="font-size:11px;color:#a8a29e;text-align:center;margin-bottom:4px;">전체 참여 유저 ${list.length}명 · 누적 골드 기준 실시간</div>
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+          ${renderRankingListHtml(list)}
+        </div>
       </div>`;
-    openModal('🏆 누적 골드 TOP 5', '누적 골드 기준 실시간 순위입니다.', html);
+    openModal(`🏆 전체 유저 랭킹 (${list.length}명)`, '닉네임으로 시작한 모든 유저가 실시간 표시됩니다.', html);
   }
   function openResetWithRankingModal(fromTitle) {
     const curTotal = totalGoldEarned;
@@ -2134,14 +2179,31 @@
       fd_item_protect: String(itemProtectCount),
       fd_item_passport: String(passportCount),
       fd_item_race_ticket: String(raceTicketCount),
+      fd_nickname: playerNickname,
+      fd_passport_cd_until: String(passportCooldownUntil),
     };
   }
 
   function flushServerSave() {
-    if (!_serverSaveReady) return;
+    if (true) { _serverSaveDirty = false; return; }
     if (_serverSaveTimer) { clearTimeout(_serverSaveTimer); _serverSaveTimer = null; }
     _serverSaveDirty = false;
-    return;
+    try {
+      fetch('api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: buildSaveObject() }),
+        keepalive: true,
+      }).then(r => {
+        if (r && r.ok) {
+          _serverHasSlot = true;
+        } else {
+          setSaveBadge(`⚠️ 저장 실패 (${r ? r.status : '응답없음'}) · 함께 쓰기 권한 확인`, '#fb7185', true);
+        }
+      }).catch(() => {
+        setSaveBadge('🔒 보기 전용 화면 · 저장 불가 (함께 쓰기 초대로 입장)', '#fbbf24', true);
+      });
+    } catch {}
   }
 
   function scheduleServerSave() {
@@ -2164,19 +2226,75 @@
     if (obj.fd_item_protect !== undefined) itemProtectCount = Math.max(0, Number(obj.fd_item_protect) || 0);
     if (obj.fd_item_passport !== undefined) passportCount = Math.max(0, Number(obj.fd_item_passport) || 0);
     if (obj.fd_item_race_ticket !== undefined) raceTicketCount = Math.max(0, Number(obj.fd_item_race_ticket) || 0);
+    if (obj.fd_nickname !== undefined && String(obj.fd_nickname).trim()) playerNickname = String(obj.fd_nickname).trim().slice(0, 14);
+    if (obj.fd_passport_cd_until !== undefined) passportCooldownUntil = Math.max(passportCooldownUntil, Number(obj.fd_passport_cd_until) || 0);
   }
 
   async function syncSaveFromServer() {
-    // GitHub Pages static mode: per-device/browser localStorage auto-save
-    _isOwnerRole = true;
     _serverSaveReady = false;
-    _serverHasSlot = hasSavedGame();
-    refreshTitleButtons();
+    setSaveBadge('💾 기기별 자동 저장 (GitHub Pages)', '#86efac', true);
     renderTitleRankings();
-    if (_serverHasSlot) {
-      setSaveBadge(`💾 자동 저장됨 · ${Number(gold || 0).toLocaleString()}G · 광부 ${minerList.length}명`, '#86efac', true);
-    } else {
-      setSaveBadge('💾 기기 자동 저장 · 새 게임 시작 시 자동 저장', '#86efac', true);
+    return;
+    try {
+      if (window.initialData && Array.isArray(window.initialData.rankings) && window.initialData.rankings.length > 0) {
+        safeSet('fd_rankings', JSON.stringify(window.initialData.rankings.slice(0, 200)));
+        renderTitleRankings();
+      }
+    } catch {}
+    try {
+      const resp = await fetch('api/save', { method: 'GET', cache: 'no-store' });
+      if (!resp.ok) {
+        setSaveBadge(`🔒 서버 저장 불가 (${resp.status}) · 함께 쓰기 초대로 입장 필요`, '#fbbf24', true);
+        return;
+      }
+      const res = await resp.json();
+      if (!res || !res.ok) {
+        setSaveBadge('🔒 서버 저장 연결 실패 · 함께 쓰기 초대로 입장 필요', '#fbbf24', true);
+        return;
+      }
+      _isOwnerRole = res.role === 'owner';
+      if (Number(res.serverTime) > 0) {
+        serverClockOffsetSec = Math.floor(Number(res.serverTime)) - Math.floor(Date.now() / 1000);
+      }
+      if (Number(res.passportCooldownUntil) > 0) {
+        passportCooldownUntil = Math.max(passportCooldownUntil, Math.floor(Number(res.passportCooldownUntil)));
+        safeSet('fd_passport_cd_until', String(passportCooldownUntil));
+      }
+      if (Array.isArray(res.rankings) && res.rankings.length > 0) {
+        safeSet('fd_rankings', JSON.stringify(res.rankings.slice(0, 200)));
+      }
+      if (res.exists && res.data && typeof res.data === 'object') {
+        _serverHasSlot = true;
+        applySaveObjectToLocal(res.data);
+        renderMineCards();
+        loadProgress();
+        renderAll();
+        refreshTitleButtons();
+        renderTitleRankings();
+        _serverSaveReady = true;
+      } else if (_isOwnerRole && hasSavedGame()) {
+        // First time migrating owner's existing progress into SQLite slot
+        _serverHasSlot = true;
+        _serverSaveReady = true;
+        flushServerSave();
+        refreshTitleButtons();
+        renderTitleRankings();
+      } else {
+        // Other players get a completely separate, clean save slot
+        _serverHasSlot = false;
+        _serverSaveReady = true;
+        initGame(false);
+        itemProtectCount = 0;
+        passportCount = 0;
+        raceTicketCount = 0;
+        renderAll();
+        refreshTitleButtons();
+        renderTitleRankings();
+        setSaveBadge('☁️ 서버 저장 연결됨 · 새 게임 시작 시 자동 저장', '#86efac', true);
+      }
+    } catch {
+      // View-only link or offline: keep using localStorage cleanly
+      setSaveBadge('🔒 보기 전용 화면 · 저장 불가 (함께 쓰기 초대로 입장)', '#fbbf24', true);
     }
   }
 
@@ -5928,14 +6046,31 @@
     });
   }
   document.getElementById('btn-title-start').addEventListener('click', () => {
+    const nickInp = document.getElementById('title-nick-input');
+    const nickHint = document.getElementById('title-nick-hint');
+    const entered = nickInp ? nickInp.value.trim().slice(0, 14) : '';
+    if (!entered) {
+      if (nickHint) nickHint.style.display = 'block';
+      if (nickInp) {
+        nickInp.style.borderColor = '#fb7185';
+        nickInp.focus();
+      }
+      return;
+    }
+    if (nickHint) nickHint.style.display = 'none';
+    if (nickInp) nickInp.style.borderColor = 'rgba(250,204,21,0.58)';
+    playerNickname = entered;
+    safeSet('fd_nickname', playerNickname);
     playSfx('ok');
     if (hasSavedGame()) {
       loadProgress();
+      playerNickname = entered;
+      safeSet('fd_nickname', playerNickname);
       renderMineCards();
       renderAll();
-    } else {
-      saveProgress();
     }
+    saveProgress();
+    saveRankingEntry(playerNickname, totalGoldEarned);
     document.getElementById('title-screen').classList.add('hidden');
     syncBgmToState();
   });
@@ -6176,6 +6311,9 @@
     const rem = s % 60;
     return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
+  function formatMmSs(sec) {
+    return formatForeignTimer(Math.max(0, Number(sec) || 0) * 1000);
+  }
   function renderForeignScreen() {
     const scr = document.getElementById('mine-foreign-screen');
     if (!scr || scr.style.display === 'none') return;
@@ -6224,12 +6362,26 @@
       });
     }
 
-    // Random match button
+    // Random match button (with 20m server-time passport cooldown)
     const randBtn = document.getElementById('btn-foreign-random');
     if (randBtn) {
-      randBtn.disabled = passportCount <= 0;
-      randBtn.textContent = passportCount > 0 ? `🎲 랜덤 국가 출국! (여권 1장 소모)` : '🛂 여권 구매 후 출국 가능';
+      const cdRem = getPassportCooldownRemaining();
+      if (cdRem > 0) {
+        randBtn.disabled = true;
+        randBtn.textContent = `⏳ 다음 출국 쿨타임 ${formatMmSs(cdRem)}`;
+      } else if (passportCount <= 0) {
+        randBtn.disabled = true;
+        randBtn.textContent = '🛂 여권 구매 후 출국 가능';
+      } else {
+        randBtn.disabled = false;
+        randBtn.textContent = '🎲 랜덤 국가 출국! (여권 1장 소모)';
+      }
       randBtn.onclick = () => {
+        const rem = getPassportCooldownRemaining();
+        if (rem > 0) {
+          openModal('⏳ 여권 쿨타임', `다음 해외 출국까지 ${formatMmSs(rem)} 남았어요. (서버시간 기준 20분 쿨타임)`);
+          return;
+        }
         if (passportCount <= 0) {
           openModal('🛂 여권이 필요해요!', '해외 출국에는 여권 1장이 소모돼요. 상점에서 여권을 구매(10,000G)해 주세요.');
           return;
@@ -6307,7 +6459,14 @@
   function weaponRarityHpBonus(rarity) {
     return rarity === 'legend' ? 180 : (rarity === 'epic' ? 95 : 40);
   }
-  function startForeignBattle(countryKey) {
+  let _passportChecking = false;
+  async function startForeignBattle(countryKey) {
+    if (_passportChecking) return;
+    const remLocal = getPassportCooldownRemaining();
+    if (remLocal > 0) {
+      openModal('⏳ 여권 쿨타임', `다음 해외 출국까지 ${formatMmSs(remLocal)} 남았어요. (서버시간 기준 20분 쿨타임)`);
+      return;
+    }
     if (passportCount <= 0) {
       openModal('🛂 여권이 필요해요!', '해외 출국에는 여권 1장이 소모돼요. 상점에서 여권을 구매(10,000G)해 주세요.');
       return;
@@ -6315,6 +6474,34 @@
     const c = FOREIGN_BY_KEY[countryKey];
     const u = miners.find(m => m.id === selectedForeignMinerId) || miners[0];
     if (!c || !u) return;
+    // Enforce server-time 20m cooldown when backend API is available
+    if (_serverSaveReady) {
+      _passportChecking = true;
+      try {
+        const resp = await fetch('api/passport/use', { method: 'POST', cache: 'no-store' });
+        const res = await resp.json().catch(() => null);
+        if (res && Number(res.serverTime) > 0) {
+          serverClockOffsetSec = Math.floor(Number(res.serverTime)) - Math.floor(Date.now() / 1000);
+        }
+        if (resp.status === 429 && res) {
+          passportCooldownUntil = Math.floor(Number(res.cooldownUntil) || (getServerNowSec() + Number(res.remainingSec || 0)));
+          safeSet('fd_passport_cd_until', String(passportCooldownUntil));
+          renderForeignScreen();
+          openModal('⏳ 여권 쿨타임', `다음 해외 출국까지 ${formatMmSs(res.remainingSec || getPassportCooldownRemaining())} 남았어요. (서버시간 기준 20분 쿨타임)`);
+          return;
+        }
+        if (resp.ok && res && Number(res.cooldownUntil) > 0) {
+          passportCooldownUntil = Math.floor(Number(res.cooldownUntil));
+          safeSet('fd_passport_cd_until', String(passportCooldownUntil));
+        }
+      } catch {}
+      finally {
+        _passportChecking = false;
+      }
+    } else {
+      passportCooldownUntil = getServerNowSec() + PASSPORT_COOLDOWN_SEC;
+      safeSet('fd_passport_cd_until', String(passportCooldownUntil));
+    }
     passportCount = Math.max(0, passportCount - 1);
     safeSet('fd_item_passport', String(passportCount));
     saveProgress();
@@ -6597,6 +6784,14 @@
     );
   }
   setInterval(() => {
+    const scr = document.getElementById('mine-foreign-screen');
+    if (scr && scr.style.display !== 'none' && !foreignBattle && getPassportCooldownRemaining() > 0) {
+      const randBtn = document.getElementById('btn-foreign-random');
+      if (randBtn) {
+        randBtn.disabled = true;
+        randBtn.textContent = `⏳ 다음 출국 쿨타임 ${formatMmSs(getPassportCooldownRemaining())}`;
+      }
+    }
     if (!foreignTrip) return;
     const scr = document.getElementById('mine-foreign-screen');
     if (scr && scr.style.display !== 'none') renderForeignScreen();
