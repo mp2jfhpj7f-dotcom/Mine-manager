@@ -23,7 +23,58 @@
   const RANK_CACHE_DATA_KEY = 'fd_rankings';
   const VERIFIED_KEY = 'fd_ranking_verified';
 
-  const cfg = () => window.MINE_FIREBASE_CONFIG || {};
+  const OVERRIDE_CFG_KEY = 'fd_firebase_config_override';
+
+  const cfg = () => {
+    try {
+      const raw = localStorage.getItem(OVERRIDE_CFG_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.apiKey && parsed.projectId && parsed.authDomain && parsed.appId) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return window.MINE_FIREBASE_CONFIG || {};
+  };
+
+  function parseConfigSnippet(input) {
+    const text = String(input || '').trim();
+    if (!text) throw new Error('firebaseConfig 내용을 붙여 넣어 주세요.');
+    // JSON 직접 입력 시도
+    if (text.startsWith('{')) {
+      try {
+        const obj = JSON.parse(text);
+        if (obj && obj.apiKey && obj.projectId && obj.authDomain && obj.appId) return obj;
+      } catch (_) {}
+    }
+    // JS 코드 스니펫(const firebaseConfig = { apiKey: "...", ... }) 파싱
+    const out = {};
+    const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+    keys.forEach((k) => {
+      const re = new RegExp(`["']?${k}["']?\\s*:\\s*["'\`]([^"'\`]+)["'\`]`);
+      const m = text.match(re);
+      if (m && m[1]) out[k] = m[1].trim();
+    });
+    if (!out.apiKey || !out.projectId || !out.authDomain || !out.appId) {
+      throw new Error('apiKey, authDomain, projectId, appId 4개 값이 모두 포함되어야 해요.');
+    }
+    return out;
+  }
+
+  function saveOverrideConfig(input) {
+    const parsed = parseConfigSnippet(input);
+    localStorage.setItem(OVERRIDE_CFG_KEY, JSON.stringify(parsed));
+    return parsed;
+  }
+
+  function clearOverrideConfig() {
+    localStorage.removeItem(OVERRIDE_CFG_KEY);
+  }
+
+  function hasOverrideConfig() {
+    try { return Boolean(localStorage.getItem(OVERRIDE_CFG_KEY)); } catch (_) { return false; }
+  }
   const settings = () => Object.assign({
     syncIntervalMs: 90000,
     minSyncGapMs: 15000,
@@ -494,6 +545,9 @@
     isReady: () => _ready,
     getUid: () => _uid,
     getStatus: () => ({ state: _statusState, text: _statusText }),
+    saveOverrideConfig,
+    clearOverrideConfig,
+    hasOverrideConfig,
     init,
     markLocalDirty,
     flushSave,
