@@ -6405,9 +6405,20 @@
     const prevEl = document.getElementById('shop-fuse-preview');
     const btn = document.getElementById('btn-fuse-star');
     if (!tList || !prevEl || !btn) return;
-    const eligible = getSortedMiners().filter(m => m.typeId !== 'daily');
+    const allRare = getSortedMiners().filter(m => m.typeId !== 'daily');
+    const typeCounts = {};
+    allRare.forEach(m => { typeCounts[m.typeId] = (typeCounts[m.typeId] || 0) + 1; });
+    const seenBaseTypes = new Set();
+    const eligible = allRare.filter(m => {
+      if (minerStar(m) > 0) return true; // Always show +1~+5 enhanced miners
+      if ((typeCounts[m.typeId] || 0) >= 2 && !seenBaseTypes.has(m.typeId)) {
+        seenBaseTypes.add(m.typeId);
+        return true; // Show 1 card if duplicate +0 exists to fuse into +1
+      }
+      return false;
+    });
     if (eligible.length === 0) {
-      tList.innerHTML = `<div style="font-size:11.5px;color:#bba996;padding:6px 2px;">보유한 레어 이상 광부가 아직 없어요.</div>`;
+      tList.innerHTML = `<div style="font-size:11.5px;color:#bba996;padding:6px 2px;">+합성된 광부나 합성 가능한 중복 레어 이상 광부가 아직 없어요.</div>`;
       prevEl.style.display = 'none';
       btn.disabled = true;
       btn.textContent = '레어 이상 광부 필요';
