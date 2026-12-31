@@ -1590,7 +1590,7 @@
 
     // ---- AXE artwork (Normal single blade -> Epic double blade -> Legend mythic battle-axe!) ----
     if (def.weaponType === 'axe') {
-      const aura = legendAuraMarkup(lv, pal.glow, pal.bright, elem);
+      const aura = legendEvoLayers(lv, pal, elem);
       const isDouble = rarity !== 'normal';
       return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" style="${aura.style || ''}">
         ${aura.back}
