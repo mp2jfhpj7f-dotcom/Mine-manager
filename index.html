@@ -1841,7 +1841,7 @@
 
   function enhanceRule(lv, rarity = 'normal') {
     if (lv >= 20) return null;
-    const costMult = rarity === 'legend' ? 8 : (rarity === 'epic' ? 3.5 : 1);
+    const costMult = rarity === 'legend' ? 16 : (rarity === 'epic' ? 3.5 : 1);
     const cost = Math.round((25 + lv * 20 + Math.pow(lv, 2.05) * 5) * costMult);
     if (lv <= 4)  return { cost, ok: 95 - lv * 5, keep: 5 + lv * 5, down: 0, brk: 0 };
     if (lv <= 6)  return { cost, ok: 70 - (lv - 5) * 5, keep: 30 + (lv - 5) * 5, down: 0, brk: 0 };
