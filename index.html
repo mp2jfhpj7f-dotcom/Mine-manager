@@ -1407,7 +1407,7 @@
       { id: 'holy_flash', icon: '✨', name: '성광의 섬광', desc: '광산 자동 발동 · 20% 확률로 주변 적에게 공격력의 75% 신성 폭발 피해' },
     ]},
     { key: 'l_dark',  rarity: 'legend', elem: 'dark',  weaponType: 'spear', name: '아비스 심연의 창', skills: [
-      { id: 'abyss_rift', icon: '🕳️', name: '심연의 균열', desc: '광산 자동 발동 · 22% 확률로 광역 115% 심연 피해 + 0.7초 기절' },
+      { id: 'abyss_rift', icon: '🕳️', name: '심연의 균열', desc: '광산 자동 발동 · 15% 확률로 광역 115% 심연 피해 + 0.7초 기절' },
       { id: 'soul_drain', icon: '👁️', name: '영혼 흡수', desc: '광산 자동 발동 · 적중 시 대상에게 35% 추가 고정 암흑 피해' },
     ]},
     { key: 'l_light', rarity: 'legend', elem: 'light', weaponType: 'spear', name: '헬리오스 태양신의 창', skills: [
@@ -5166,7 +5166,7 @@
               for (const o of enemies) {
                 if (o !== target && Math.hypot(o.x - target.x, o.y - target.y) <= 92) { o.hp -= aoeDmg; o.hitFlash = 0.08; }
               }
-            } else if (sk.id === 'abyss_rift' && Math.random() < skProb(0.22)) {
+            } else if (sk.id === 'abyss_rift' && Math.random() < skProb(0.15)) {
               const aoeDmg = skDmg(1.15);
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 120, color: '#7c3aed', color2: '#e879f9', fill: 'rgba(88,28,135,0.45)', life: 0.42, maxLife: 0.42 });
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 108, color: '#c084fc', seed: Math.random() * 2, life: 0.38, maxLife: 0.38 });
