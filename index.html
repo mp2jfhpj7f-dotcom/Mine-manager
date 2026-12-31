@@ -5384,7 +5384,7 @@
     if (qBtnsEl) {
       const sortedM = getSortedMiners();
       const shortWTag = (wid) => {
-        const w = wid ? getWeaponById(wid) : null;
+        const w = wid ? getWeapon(wid) : null;
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
@@ -6368,7 +6368,7 @@
     const mPick = document.getElementById('foreign-miner-pick');
     if (mPick) {
       const fWeaponTag = (wid, handLabel) => {
-        const w = wid ? getWeaponById(wid) : null;
+        const w = wid ? getWeapon(wid) : null;
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
