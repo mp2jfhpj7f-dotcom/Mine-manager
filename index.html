@@ -5388,8 +5388,7 @@
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
-        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
-        return `${em}+${w.level}`;
+        return `+${w.level}`;
       };
       qBtnsEl.innerHTML = sortedM.map((u, idx) => {
         const mt = minerType(u);
@@ -6372,8 +6371,7 @@
         if (!w) return '';
         const d = SWORD_BY_KEY[w.defKey];
         if (!d) return '';
-        const em = d.elem === 'fire' ? '🔥' : d.elem === 'water' ? '💧' : d.elem === 'earth' ? '🪨' : d.elem === 'light' ? '✨' : d.elem === 'dark' ? '🌙' : '⚪';
-        return `${handLabel} ${em}+${w.level} ${d.name}`;
+        return `${handLabel} +${w.level} ${d.name}`;
       };
       mPick.innerHTML = getSortedMiners().map(u => {
         const mt = MINER_BY_ID[u.typeId] || MINERS[0];
