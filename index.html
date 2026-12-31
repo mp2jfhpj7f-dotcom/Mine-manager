@@ -1402,11 +1402,11 @@
 
   // ---- 5 Gem Mines (Rebalanced for 10-miner +15 dual-wield endgame wall!) ----
   const MINES = [
-    { id: 'topaz',   name: '토파즈 광산',     color: '#f59e0b', floorA: '#2a2218', floorB: '#231c14', pathA: '#3e3223', pathB: '#352b1e', hpMult: 6.4,    goldMult: 1.1,  tier: '입문',   maxMiners: 2,  elems: ['earth'] },
-    { id: 'opal',    name: '오팔 광산',       color: '#67e8f9', floorA: '#182428', floorB: '#141e22', pathA: '#27383e', pathB: '#213036', hpMult: 23.2,   goldMult: 2.9,  tier: '초급',   maxMiners: 3,  elems: ['water'] },
-    { id: 'ruby',    name: '루비 광산',       color: '#fb7185', floorA: '#28181b', floorB: '#211417', pathA: '#3c2429', pathB: '#331e22', hpMult: 69.6,   goldMult: 5.1,  tier: '중급',   maxMiners: 4,  elems: ['fire'] },
-    { id: 'emerald', name: '에메랄드 광산',   color: '#34d399', floorA: '#16261f', floorB: '#121f19', pathA: '#223a2f', pathB: '#1c3127', hpMult: 211.2,  goldMult: 9.0,  tier: '상급',   maxMiners: 5,  elems: ['earth', 'water'] },
-    { id: 'diamond', name: '다이아몬드 광산', color: '#bae6fd', floorA: '#1c2430', floorB: '#161d27', pathA: '#2c384a', pathB: '#242e3d', hpMult: 1440.0, goldMult: 16.4, tier: '최상급', maxMiners: 6,  elems: ['fire', 'water', 'earth', 'light', 'dark'] },
+    { id: 'topaz',   name: '토파즈 광산',     color: '#f59e0b', floorA: '#2a2218', floorB: '#231c14', pathA: '#3e3223', pathB: '#352b1e', hpMult: 6.4,    goldMult: 1.1,  tier: '입문',   maxMiners: 1,  elems: ['earth'] },
+    { id: 'opal',    name: '오팔 광산',       color: '#67e8f9', floorA: '#182428', floorB: '#141e22', pathA: '#27383e', pathB: '#213036', hpMult: 23.2,   goldMult: 2.9,  tier: '초급',   maxMiners: 2,  elems: ['water'] },
+    { id: 'ruby',    name: '루비 광산',       color: '#fb7185', floorA: '#28181b', floorB: '#211417', pathA: '#3c2429', pathB: '#331e22', hpMult: 69.6,   goldMult: 5.1,  tier: '중급',   maxMiners: 2,  elems: ['fire'] },
+    { id: 'emerald', name: '에메랄드 광산',   color: '#34d399', floorA: '#16261f', floorB: '#121f19', pathA: '#223a2f', pathB: '#1c3127', hpMult: 211.2,  goldMult: 9.0,  tier: '상급',   maxMiners: 3,  elems: ['earth', 'water'] },
+    { id: 'diamond', name: '다이아몬드 광산', color: '#bae6fd', floorA: '#1c2430', floorB: '#161d27', pathA: '#2c384a', pathB: '#242e3d', hpMult: 1440.0, goldMult: 16.4, tier: '최상급', maxMiners: 3,  elems: ['fire', 'water', 'earth', 'light', 'dark'] },
   ];
 
   function gemSvg(color, size = 40) {
@@ -2874,7 +2874,7 @@
       return `<button class="mine-card" type="button" data-mine="${m.id}" data-locked="${locked ? '1' : '0'}" style="border-color:${locked ? 'rgba(255,255,255,0.14)' : m.color + '66'};${locked ? 'opacity:0.55;filter:grayscale(0.65);' : ''}">
         <div>${locked ? '<div style="font-size:32px;line-height:44px;">🔒</div>' : gemSvg(m.color, 44)}</div>
         <div class="mine-name" style="color:${locked ? '#a8a29e' : m.color}">${m.name}</div>
-        <div class="mine-meta">${locked ? `${prevName} 최종보스 처치 시 오픈` : `${m.tier} · 속성 웨이브마다 랜덤`}</div>
+        <div class="mine-meta">${locked ? `${prevName} 최종보스 처치 시 오픈` : `${m.tier} · 보스 러시 30W`}</div>
         <div class="mine-meta">체력 x${m.hpMult} · 보상 x${m.goldMult}</div>
         <div class="mine-meta" style="color:${locked ? '#a8a29e' : '#fde68a'};font-weight:700;">👥 최대 배치: ${m.maxMiners}명</div>
         <span class="mine-enter" style="${locked ? 'background:#3f3a36;color:#d6d3d1;' : ''}">${locked ? '잠김' : '입장하기'}</span>
@@ -3815,7 +3815,7 @@
       const alreadyPlaced = selM.slotId !== null;
       const placedCnt = SLOTS.filter(s => s.minerId !== null).length;
       if (!alreadyPlaced && slot.minerId === null && placedCnt >= cap) {
-        openModal('배치 인원 초과', `${currentMine.name}은(는) 최대 ${cap}명까지 배치할 수 있어요!\n더 어려운 광산으로 갈수록 1명씩 더 배치할 수 있어요.`);
+        openModal('배치 인원 초과', `${currentMine.name}은(는) 최대 ${cap}명까지 배치할 수 있어요!\n상위 광산으로 올라가면 더 많이 배치할 수 있어요.`);
         return;
       }
       placeMinerOnSlot(selM.id, slot.id);
