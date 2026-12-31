@@ -1390,8 +1390,8 @@
       { id: 'flame_burn', icon: '🔥', name: '불꽃 화상', desc: '광산 자동 발동 · 적중 시 3초간 초당 공격력의 30% 지속 화상 피해' },
     ]},
     { key: 'l_water', rarity: 'legend', elem: 'water', name: '빙하가 깃든 검', skills: [
-      { id: 'eternal_freeze', icon: '🧊', name: '만년설 빙결', desc: '광산 자동 발동 · 22% 확률로 1초 완전 빙결 + 2.0초간 30% 둔화' },
-      { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 적중 시 주변 다른 적 2명에게 공격력의 55% 냉기 연쇄' },
+      { id: 'eternal_freeze', icon: '🧊', name: '만년설 빙결', desc: '광산 자동 발동 · 16% 확률로 0.7초 완전 빙결 + 1.5초간 25% 둔화' },
+      { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 25% 확률로 얼음 파편 3연타 (각 30%, 빙결·둔화 시 1.5배)' },
     ]},
     { key: 'l_earth', rarity: 'legend', elem: 'earth', name: '대지의 기운이 깃든 검', skills: [
       { id: 'quake_wave', icon: '⚡', name: '지진파', desc: '광산 자동 발동 · 20% 확률로 치명타 220% 일격 + 0.8초 기절' },
@@ -5080,24 +5080,21 @@
               if (Math.random() < 0.5) {
                 effects.push({ x: target.x, y: target.y - 4, kind: 'sparks', count: 4, radius: 24, color: '#f97316', color2: '#fde047', dotR: 3.5, seed: Math.random(), life: 0.24, maxLife: 0.24 });
               }
-            } else if (sk.id === 'eternal_freeze' && Math.random() < skProb(0.22)) {
-              target.stunTimer = Math.max(target.stunTimer, 1.0);
-              target.slowTimer = Math.max(target.slowTimer, 2.0);
-              target.slowPct = Math.max(target.slowPct, 0.30);
-              effects.push({ x: target.x, y: target.y, kind: 'ice_block', radius: 30, life: 0.48, maxLife: 0.48 });
-              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 64, color: '#bae6fd', color2: '#38bdf8', fill: 'rgba(125,211,252,0.32)', life: 0.34, maxLife: 0.34 });
-              floatTexts.push({ text: '🧊 빙결!', x: target.x, y: target.y - 36, color: '#e0f2fe', big: true, life: 0.65, maxLife: 0.65 });
-            } else if (sk.id === 'ice_shards') {
-              const chainDmg = skDmg(0.55);
-              let count = 0;
-              for (const o of enemies) {
-                if (o !== target && Math.hypot(o.x - target.x, o.y - target.y) <= 130) {
-                  o.hp -= chainDmg; o.hitFlash = 0.06;
-                  effects.push({ x: target.x, y: target.y, tx: o.x, ty: o.y, kind: 'beam', color: '#38bdf8', life: 0.24, maxLife: 0.24 });
-                  effects.push({ x: o.x, y: o.y, kind: 'sparks', count: 5, radius: 26, color: '#7dd3fc', color2: '#ffffff', dotR: 3, seed: Math.random(), life: 0.22, maxLife: 0.22 });
-                  if (++count >= 2) break;
-                }
-              }
+            } else if (sk.id === 'eternal_freeze' && Math.random() < skProb(0.16)) {
+              target.stunTimer = Math.max(target.stunTimer, 0.7);
+              target.slowTimer = Math.max(target.slowTimer, 1.5);
+              target.slowPct = Math.max(target.slowPct, 0.25);
+              effects.push({ x: target.x, y: target.y, kind: 'ice_block', radius: 30, life: 0.44, maxLife: 0.44 });
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 60, color: '#bae6fd', color2: '#38bdf8', fill: 'rgba(125,211,252,0.28)', life: 0.30, maxLife: 0.30 });
+              floatTexts.push({ text: '🧊 빙결!', x: target.x, y: target.y - 36, color: '#e0f2fe', big: true, life: 0.60, maxLife: 0.60 });
+            } else if (sk.id === 'ice_shards' && Math.random() < skProb(0.25)) {
+              const isChilled = (target.stunTimer > 0 || target.slowTimer > 0);
+              const perShard = skDmg(isChilled ? 0.45 : 0.30);
+              const totalShard = perShard * 3;
+              target.hp -= totalShard; target.hitFlash = 0.10;
+              effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 10, radius: 38, color: '#38bdf8', color2: '#e0f2fe', dotR: 4.0, seed: Math.random(), life: 0.30, maxLife: 0.30 });
+              effects.push({ x: target.x, y: target.y, kind: 'ring', radius: 52, color: '#7dd3fc', lw: 3, life: 0.24, maxLife: 0.24 });
+              floatTexts.push({ text: isChilled ? `💎 파편 폭딜 ×3! +${totalShard}` : `💎 얼음 파편 ×3! +${totalShard}`, x: target.x, y: target.y - 32, color: isChilled ? '#bae6fd' : '#7dd3fc', big: isChilled, life: 0.68, maxLife: 0.68 });
             } else if (sk.id === 'quake_wave' && Math.random() < skProb(0.20)) {
               const critDmg = skDmg(1.20);
               target.hp -= critDmg;
