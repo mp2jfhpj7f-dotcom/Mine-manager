@@ -1572,31 +1572,59 @@
       ? { dark: '#2e1065', mid: '#7c3aed', bright: '#ddd6fe', gem: '#c084fc', glow: '#8b5cf6' }
       : { dark: '#44403c', mid: '#a8a29e', bright: '#fde68a', gem: '#4ade80', glow: '#eab308' };
 
-    // ---- IRON AXE artwork (forged steel palette: Normal single blade -> Epic double blade -> Legend golden-trimmed war-axe!) ----
+    // ---- IRON AXE artwork (rich mythic detail & glow matching Swords/Spears!) ----
     if (def.weaponType === 'axe') {
       const ironPal = rarity === 'legend'
-        ? { dark: '#1e293b', mid: '#94a3b8', bright: '#fef08a', gem: '#facc15', glow: '#facc15' }
+        ? { dark: '#1c1917', mid: '#991b1b', steel: '#cbd5e1', bright: '#fef08a', edge: '#f97316', gem: '#ef4444', glow: '#f59e0b' }
         : (rarity === 'epic'
-          ? { dark: '#334155', mid: '#cbd5e1', bright: '#e0f2fe', gem: '#c084fc', glow: '#c084fc' }
-          : { dark: '#334155', mid: '#94a3b8', bright: '#f1f5f9', gem: '#cbd5e1', glow: '#94a3b8' });
-      const aura = legendEvoLayers(lv, ironPal, 'light');
+          ? { dark: '#1e1b4b', mid: '#7c3aed', steel: '#e2e8f0', bright: '#f5d0fe', edge: '#c084fc', gem: '#e879f9', glow: '#a855f7' }
+          : { dark: '#1e293b', mid: '#64748b', steel: '#e2e8f0', bright: '#f8fafc', edge: '#94a3b8', gem: '#38bdf8', glow: '#94a3b8' });
+      const aura = legendEvoLayers(lv, { glow: ironPal.glow, bright: ironPal.bright, mid: ironPal.mid, dark: ironPal.dark, gem: ironPal.gem }, rarity === 'legend' ? 'fire' : 'light');
       const isDouble = rarity !== 'normal';
-      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" style="${aura.style || ''}">
+      const glowFilter = rarity === 'legend'
+        ? `filter:drop-shadow(0 0 7px ${ironPal.glow}) drop-shadow(0 0 3px ${ironPal.edge});`
+        : (rarity === 'epic' ? `filter:drop-shadow(0 0 5px ${ironPal.glow});` : '');
+      const gx = `axg_${rarity}_${size}`;
+      const gblade = `axb_${rarity}_${size}`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" style="${glowFilter}${aura.style || ''}">
+        <defs>
+          <linearGradient id="${gx}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${ironPal.bright}"/>
+            <stop offset="50%" stop-color="${ironPal.steel}"/>
+            <stop offset="100%" stop-color="${ironPal.dark}"/>
+          </linearGradient>
+          <linearGradient id="${gblade}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${ironPal.bright}"/>
+            <stop offset="35%" stop-color="${ironPal.mid}"/>
+            <stop offset="100%" stop-color="${ironPal.dark}"/>
+          </linearGradient>
+        </defs>
         ${aura.back}
         <g transform="rotate(-38 32 32)">
-          <!-- Heavy war-axe handle -->
-          <rect x="29" y="13" width="6" height="45" rx="2.5" fill="${rarity==='legend'?'#451a03':'#5c3a21'}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M29 36 H35 M29 44 H35 M29 52 H35" stroke="${ironPal.bright}" stroke-width="1.2" opacity="0.6"/>
-          <!-- Right steel crescent blade -->
-          <path d="M34 15 Q52 10 53 26 Q52 40 34 34 L34 29 Q44 31 44 25 Q44 19 34 20 Z" fill="${ironPal.mid}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M47 14 Q52 24 47 34" stroke="${ironPal.bright}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>
-          <!-- Left steel blade (Epic & Legend double-axe!) -->
-          ${isDouble ? `<path d="M30 15 Q12 10 11 26 Q12 40 30 34 L30 29 Q20 31 20 25 Q20 19 30 20 Z" fill="${ironPal.mid}" stroke="#14110f" stroke-width="1.8"/>
-          <path d="M17 14 Q12 24 17 34" stroke="${ironPal.bright}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>` : `<path d="M29 20 L22 25 L29 29 Z" fill="${ironPal.dark}" stroke="#14110f" stroke-width="1.5"/>`}
-          <!-- Center collar + core gem -->
-          <rect x="26.5" y="17" width="11" height="15" rx="3" fill="${ironPal.dark}" stroke="${rarity==='legend'?'#fef08a':'#14110f'}" stroke-width="1.7"/>
-          <polygon points="32,19 36,24.5 32,30 28,24.5" fill="${ironPal.gem}" stroke="#14110f" stroke-width="1.2"/>
-          ${rarity==='legend' ? `<polygon points="32,4 36,15 28,15" fill="${ironPal.bright}" stroke="#14110f" stroke-width="1.4"/>` : ''}
+          <!-- Shaft glow halo for epic/legend -->
+          ${rarity !== 'normal' ? `<ellipse cx="32" cy="24" rx="${rarity==='legend'?24:19}" ry="${rarity==='legend'?18:14}" fill="${ironPal.glow}" opacity="0.22"/>` : ''}
+          <!-- Forged shaft + leather wraps + spiked pommel -->
+          <rect x="29" y="12" width="6" height="44" rx="2.5" fill="${rarity==='legend'?'#3b0a0a':(rarity==='epic'?'#1e1b4b':'#452814')}" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M29 35 H35 M29 41 H35 M29 47 H35 M29 53 H35" stroke="${ironPal.bright}" stroke-width="1.2" opacity="0.72"/>
+          <polygon points="32,61 28,55 36,55" fill="${ironPal.bright}" stroke="#0f172a" stroke-width="1.3"/>
+          <!-- Right ornate crescent blade -->
+          <path d="M34 15 Q55 7 56 25 Q55 43 34 35 L34 29 Q45 31 45 25 Q45 19 34 20 Z" fill="url(#${gx})" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M36 16 Q52 10 53 25 Q52 40 36 33" stroke="${ironPal.edge}" stroke-width="${rarity==='legend'?2.8:2.0}" stroke-linecap="round" opacity="0.92"/>
+          <path d="M46 13 Q52 24 46 35" stroke="${ironPal.bright}" stroke-width="2.3" stroke-linecap="round" opacity="0.96"/>
+          <!-- Left ornate crescent blade (Epic & Legend double-axe!) -->
+          ${isDouble ? `<path d="M30 15 Q9 7 8 25 Q9 43 30 35 L30 29 Q19 31 19 25 Q19 19 30 20 Z" fill="url(#${gx})" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M28 16 Q12 10 11 25 Q12 40 28 33" stroke="${ironPal.edge}" stroke-width="${rarity==='legend'?2.8:2.0}" stroke-linecap="round" opacity="0.92"/>
+          <path d="M18 13 Q12 24 18 35" stroke="${ironPal.bright}" stroke-width="2.3" stroke-linecap="round" opacity="0.96"/>` : `<path d="M29 19 L20 24.5 L29 30 Z" fill="url(#${gblade})" stroke="#0f172a" stroke-width="1.5"/>`}
+          <!-- Center rune collar + glowing core jewel -->
+          <rect x="25.5" y="16" width="13" height="17" rx="3.5" fill="url(#${gblade})" stroke="${rarity==='legend'?'#fef08a':(rarity==='epic'?'#f5d0fe':'#0f172a')}" stroke-width="1.8"/>
+          <polygon points="32,18 37,24.5 32,31 27,24.5" fill="${ironPal.gem}" stroke="${ironPal.bright}" stroke-width="1.2"/>
+          <circle cx="30.8" cy="22.8" r="1.4" fill="#ffffff" opacity="0.95"/>
+          <!-- Crown spear tip + floating sparkles for Epic/Legend -->
+          ${rarity === 'legend' ? `<polygon points="32,1 37,15 32,12 27,15" fill="url(#${gx})" stroke="#fef08a" stroke-width="1.4"/>
+          <path d="M44 8 L46 5 L48 8 L51 10 L48 12 L46 15 L44 12 L41 10 Z" fill="#fef08a" opacity="0.95"/>
+          <path d="M16 36 L17.5 33.5 L19 36 L21.5 37.5 L19 39 L17.5 41.5 L16 39 L13.5 37.5 Z" fill="#f97316" opacity="0.9"/>` : (rarity === 'epic' ? `<polygon points="32,5 35.5,15 28.5,15" fill="${ironPal.bright}" stroke="#0f172a" stroke-width="1.3"/>
+          <circle cx="48" cy="10" r="1.9" fill="#f5d0fe" opacity="0.9"/>
+          <circle cx="15" cy="39" r="1.7" fill="#c084fc" opacity="0.9"/>` : '')}
         </g>
         ${aura.front}
       </svg>`;
