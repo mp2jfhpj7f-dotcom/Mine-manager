@@ -3694,8 +3694,14 @@
     waveElem = allElems[Math.floor(Math.random() * allElems.length)];
     // Every wave spawns exactly 1 boss!
     const isEndless = !!(currentMine && currentMine.endless);
-    if (!isEndless && wave === MAX_WAVE) spawnQueue.push('final_boss');
-    else spawnQueue.push('boss');
+    if (isEndless) {
+      const neutronCount = 2 + Math.floor((wave - 1) / 50); // 1~50W: 2, 51~100W: 3, 101~150W: 4, ...
+      for (let i = 0; i < neutronCount; i++) spawnQueue.push('boss');
+    } else if (wave === MAX_WAVE) {
+      spawnQueue.push('final_boss');
+    } else {
+      spawnQueue.push('boss');
+    }
     spawnTimer = 0.2;
     renderAll();
   }
@@ -3709,7 +3715,7 @@
     const isEndless = !!m.endless;
     const isFinal = !isEndless && (type === 'final_boss' || wave === MAX_WAVE);
     const isMid = !isFinal && (wave % 5 === 0);
-    const alienIdx = isEndless ? ((wave - 1) % 10) : -1;
+    const alienIdx = isEndless ? Math.floor(Math.random() * 10) : -1;
     const hpMultWave = isFinal ? 2.6 : (isMid ? 1.6 : 1.0);
     const goldMultWave = isFinal ? 2.5 : (isMid ? 1.65 : 1.0);
     const baseHp = 480 * scale * m.hpMult * hpMultWave;
