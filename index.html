@@ -1210,7 +1210,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
           <button id="btn-sell-all-normal-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
-          <button id="btn-sell-all-epic-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(251,146,60,0.65);color:#fdba74;">🧹 에픽 이하 일괄판매</button>
+          <button id="btn-sell-all-epic-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(251,146,60,0.65);color:#fdba74;">🧹 유니크 이하 일괄판매</button>
         </div>
       </div>
       <div class="miner-roster" id="profile-miner-roster"></div>
@@ -7159,14 +7159,14 @@
   const sellAllEpicMinersBtn = document.getElementById('btn-sell-all-epic-miners');
   if (sellAllEpicMinersBtn) {
     sellAllEpicMinersBtn.addEventListener('click', () => {
-      const sellableTypes = new Set(['daily', 'global', 'buff', 'scv']);
+      const sellableTypes = new Set(['daily', 'global', 'buff']);
       const targets = miners.filter(m =>
         sellableTypes.has(m.typeId) &&
         m.weaponIds[0] === null && m.weaponIds[1] === null &&
         !(m.star > 0)
       );
       if (targets.length === 0) {
-        openModal('판매할 광부 없음', '판매 가능한 미장착 에픽 이하 광부(+0)가 없어요!\n(무기 장착 광부, +1 이상 합성 광부, ??? 홍승호는 자동 보호됩니다.)');
+        openModal('판매할 광부 없음', '판매 가능한 미장착 유니크 이하 광부(+0)가 없어요!\n(무기 장착 광부, +1 이상 합성 광부, SCV, ??? 홍승호는 자동 보호됩니다.)');
         return;
       }
       const willSell = (miners.length - targets.length === 0) ? targets.slice(0, -1) : targets;
@@ -7176,8 +7176,8 @@
       }
       const totalVal = willSell.reduce((sum, m) => sum + ((MINER_BY_ID[m.typeId] && MINER_BY_ID[m.typeId].refund) || 500), 0);
       openModal(
-        '🧹 에픽 이하 광부 일괄판매',
-        `미장착 노말·레어·유니크·에픽(+0) 광부 ${willSell.length}명을 모두 판매(해고)할까요?\n(예상 환급: +${totalVal.toLocaleString()}G)\n※ 무기 장착, +1 이상 합성 광부, ??? 홍승호는 안전하게 보호됩니다.`
+        '🧹 유니크 이하 광부 일괄판매',
+        `미장착 노말·레어·유니크(+0) 광부 ${willSell.length}명을 모두 판매(해고)할까요?\n(예상 환급: +${totalVal.toLocaleString()}G)\n※ 무기 장착, +1 이상 합성 광부, SCV, ??? 홍승호는 안전하게 보호됩니다.`
       );
       const btn = document.getElementById('modal-btn');
       btn.textContent = `${willSell.length}명 일괄 판매 (+${totalVal.toLocaleString()}G)`;
