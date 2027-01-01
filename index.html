@@ -2131,8 +2131,8 @@
   }
   function formatRankGold(n) {
     const val = Math.max(0, Math.floor(Number(n) || 0));
-    if (val >= 1000) return `${Math.floor(val / 1000).toLocaleString()}kG`;
-    return `${val.toLocaleString()}G`;
+    if (val >= 1000) return `${Math.floor(val / 1000).toLocaleString()}k`;
+    return `${val.toLocaleString()}`;
   }
   function renderRankingListHtml(list) {
     if (!list.length) {
