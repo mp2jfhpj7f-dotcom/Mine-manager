@@ -8,7 +8,7 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/game-version.js"></script>
 <script src="js/backup-manager.js"></script>
-<script src="js/cloud-service.js"></script>
+<script src="js/cloud-service.js?v=20270101n"></script>
 <style>
   :root {
     --bg: #14110f;
@@ -2478,6 +2478,10 @@
     });
     if (obj.fd_best_wave !== undefined) bestWave = Math.max(1, parseInt(obj.fd_best_wave, 10) || 1);
     if (obj.fd_neutron_best_wave !== undefined) neutronBestWave = Math.max(1, parseInt(obj.fd_neutron_best_wave, 10) || 1);
+    if ((neutronBestWave > 1 || bestWave > 30) && unlockedMineIdx < 5) {
+      unlockedMineIdx = 5;
+      safeSet('fd_unlocked_mine', 5);
+    }
     if (obj.fd_vip_frame !== undefined) vipFrameOwned = String(obj.fd_vip_frame) === '1';
     if (obj.fd_vip_gold_name !== undefined) vipGoldNameOwned = String(obj.fd_vip_gold_name) === '1';
     if (obj.fd_best_level !== undefined) bestLevel = Math.max(0, parseInt(obj.fd_best_level, 10) || 0);
@@ -5854,9 +5858,12 @@
           } else {
             waveActive = false; wave += 1;
             if (wave > bestWave) { bestWave = wave; safeSet('fd_best_wave', bestWave); }
-            if (currentMine && currentMine.id === 'neutron' && wave > neutronBestWave) {
-              neutronBestWave = wave;
-              safeSet('fd_neutron_best_wave', neutronBestWave);
+            if (currentMine && currentMine.id === 'neutron') {
+              if (unlockedMineIdx < 5) { unlockedMineIdx = 5; safeSet('fd_unlocked_mine', 5); }
+              if (wave > neutronBestWave) {
+                neutronBestWave = wave;
+                safeSet('fd_neutron_best_wave', neutronBestWave);
+              }
             }
             saveProgress();
             renderAll();
