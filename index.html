@@ -1090,9 +1090,10 @@
           </div>
         </div>
         <div class="gacha-rates">
-          <span class="rate-chip" style="color:#d6d3d1;">노말 80%</span>
+          <span class="rate-chip" style="color:#d6d3d1;">노말 79.99%</span>
           <span class="rate-chip" style="color:#c084fc;">에픽 15%</span>
           <span class="rate-chip" style="color:#facc15;">레전드 5%</span>
+          <span class="rate-chip" style="color:#f472b6;">??? 0.01%</span>
         </div>
         <div style="display:flex;gap:8px;width:100%;">
           <button class="gacha-btn" id="btn-draw-sword" type="button" style="flex:1;min-width:0;font-size:13.5px;padding:0 8px;">1회 뽑기 (-5,000G)</button>
@@ -1496,9 +1497,10 @@
 
   // ---- 9 Swords (3 Rarities x 3 Elements) ----
   const SWORD_RARITY = {
-    normal: { label: '노말',   color: '#d6d3d1', dmgMult: 1.0, sellBase: 180 },
-    epic:   { label: '에픽',   color: '#c084fc', dmgMult: 1.6, sellBase: 480 },
-    legend: { label: '레전드', color: '#facc15', dmgMult: 2.6, sellBase: 1200 },
+    normal:  { label: '노말',   color: '#d6d3d1', dmgMult: 1.0, sellBase: 180 },
+    epic:    { label: '에픽',   color: '#c084fc', dmgMult: 1.6, sellBase: 480 },
+    legend:  { label: '레전드', color: '#facc15', dmgMult: 2.6, sellBase: 1200 },
+    mystery: { label: '???',    color: '#f472b6', dmgMult: 4.5, sellBase: 50000 },
   };
   const ELEM_COMBAT = {
     none:  { dmgMult: 1.00, spdMult: 1.00, role: '' },
@@ -1559,6 +1561,11 @@
     { key: 'l_axe_iron', rarity: 'legend', elem: 'none', weaponType: 'axe', name: '다리우스의 도끼', skills: [
       { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 11.2% 확률로 최대체력 0.50~0.70% 고정 피해 (상한 0.7%)' },
       { id: 'earth_shatter',   icon: '🔨', name: '강철의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
+    ]},
+    // ---- ??? Mystery Weapon (0.01% Drop, +100 Enhancement!) ----
+    { key: 'q_golf', rarity: 'mystery', elem: 'none', weaponType: 'golf', maxLevel: 100, name: '전설의 골프채', skills: [
+      { id: 'golf_hole_in_one', icon: '⛳', name: '홀인원', desc: '광산 자동 발동 · 12% 확률로 최대체력 1.20% 고정 피해 + 0.5초 기절' },
+      { id: 'golf_eagle',       icon: '🦅', name: '나이스 샷', desc: '강화 +10마다 공격력 추가 +15% 폭발 · 최대 +100강 가능' },
     ]},
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
@@ -1718,6 +1725,52 @@
       : elem === 'dark'
       ? { dark: '#2e1065', mid: '#7c3aed', bright: '#ddd6fe', gem: '#c084fc', glow: '#8b5cf6' }
       : { dark: '#44403c', mid: '#a8a29e', bright: '#fde68a', gem: '#4ade80', glow: '#eab308' };
+
+    // ---- ??? GOLF CLUB artwork (0.01% holographic pink-gold driver!) ----
+    if (def.weaponType === 'golf') {
+      const aura = legendEvoLayers(Math.min(lv, 20), { glow: '#f472b6', bright: '#fef08a', mid: '#c084fc', dark: '#4c1d95', gem: '#67e8f9' }, 'light');
+      const gg = `glfg_${size}_${lv}`;
+      const gh = `glfh_${size}_${lv}`;
+      const hiTier = lv >= 100 ? '#fef08a' : (lv >= 50 ? '#38bdf8' : (lv >= 20 ? '#f472b6' : '#e2e8f0'));
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" style="filter:drop-shadow(0 0 7px #f472b6) drop-shadow(0 0 3px ${hiTier});${aura.style || ''}">
+        <defs>
+          <linearGradient id="${gg}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fdf2f8"/>
+            <stop offset="50%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+          <linearGradient id="${gh}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="45%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+        </defs>
+        ${aura.back}
+        <g transform="rotate(-12 32 32)">
+          <!-- Mystery aura halo -->
+          <ellipse cx="30" cy="46" rx="18" ry="11" fill="#f472b6" opacity="0.22"/>
+          <!-- Grip -->
+          <rect x="44" y="6" width="5.2" height="16" rx="2.5" transform="rotate(28 46.6 14)" fill="#18181b" stroke="#f472b6" stroke-width="1.2"/>
+          <path d="M48 9 L50 11 M46 13 L48 15 M44 17 L46 19" stroke="#f472b6" stroke-width="1" opacity="0.8"/>
+          <!-- Chrome Shaft -->
+          <line x1="42" y1="20" x2="22" y2="48" stroke="url(#${gg})" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="42.5" y1="20.5" x2="22.5" y2="48.5" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/>
+          <!-- Forged Driver Head -->
+          <path d="M21 46 L17 49 C11 50 9 55 14 58 C21 61 33 58 37 53 C39 50 35 46 28 46 Z" fill="url(#${gh})" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M13 55 C20 57 30 55 35 51" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+          <!-- Gleaming Gold Faceplate -->
+          <path d="M15 50 L27 49" stroke="#facc15" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Floating Dimpled Golf Ball -->
+          <circle cx="46" cy="48" r="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+          <circle cx="44" cy="46.5" r="0.8" fill="#cbd5e1"/>
+          <circle cx="47.5" cy="46" r="0.8" fill="#cbd5e1"/>
+          <circle cx="45.5" cy="49.5" r="0.8" fill="#cbd5e1"/>
+          <circle cx="48.5" cy="49" r="0.8" fill="#cbd5e1"/>
+          <path d="M40 42 L44 37 M50 38 L53 34" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+        </g>
+        ${aura.front}
+      </svg>`;
+    }
 
     // ---- IRON AXE artwork (rich mythic detail & glow matching Swords/Spears!) ----
     if (def.weaponType === 'axe') {
@@ -2048,8 +2101,9 @@
     const ec = ELEM_COMBAT[def.elem] || ELEM_COMBAT.fire;
     const lv = w.level;
     const isAxe = def.weaponType === 'axe';
-    const typeDmgMult = isAxe ? 1.35 : 1.0;
-    const typeSpdMult = isAxe ? 0.76 : 1.0;
+    const isGolf = def.weaponType === 'golf';
+    const typeDmgMult = isGolf ? (1.0 + Math.floor(lv / 10) * 0.15) : (isAxe ? 1.35 : 1.0);
+    const typeSpdMult = isGolf ? 1.08 : (isAxe ? 0.76 : 1.0);
     const sbB = getSkillBookBonuses();
     const dmg = Math.round(((20 * rar.dmgMult * ec.dmgMult * typeDmgMult) * Math.pow(1.255, lv) + lv * 3) * sbB.dmgMult);
     const baseSpd = (1.55 + lv * 0.04) * ec.spdMult * typeSpdMult;
@@ -2057,14 +2111,17 @@
     const spdMult = (unit ? minerSpdMult(unit) : 1.0) * sbB.spdMult;
     const speed = +(baseSpd * spdMult).toFixed(2);
     const baseSwordRange = (145 + Math.min(lv, 20) * 2.25) * 1.5; // +0: ~218px, +20: 285px (1.5x)
-    const range = def.weaponType === 'spear' ? ((180 + Math.min(lv, 20) * 3.0) * 1.5) : (isAxe ? Math.round(baseSwordRange * 0.84) : baseSwordRange); // Spear: 270..360px, Axe: 183..240px
+    const range = isGolf
+      ? Math.round((170 + Math.min(lv, 100) * 1.4) * 1.5)
+      : (def.weaponType === 'spear' ? ((180 + Math.min(lv, 20) * 3.0) * 1.5) : (isAxe ? Math.round(baseSwordRange * 0.84) : baseSwordRange)); // Spear: 270..360px, Axe: 183..240px, Golf: 255..465px
     return { dmg, speed, range, def, rar, elem: ELEMS[def.elem], spdMult };
   }
 
   function enhanceRule(lv, rarity = 'normal') {
-    if (lv >= 20) return null;
+    const cap = rarity === 'mystery' ? 100 : 20;
+    if (lv >= cap) return null;
     const sbB = getSkillBookBonuses();
-    const costMult = rarity === 'legend' ? 16 : (rarity === 'epic' ? 3.5 : 1);
+    const costMult = rarity === 'mystery' ? 24 : (rarity === 'legend' ? 16 : (rarity === 'epic' ? 3.5 : 1));
     const cost = Math.max(10, Math.round(((25 + lv * 20 + Math.pow(lv, 2.05) * 5) * costMult) * sbB.costMult));
     const bonusOk = sbB.enhanceOkBonus || 0;
     const applyOk = (baseOk, brk = 0) => {
@@ -2075,10 +2132,16 @@
     if (lv <= 6)  return applyOk(70 - (lv - 5) * 5, 0);
     if (lv <= 9)  return applyOk(Math.max(26, 60 - (lv - 7) * 5), 0);
     if (lv <= 14) return applyOk(Math.max(26, 60 - (lv - 7) * 5), (lv - 9) * 2);
-    const okTable =  [22, 18, 15, 12, 9];
-    const brkTable = [15, 20, 25, 30, 35];
-    const i = lv - 15;
-    return applyOk(okTable[i], brkTable[i]);
+    if (lv <= 19) {
+      const okTable =  [22, 18, 15, 12, 9];
+      const brkTable = [15, 20, 25, 30, 35];
+      const i = lv - 15;
+      return applyOk(okTable[i], brkTable[i]);
+    }
+    // Mystery weapon (+20 ~ +99 -> +100강)
+    if (lv < 50) return applyOk(Math.max(12, 18 - Math.floor((lv - 20) / 5)), 20 + Math.floor((lv - 20) / 4));
+    if (lv < 80) return applyOk(Math.max(8, 12 - Math.floor((lv - 50) / 8)), 28 + Math.floor((lv - 50) / 4));
+    return applyOk(Math.max(5, 8 - Math.floor((lv - 80) / 7)), Math.min(40, 35 + Math.floor((lv - 80) / 4)));
   }
 
   function sellValue(w) {
@@ -2899,14 +2962,15 @@
     gold -= 5000;
     const r = Math.random() * 100;
     let rarity = 'normal';
-    if (r < 5) rarity = 'legend';
-    else if (r < 20) rarity = 'epic';
+    if (r < 0.01) rarity = 'mystery';
+    else if (r < 5.01) rarity = 'legend';
+    else if (r < 20.01) rarity = 'epic';
     const pool = SWORD_CATALOG.filter(s => s.rarity === rarity && !s.starterOnly);
     const picked = pool[Math.floor(Math.random() * pool.length)];
     const nw = { id: nextWId++, defKey: picked.key, level: 0, cooldown: 0 };
     weapons.push(nw);
     selectedWeaponId = nw.id;
-    playSfx(rarity === 'legend' ? 'mythic' : 'ok');
+    playSfx((rarity === 'legend' || rarity === 'mystery') ? 'mythic' : 'ok');
     const st = weaponStats(nw);
     const skillLine = (picked.skills && picked.skills.length)
       ? '\n' + picked.skills.map(sk => `${sk.icon} ${sk.name}: ${sk.desc}`).join('\n')
@@ -2914,15 +2978,15 @@
     const sv = sellValue(nw);
     const canSellOne = weapons.length > 1;
     const artHtml = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
-      ${swordSvg(nw, picked.rarity === 'legend' ? 128 : 108)}
+      ${swordSvg(nw, (picked.rarity === 'legend' || picked.rarity === 'mystery') ? 128 : 108)}
       <button type="button" id="btn-gacha-sell-one-w" class="back-btn" style="width:100%;min-height:40px;justify-content:center;border-color:rgba(248,113,113,0.65);color:#fca5a5;font-weight:800;opacity:${canSellOne?1:0.45};" ${canSellOne?'':'disabled'}>${canSellOne ? `💸 바로 판매 (+${sv.toLocaleString()}G)` : '마지막 무기는 판매 불가'}</button>
     </div>`;
     openModal(
-      picked.rarity === 'legend' ? `👑 레전드 획득!!` : `${st.rar.label} 획득!`,
+      picked.rarity === 'mystery' ? `🌌 ??? 초희귀 획득!!` : (picked.rarity === 'legend' ? `👑 레전드 획득!!` : `${st.rar.label} 획득!`),
       `${st.elem.emoji} ${picked.name}\n기본 공격력 ${st.dmg} (${st.elem.label} 속성)${skillLine}`,
       artHtml
     );
-    if (picked.rarity === 'legend') {
+    if (picked.rarity === 'legend' || picked.rarity === 'mystery') {
       document.getElementById('modal-back').classList.add('legend-fx');
     }
     const sowBtn = document.getElementById('btn-gacha-sell-one-w');
@@ -2996,12 +3060,13 @@
     if (gold < 50000) { openModal('골드 부족', '무기 10회 뽑기는 50,000원이 필요해요!'); return; }
     gold -= 50000;
     const pulled = [];
-    let hasLegend = false, hasEpic = false;
+    let hasMystery = false, hasLegend = false, hasEpic = false;
     for (let i = 0; i < 10; i++) {
       const r = Math.random() * 100;
       let rarity = 'normal';
-      if (r < 5) { rarity = 'legend'; hasLegend = true; }
-      else if (r < 20) { rarity = 'epic'; hasEpic = true; }
+      if (r < 0.01) { rarity = 'mystery'; hasMystery = true; }
+      else if (r < 5.01) { rarity = 'legend'; hasLegend = true; }
+      else if (r < 20.01) { rarity = 'epic'; hasEpic = true; }
       const pool = SWORD_CATALOG.filter(s => s.rarity === rarity && !s.starterOnly);
       const picked = pool[Math.floor(Math.random() * pool.length)];
       const nw = { id: nextWId++, defKey: picked.key, level: 0, cooldown: 0 };
@@ -3009,7 +3074,7 @@
       pulled.push({ nw, picked });
     }
     selectedWeaponId = pulled[pulled.length - 1].nw.id;
-    playSfx(hasLegend ? 'mythic' : 'ok');
+    playSfx((hasMystery || hasLegend) ? 'mythic' : 'ok');
     const sellTargets = pulled.filter(x => x.picked.rarity === 'normal' || x.picked.rarity === 'epic');
     const maxSellable = Math.max(0, weapons.length - 1);
     const actualSellW = sellTargets.slice(0, maxSellable);
@@ -3031,12 +3096,12 @@
         </div>`;
       }).join('') + `</div>${sellBtnW}</div>`;
     openModal(
-      hasLegend ? '👑 무기 10회 · 레전드 대박!!' : (hasEpic ? '✨ 무기 10회 결과!' : '⚔️ 무기 10회 결과'),
+      hasMystery ? '🌌 무기 10회 · ??? 대박!!' : (hasLegend ? '👑 무기 10회 · 레전드 대박!!' : (hasEpic ? '✨ 무기 10회 결과!' : '⚔️ 무기 10회 결과')),
       `총 10자루 획득! (${weapons.length}/${MAX_WEAPONS})`,
       gridHtml
     );
     document.querySelector('#modal-back .modal')?.classList.add('codex-modal');
-    if (hasLegend) document.getElementById('modal-back').classList.add('legend-fx');
+    if (hasMystery || hasLegend) document.getElementById('modal-back').classList.add('legend-fx');
     const sw10Btn = document.getElementById('btn-gacha10-sell-w');
     if (sw10Btn) {
       sw10Btn.addEventListener('click', () => {
@@ -3392,26 +3457,29 @@
     const def = SWORD_BY_KEY[w.defKey] || SWORD_CATALOG[0];
     if (outcome === 'ok') {
       w.level += 1;
+      const isMystery = def.rarity === 'mystery';
+      const isCapLv = isMystery ? w.level === 100 : w.level === 20;
       if (w.level > bestLevel) { bestLevel = w.level; safeSet('fd_best_level', bestLevel); }
-      smithFlash = 1; smithFlashColor = w.level === 20 ? '#fef08a' : '#facc15';
-      spawnForgeSparks(w.level === 20 ? 52 : 28, smithFlashColor);
+      smithFlash = 1; smithFlashColor = isCapLv ? '#fef08a' : (isMystery && w.level % 10 === 0 ? '#f472b6' : '#facc15');
+      spawnForgeSparks(isCapLv ? 52 : 28, smithFlashColor);
       triggerScreenShake(w.level >= 15);
-      triggerVibrate(w.level === 20 ? [80, 40, 120, 40, 180] : (w.level >= 15 ? [70, 35, 110] : [55]));
-      smithBannerText = w.level === 20 ? '👑 신화 완성!' : '성공!';
-      smithBannerColor = w.level === 20 ? '#fef08a' : '#4ade80';
+      triggerVibrate(isCapLv ? [80, 40, 120, 40, 180] : (w.level >= 15 ? [70, 35, 110] : [55]));
+      smithBannerText = isCapLv ? '👑 신화 완성!' : (isMystery && w.level === 20 ? '⛳ +20 돌파!' : '성공!');
+      smithBannerColor = isCapLv ? '#fef08a' : '#4ade80';
       smithBannerTimer = 1.65;
-      if (w.level === 20) { playSfx('mythic'); setForgeLog(`★ +20강 신화 ${def.name} 완성!! ★`, 'mythic'); }
+      if (isCapLv) { playSfx('mythic'); setForgeLog(`★ +${w.level}강 신화 ${def.name} 완성!! ★`, 'mythic'); }
+      else if (isMystery && w.level % 10 === 0) { playSfx('mythic'); setForgeLog(`★ +${w.level}강 ${def.name} 돌파! (최대 +100강) ★`, 'mythic'); }
       else { playSfx('ok'); setForgeLog(`강화 성공! +${w.level} ${def.name}!`, 'ok'); }
       if (w.level >= 10) {
-        spawnSmithConfetti(w.level === 20 ? 180 : (w.level >= 15 ? 110 : 65));
+        spawnSmithConfetti(isCapLv ? 180 : (w.level >= 15 ? 110 : 65));
       }
       if (w.level >= 10 && w.level <= 14) {
         smithSpeechText = SMITH_QUOTES[w.level] || '';
         smithSpeechTimer = 4.2;
-      } else if (w.level >= 15 && w.level <= 20) {
+      } else if (isCapLv || (w.level >= 15 && w.level <= 20) || (isMystery && w.level % 10 === 0)) {
         openModal(
-          w.level === 20 ? '👑 +20강 신화 달성!!' : `⚡ +${w.level}강 성공!!`,
-          SMITH_QUOTES[w.level] || '',
+          isCapLv ? `👑 +${w.level}강 신화 달성!!` : (isMystery && w.level === 20 ? `⛳ +20강 돌파! (+100강 가능)` : `⚡ +${w.level}강 성공!!`),
+          isMystery && w.level === 100 ? '전설의 홀인원 신화가 완성되었어요!!' : (SMITH_QUOTES[w.level] || (isMystery ? `공격력 +15% 추가 폭발! (+${w.level}/100)` : '')),
           `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">${swordSvg(w, 86)}<div style="font-family:var(--font-display);font-size:16px;color:#fde68a;">+${w.level} ${def.name}</div></div>`
         );
       }
@@ -4415,7 +4483,22 @@
         ctx.shadowColor = ec; ctx.shadowBlur = 0;
       }
 
-      if (isAxe) {
+      if (def.weaponType === 'golf') {
+        // Gleaming holographic Golf Driver on the battlefield!
+        ctx.strokeStyle = tint || '#18181b'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, 2); ctx.stroke();
+        ctx.strokeStyle = tint || '#f472b6'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, -28); ctx.stroke();
+        ctx.strokeStyle = tint || '#ffffff'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(-0.5, 2); ctx.lineTo(-0.5, -28); ctx.stroke();
+        ctx.fillStyle = tint || '#f8fafc';
+        ctx.strokeStyle = tint || '#0f172a'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(7, -30, 9.5, 5.2, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (!tint) {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(1, -31); ctx.lineTo(13, -32); ctx.stroke();
+        }
+      } else if (isAxe) {
         // Ornate Battle Axe matching SVG illustration 1:1 (노말 단날 쇠도끼 / 에픽·레전드 쌍날 도끼, 다리우스의 도끼!)
         const axPal = isLegend
           ? { shaft: '#3b0a0a', mid: '#991b1b', steel: '#e2e8f0', bright: '#fef08a', edge: '#f97316', gem: '#ef4444', glow: '#f59e0b' }
@@ -5477,6 +5560,12 @@
                   o.stunTimer = Math.max(o.stunTimer, 0.35 * ccM);
                 }
               }
+            } else if (sk.id === 'golf_hole_in_one' && Math.random() < skProb(0.12)) {
+              const gDmg = Math.round(target.maxHp * 0.012);
+              target.hp -= gDmg; target.hitFlash = 0.14;
+              target.stunTimer = Math.max(target.stunTimer, 0.5 * ccM);
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 98, color: '#f472b6', color2: '#fef08a', fill: 'rgba(244,114,182,0.28)', life: 0.36, maxLife: 0.36 });
+              floatTexts.push({ text: `⛳ 홀인원! -1.2%`, x: target.x, y: target.y - 36, color: '#f472b6', big: true, life: 0.85, maxLife: 0.85 });
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.112)) {
               const pPct = Math.min(0.007, 0.005 + lv * 0.0001); // base skill capped at 0.7% maxHP dmg
               const pDmg = Math.round(target.maxHp * pPct);
@@ -6801,7 +6890,7 @@
         </div>
       </div>`;
     }).join('')}</div>`;
-    openModal(`📖 검 · 창 · 도끼 · 스킬 도감 (${SWORD_CATALOG.length}종)`, '노말 80% · 에픽 15% · 레전드 5%\n창: 장거리 · 검: 균형 · 도끼: 초고딜/근거리', html);
+    openModal(`📖 검 · 창 · 도끼 · 스킬 도감 (${SWORD_CATALOG.length}종)`, '노말 79.99% · 에픽 15% · 레전드 5% · ??? 0.01%\n창: 장거리 · 검: 균형 · 도끼: 초고딜/근거리 · 골프채: +100강 가능', html);
     document.querySelector('#modal-back .modal')?.classList.add('codex-modal');
     document.getElementById('modal-btn').textContent = '닫기';
   }
@@ -7071,7 +7160,7 @@
 
       const rule = enhanceRule(w.level, st.def.rarity);
       if (!rule) {
-        btnForge.disabled = true; btnForge.textContent = 'MAX 20강!';
+        btnForge.disabled = true; btnForge.textContent = `MAX ${st.def.rarity === 'mystery' ? '100' : '20'}강!`;
         probLabels.innerHTML = '<span class="p-ok">최고 등급 완성!</span>';
         probBar.innerHTML = '<div style="width:100%;background:#facc15;"></div>'; protectRow.style.display = 'none';
       } else {
