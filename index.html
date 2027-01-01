@@ -1469,12 +1469,12 @@
       { icon: '💣', name: '메카닉', desc: '공격 시 1% 확률 · 짧은 범위 지뢰 설치 (최대 체력 2.5% 피해)' },
       { icon: '👥', name: '바이오닉', desc: '공격 시 4% 확률 · 5초간 딜 65% 분신 소환 (최대 2마리 중첩)' },
     ]},
-    { id: 'hong',   rank: '???',    rankColor: '#fb7185', name: '홍승호',   spdMult: 2.4, rate: 0,  refund: 12000, img: 'miner-hong.png', secretSkills: true, skills: [
+    { id: 'hong',   rank: '???',    rankColor: '#fb7185', name: '홍승호',   spdMult: 2.7, rate: 0,  refund: 12000, img: 'miner-hong.png', secretSkills: true, skills: [
       { icon: '⚡', name: '절대 가속', desc: '패시브 · 이동속도 2배 + 띄워진 칸 쿨타임 없이 이동' },
       { icon: '🔥', name: '분노 축적', desc: '패시브 · 적 10명 처치 시 분노 100 완충 (버서커 발동)' },
-      { icon: '💨', name: '광속 연타', desc: '공격 시 6% 확률 · 6초간 공격속도 1.5배' },
-      { icon: '☄️', name: '절대 파멸', desc: '공격 시 3% 확률 · 적 최대 체력 2.5% 고정 피해' },
-      { icon: '😈', name: '버서커 모드', desc: '분노 100 도달 · 10초간 공속 1.6배 + 데미지 1.6배' },
+      { icon: '💨', name: '광속 연타', desc: '공격 시 8% 확률 · 6초간 공격속도 1.5배' },
+      { icon: '☄️', name: '절대 파멸', desc: '공격 시 4% 확률 · 적 최대 체력 3.0% 고정 피해' },
+      { icon: '😈', name: '버서커 모드', desc: '분노 100 도달 · 10초간 공속 1.75배 + 데미지 1.75배' },
     ]},
   ];
   const MINER_BY_ID = Object.fromEntries(MINERS.map(m => [m.id, m]));
@@ -5419,7 +5419,7 @@
             }
             if (!target) return;
             const muscleMult = unit.muscleBuffTimer > 0 ? 1.2 : 1.0;
-            const hongBerserkSpd = unit.berserkTimer > 0 ? 1.6 : 1.0;
+            const hongBerserkSpd = unit.berserkTimer > 0 ? 1.75 : 1.0;
             const hongProcSpd = unit.hongFastTimer > 0 ? 1.5 : 1.0;
             w.cooldown = 1 / (effSpd * muscleMult * hongBerserkSpd * hongProcSpd);
             // Trigger grade-scaled fancy weapon swing animation!
@@ -5427,8 +5427,8 @@
             const swDur = Math.min([0.18, 0.22, 0.27, 0.32, 0.40][swTier], Math.max(0.14, w.cooldown * 0.92));
             unit.swingDurs[hi] = swDur;
             unit.swingTimers[hi] = swDur;
-            // 홍승호 '광속 연타': 6% chance on attack -> 6s attack speed 1.5x!
-            if (unit.typeId === 'hong' && Math.random() < 0.06) {
+            // 홍승호 '광속 연타': 8% chance on attack -> 6s attack speed 1.5x!
+            if (unit.typeId === 'hong' && Math.random() < 0.08) {
               unit.hongFastTimer = 6.0;
               effects.push({ x: wx, y: wy, kind: 'double_ring', radius: 60, color: '#38bdf8', color2: '#fef08a', fill: 'rgba(56,189,248,0.30)', life: 0.32, maxLife: 0.32 });
               floatTexts.push({ text: '광속 연타!!', x: wx, y: wy - 32, color: '#0284c7', bubble: true, caster: minerDisplayName(unit), life: 1.0, maxLife: 1.0 });
@@ -5443,12 +5443,12 @@
             const shatterMult = 1 + (target.shatterStacks || 0) * 0.06;
             const markMult = (target.divineMarkTimer > 0) ? 1.25 : 1.0;
             const furyMult = furyTimer > 0 ? 1.30 : 1.0;
-            const hongBerserkDmg = unit.berserkTimer > 0 ? 1.6 : 1.0;
+            const hongBerserkDmg = unit.berserkTimer > 0 ? 1.75 : 1.0;
             const dmg = Math.round((counter ? st.dmg * 1.5 : st.dmg) * shatterMult * markMult * furyMult * hongBerserkDmg);
             target.hp -= dmg; target.hitFlash = 0.08;
-            // 홍승호 '절대 파멸': 3% chance on attack -> 2.5% maxHP fixed true damage!
-            if (unit.typeId === 'hong' && Math.random() < 0.03) {
-              const hDmg = Math.max(1, Math.round(target.maxHp * 0.025));
+            // 홍승호 '절대 파멸': 4% chance on attack -> 3.0% maxHP fixed true damage!
+            if (unit.typeId === 'hong' && Math.random() < 0.04) {
+              const hDmg = Math.max(1, Math.round(target.maxHp * 0.03));
               target.hp -= hDmg;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 68, color: '#fb7185', color2: '#fef08a', fill: 'rgba(225,29,72,0.34)', life: 0.34, maxLife: 0.34 });
               floatTexts.push({ text: '사라져라.', x: wx, y: wy - 32, color: '#e11d48', bubble: true, caster: minerDisplayName(unit), life: 0.95, maxLife: 0.95 });
