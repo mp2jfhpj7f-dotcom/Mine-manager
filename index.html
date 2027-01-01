@@ -5591,7 +5591,7 @@
               playSfx('mythic');
               saveProgress();
               updateHud();
-              // Non-blocking auto-dismiss floating toast (never interrupts battle, disappears automatically after 2.2s!)
+              // Non-blocking auto-dismiss floating toast (never interrupts battle, disappears automatically after 1.5s!)
               let dToast = document.getElementById('neutron-drop-toast');
               if (!dToast) {
                 dToast = document.createElement('div');
@@ -5609,7 +5609,7 @@
                 if (!dToast) return;
                 dToast.style.opacity = '0';
                 dToast.style.transform = 'translateX(-50%) translateY(-10px)';
-              }, 2200);
+              }, 1500);
             }
             // 홍승호 '분노 축적' + '버서커 모드' on enemy kill!
             miners.forEach(mu => {
