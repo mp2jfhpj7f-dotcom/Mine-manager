@@ -442,9 +442,9 @@
       uid: _uid,
       name: String(saveObj.fd_nickname || '광부').trim().slice(0, 14) || '광부',
       totalGold: Math.max(0, Math.floor(Number(saveObj.fd_total_gold) || 0)),
-      bestWave: Math.max(1, Math.min(30, Math.floor(Number(saveObj.fd_best_wave) || 1))),
+      bestWave: Math.max(1, Math.min(999999, Math.floor(Number(saveObj.fd_best_wave) || 1))),
       bestLevel: Math.max(0, Math.min(20, Math.floor(Number(saveObj.fd_best_level) || 0))),
-      unlockedMine: Math.max(0, Math.min(4, Math.floor(Number(saveObj.fd_unlocked_mine) || 0))),
+      unlockedMine: Math.max(0, Math.min(5, Math.floor(Number(saveObj.fd_unlocked_mine) || 0))),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
