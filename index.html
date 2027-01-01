@@ -1447,7 +1447,7 @@
     { key: 'n_water', rarity: 'normal', elem: 'water', name: '물검', skills: [] },
     { key: 'n_earth', rarity: 'normal', elem: 'earth', name: '돌검', skills: [] },
     { key: 'e_fire',  rarity: 'epic',   elem: 'fire',  name: '찬란한 불검', skills: [
-      { id: 'ember_burst', icon: '💥', name: '불씨 작렬', desc: '광산 자동 발동 · 20% 확률로 주변 적에게 공격력의 70% 화염 폭발 피해' },
+      { id: 'ember_burst', icon: '💥', name: '불씨 작렬', desc: '광산 자동 발동 · 20% 확률로 주변 적에게 최대체력 0.35% 고정 피해' },
     ]},
     { key: 'e_water', rarity: 'epic',   elem: 'water', name: '찬란한 물검', skills: [
       { id: 'frost_ripple', icon: '❄️', name: '서리 파문', desc: '광산 자동 발동 · 15% 확률로 1.3초간 적 이동속도 22% 둔화' },
@@ -1456,61 +1456,48 @@
       { id: 'crack_strike', icon: '🪨', name: '균열 강타', desc: '광산 자동 발동 · 8% 확률로 적을 0.4초간 기절' },
     ]},
     { key: 'l_fire',  rarity: 'legend', elem: 'fire',  name: '화염이 깃든 검', skills: [
-      { id: 'lava_blast', icon: '🌋', name: '용암 폭발', desc: '광산 자동 발동 · 25% 확률로 주변 적에게 공격력의 110% 범위 폭발 피해' },
-      { id: 'flame_burn', icon: '🔥', name: '불꽃 화상', desc: '광산 자동 발동 · 적중 시 3초간 초당 공격력의 30% 지속 화상 피해' },
+      { id: 'lava_blast', icon: '🌋', name: '용암 폭발', desc: '광산 자동 발동 · 25% 확률로 주변 적에게 최대체력 0.60% 범위 피해' },
+      { id: 'flame_burn', icon: '🔥', name: '불꽃 화상', desc: '광산 자동 발동 · 적중 시 3초간 초당 최대체력 0.15% 지속 화상' },
     ]},
     { key: 'l_water', rarity: 'legend', elem: 'water', name: '빙하가 깃든 검', skills: [
       { id: 'eternal_freeze', icon: '🧊', name: '만년설 빙결', desc: '광산 자동 발동 · 13% 확률로 0.6초 완전 빙결 + 1.3초간 22% 둔화' },
-      { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 25% 확률로 얼음 파편 3연타 (각 30%, 빙결·둔화 시 1.5배)' },
+      { id: 'ice_shards', icon: '💎', name: '얼음 파편', desc: '광산 자동 발동 · 25% 확률로 최대체력 0.20% × 3연타 (빙결·둔화 시 0.7%)' },
     ]},
     { key: 'l_earth', rarity: 'legend', elem: 'earth', name: '대지의 기운이 깃든 검', skills: [
-      { id: 'quake_wave', icon: '⚡', name: '지진파', desc: '광산 자동 발동 · 20% 확률로 치명타 220% 일격 + 0.45초 기절' },
+      { id: 'quake_wave', icon: '⚡', name: '지진파', desc: '광산 자동 발동 · 20% 확률로 최대체력 0.65% 고정 피해 + 0.45초 기절' },
       { id: 'earth_shatter', icon: '🔨', name: '대지의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
     // ---- 6 Spears (Light & Dark, longer reach +55px, light <-> dark 1.5x) ----
     { key: 'n_dark',  rarity: 'normal', elem: 'dark',  weaponType: 'spear', name: '어둠의 창', skills: [] },
     { key: 'n_light', rarity: 'normal', elem: 'light', weaponType: 'spear', name: '빛의 창', skills: [] },
     { key: 'e_dark',  rarity: 'epic',   elem: 'dark',  weaponType: 'spear', name: '찬란한 어둠의 창', skills: [
-      { id: 'shadow_pierce', icon: '🌑', name: '그림자 찌르기', desc: '광산 자동 발동 · 20% 확률로 대상에게 80% 추가 암흑 관통 피해' },
+      { id: 'shadow_pierce', icon: '🌑', name: '그림자 찌르기', desc: '광산 자동 발동 · 20% 확률로 대상에게 최대체력 0.40% 고정 피해' },
     ]},
     { key: 'e_light', rarity: 'epic',   elem: 'light', weaponType: 'spear', name: '찬란한 빛의 창', skills: [
-      { id: 'holy_flash', icon: '✨', name: '성광의 섬광', desc: '광산 자동 발동 · 20% 확률로 주변 적에게 공격력의 75% 신성 폭발 피해' },
+      { id: 'holy_flash', icon: '✨', name: '성광의 섬광', desc: '광산 자동 발동 · 20% 확률로 주변 적에게 최대체력 0.35% 고정 피해' },
     ]},
     { key: 'l_dark',  rarity: 'legend', elem: 'dark',  weaponType: 'spear', name: '아비스 심연의 창', skills: [
-      { id: 'abyss_rift', icon: '🕳️', name: '심연의 균열', desc: '광산 자동 발동 · 12% 확률로 광역 115% 심연 피해 + 0.4초 기절' },
-      { id: 'soul_drain', icon: '👁️', name: '영혼 흡수', desc: '광산 자동 발동 · 적중 시 대상에게 35% 추가 고정 암흑 피해' },
+      { id: 'abyss_rift', icon: '🕳️', name: '심연의 균열', desc: '광산 자동 발동 · 12% 확률로 광역 최대체력 0.65% 피해 + 0.4초 기절' },
+      { id: 'soul_drain', icon: '👁️', name: '영혼 흡수', desc: '광산 자동 발동 · 적중 시 최대체력 0.20% 고정 암흑 피해' },
     ]},
     { key: 'l_light', rarity: 'legend', elem: 'light', weaponType: 'spear', name: '헬리오스 태양신의 창', skills: [
-      { id: 'solar_judgment', icon: '☀️', name: '태양의 심판', desc: '광산 자동 발동 · 25% 확률로 거대 광역 120% 태양 폭발 피해' },
+      { id: 'solar_judgment', icon: '☀️', name: '태양의 심판', desc: '광산 자동 발동 · 25% 확률로 거대 광역 최대체력 0.70% 피해' },
       { id: 'divine_mark',    icon: '🌟', name: '신성의 낙인', desc: '광산 자동 발동 · 적중 시 3초간 받는 피해 +25% 신성 표식' },
     ]},
     // ---- 3 Iron Axes (No element: Normal / Epic / Legend — heavy dmg x1.35, slower speed x0.76, shorter reach x0.84) ----
     { key: 'n_axe_iron', rarity: 'normal', elem: 'none', weaponType: 'axe', name: '쇠도끼', skills: [] },
     { key: 'e_axe_iron', rarity: 'epic',   elem: 'none', weaponType: 'axe', name: '찬란한 쇠도끼', skills: [
-      { id: 'axe_rend', icon: '🪓', name: '강철 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 90% 작렬 일격' },
+      { id: 'axe_rend', icon: '🪓', name: '강철 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 최대체력 0.45% 고정 피해' },
     ]},
     { key: 'l_axe_iron', rarity: 'legend', elem: 'none', weaponType: 'axe', name: '다리우스의 도끼', skills: [
-      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 16% 확률로 최대 체력 1.1~1.5% 고정 피해 (강화 비례 상한 1.5%)' },
+      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 16% 확률로 최대체력 0.50~0.70% 고정 피해 (상한 0.7%)' },
       { id: 'earth_shatter',   icon: '🔨', name: '강철의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
 
-  // ---- +20강 Hidden Awakening Skills for ALL 19 weapons (ALL Max HP %, capped at 1.5%) ----
+  // ---- +20강 Hidden Awakening Skills: LEGEND WEAPONS ONLY (Max HP %, capped at 1.5%) ----
   const HIDDEN_SKILLS_BY_KEY = {
-    n_beginner: { icon: '🌱', name: '초심의 일격', desc: '18% 확률로 최대체력 0.45% 고정 피해', prob: 0.18, kind: 'hit', hpPct: 0.0045, color: '#86efac' },
-    n_fire:     { icon: '🔥', name: '불씨 각성', desc: '18% 확률로 2초 화상 + 최대체력 0.35% 고정 피해', prob: 0.18, kind: 'burn', dur: 2.0, dps: 0.25, hpPct: 0.0035, color: '#fb923c' },
-    n_water:    { icon: '💧', name: '수류 각성', desc: '15% 확률로 1.0초 18% 둔화 + 최대체력 0.35% 고정 피해', prob: 0.15, kind: 'slow', dur: 1.0, pct: 0.18, hpPct: 0.0035, color: '#38bdf8' },
-    n_earth:    { icon: '🪨', name: '암석 각성', desc: '15% 확률로 방어 파쇄 +1스택 + 최대체력 0.40% 고정 피해', prob: 0.15, kind: 'shatter', add: 1, hpPct: 0.0040, color: '#d6d3d1' },
-    n_dark:     { icon: '🌑', name: '어스름 관통', desc: '18% 확률로 최대체력 0.45% 고정 피해', prob: 0.18, kind: 'hit', hpPct: 0.0045, color: '#c084fc' },
-    n_light:    { icon: '✨', name: '여명의 창격', desc: '18% 확률로 최대체력 0.45% 고정 피해', prob: 0.18, kind: 'hit', hpPct: 0.0045, color: '#fef08a' },
-    n_axe_iron: { icon: '🪓', name: '무쇠 쪼개기', desc: '15% 확률로 최대체력 0.50% 고정 피해', prob: 0.15, kind: 'hit', hpPct: 0.0050, color: '#cbd5e1' },
-    e_fire:     { icon: '🔥', name: '홍련의 불꽃', desc: '18% 확률로 3초 화상 + 최대체력 0.75% 고정 피해', prob: 0.18, kind: 'burn', dur: 3.0, dps: 0.35, hpPct: 0.0075, color: '#f97316' },
-    e_water:    { icon: '❄️', name: '혹한의 숨결', desc: '15% 확률로 0.35초 빙결 + 최대체력 0.70% 고정 피해', prob: 0.15, kind: 'freeze', dur: 0.35, hpPct: 0.0070, color: '#22d3ee' },
-    e_earth:    { icon: '🪨', name: '대지 강타', desc: '15% 확률로 방어 파쇄 +2스택 + 최대체력 0.80% 고정 피해', prob: 0.15, kind: 'shatter', add: 2, hpPct: 0.0080, color: '#fbbf24' },
-    e_dark:     { icon: '🌑', name: '밤의 처형', desc: '18% 확률로 잃은 체력 비례 최대체력 0.50~0.90% 고정 피해', prob: 0.18, kind: 'exec', hpPctMin: 0.0050, hpPct: 0.0090, color: '#a855f7' },
-    e_light:    { icon: '✨', name: '심판의 창끝', desc: '18% 확률로 2초 신성 표식 + 최대체력 0.75% 고정 피해', prob: 0.18, kind: 'mark', dur: 2.0, hpPct: 0.0075, color: '#fde047' },
-    e_axe_iron: { icon: '🪓', name: '단두의 일격', desc: '16% 확률로 최대체력 0.90% 고정 피해', prob: 0.16, kind: 'hit', hpPct: 0.0090, color: '#f8fafc' },
     l_fire:     { icon: '🌋', name: '업화의 군주', desc: '14% 확률로 최대체력 1.30% 고정 피해 + 4초 화상', prob: 0.14, kind: 'burn', dur: 4.0, dps: 0.45, hpPct: 0.0130, color: '#ef4444' },
     l_water:    { icon: '🧊', name: '절대영도', desc: '12% 확률로 0.5초 완전 빙결 + 최대체력 1.10% 고정 피해', prob: 0.12, kind: 'freeze', dur: 0.50, hpPct: 0.0110, color: '#67e8f9' },
     l_earth:    { icon: '⚡', name: '지각 변동', desc: '14% 확률로 최대체력 1.35% 고정 피해 + 방어 파쇄 5스택', prob: 0.14, kind: 'shatter', add: 5, hpPct: 0.0135, color: '#facc15' },
@@ -5316,7 +5303,7 @@
           try {
           for (const sk of def.skills) {
             if (sk.id === 'ember_burst' && Math.random() < skProb(0.20)) {
-              const aoeDmg = skDmg(0.70);
+              const aoeDmg = target.maxHp * 0.0035;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 78, color: '#fb923c', color2: '#fef08a', fill: 'rgba(249,115,22,0.34)', life: 0.32, maxLife: 0.32 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 10, radius: 74, color: '#f97316', color2: '#fef08a', dotR: 5, seed: Math.random(), life: 0.34, maxLife: 0.34 });
               floatTexts.push({ text: '🔥 불씨 작렬!', x: target.x, y: target.y - 34, color: '#fdba74', big: true, life: 0.6, maxLife: 0.6 });
@@ -5335,7 +5322,7 @@
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 7, radius: 42, color: '#d6d3d1', color2: '#facc15', dotR: 4, seed: Math.random(), life: 0.28, maxLife: 0.28 });
               floatTexts.push({ text: '💥 균열 기절!', x: target.x, y: target.y - 34, color: '#fde68a', life: 0.55, maxLife: 0.55 });
             } else if (sk.id === 'lava_blast' && Math.random() < skProb(0.25)) {
-              const aoeDmg = skDmg(1.10);
+              const aoeDmg = target.maxHp * 0.0060;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 108, color: '#ef4444', color2: '#fde047', fill: 'rgba(239,68,68,0.42)', life: 0.38, maxLife: 0.38 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 14, radius: 100, color: '#ef4444', color2: '#fef08a', dotR: 6, seed: Math.random(), life: 0.40, maxLife: 0.40 });
               floatTexts.push({ text: '🌋 용암 폭발!', x: target.x, y: target.y - 36, color: '#fca5a5', big: true, life: 0.65, maxLife: 0.65 });
@@ -5344,7 +5331,7 @@
               }
             } else if (sk.id === 'flame_burn') {
               target.burnTimer = Math.max(target.burnTimer, 3.0);
-              target.burnDps = Math.max(target.burnDps, baseDmg * 0.30 * dMult);
+              target.burnDps = Math.max(target.burnDps, target.maxHp * 0.0015);
               if (Math.random() < 0.5) {
                 effects.push({ x: target.x, y: target.y - 4, kind: 'sparks', count: 4, radius: 24, color: '#f97316', color2: '#fde047', dotR: 3.5, seed: Math.random(), life: 0.24, maxLife: 0.24 });
               }
@@ -5357,14 +5344,14 @@
               floatTexts.push({ text: '🧊 빙결!', x: target.x, y: target.y - 36, color: '#e0f2fe', big: true, life: 0.60, maxLife: 0.60 });
             } else if (sk.id === 'ice_shards' && Math.random() < skProb(0.25)) {
               const isChilled = (target.stunTimer > 0 || target.slowTimer > 0);
-              const perShard = skDmg(isChilled ? 0.45 : 0.30);
+              const perShard = target.maxHp * (isChilled ? 0.0023 : 0.0020);
               const totalShard = perShard * 3;
               target.hp -= totalShard; target.hitFlash = 0.10;
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 10, radius: 38, color: '#38bdf8', color2: '#e0f2fe', dotR: 4.0, seed: Math.random(), life: 0.30, maxLife: 0.30 });
               effects.push({ x: target.x, y: target.y, kind: 'ring', radius: 52, color: '#7dd3fc', lw: 3, life: 0.24, maxLife: 0.24 });
               floatTexts.push({ text: isChilled ? `💎 파편 폭딜 ×3! +${totalShard}` : `💎 얼음 파편 ×3! +${totalShard}`, x: target.x, y: target.y - 32, color: isChilled ? '#bae6fd' : '#7dd3fc', big: isChilled, life: 0.68, maxLife: 0.68 });
             } else if (sk.id === 'quake_wave' && Math.random() < skProb(0.20)) {
-              const critDmg = skDmg(1.20);
+              const critDmg = target.maxHp * 0.0065;
               target.hp -= critDmg;
               target.stunTimer = Math.max(target.stunTimer, 0.45);
               target.hitFlash = 0.12;
@@ -5375,7 +5362,7 @@
               target.shatterStacks = Math.min(5, (target.shatterStacks || 0) + 1);
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 4, radius: 24, color: '#facc15', color2: '#4ade80', dotR: 3.2, seed: Math.random(), life: 0.22, maxLife: 0.22 });
             } else if (sk.id === 'axe_rend' && Math.random() < skProb(0.20)) {
-              const rDmg = skDmg(0.90);
+              const rDmg = target.maxHp * 0.0045;
               target.hp -= rDmg; target.hitFlash = 0.09;
               target.shatterStacks = Math.min(5, (target.shatterStacks || 0) + 1);
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 8, radius: 44, color: '#fb923c', color2: '#fde047', dotR: 3.8, seed: Math.random(), life: 0.28, maxLife: 0.28 });
@@ -5414,20 +5401,20 @@
                 }
               }
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.16)) {
-              const pPct = Math.min(0.015, 0.011 + lv * 0.0002); // capped at 1.5% maxHP dmg at +20강
+              const pPct = Math.min(0.007, 0.005 + lv * 0.0001); // base skill capped at 0.7% maxHP dmg
               const pDmg = Math.round(target.maxHp * pPct);
-              const critDmg = skDmg(0.90);
+              const critDmg = 0;
               target.hp -= (pDmg + critDmg);
               target.hitFlash = 0.14;
               effects.push({ x: target.x, y: target.y, kind: 'axe_spin', radius: 122, color: '#ef4444', life: 0.46, maxLife: 0.46 });
               floatTexts.push({ text: `💥 거인 치명타! -${(pPct*100).toFixed(1)}% +${critDmg}`, x: target.x, y: target.y - 36, color: '#fef08a', big: true, life: 0.85, maxLife: 0.85 });
             } else if (sk.id === 'shadow_pierce' && Math.random() < skProb(0.20)) {
-              const pDmg = skDmg(0.80);
+              const pDmg = target.maxHp * 0.0040;
               target.hp -= pDmg; target.hitFlash = 0.08;
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 60, color: '#a78bfa', seed: Math.random() * 2, life: 0.30, maxLife: 0.30 });
               floatTexts.push({ text: `🌑 그림자 관통! +${pDmg}`, x: target.x, y: target.y - 34, color: '#c4b5fd', big: true, life: 0.58, maxLife: 0.58 });
             } else if (sk.id === 'holy_flash' && Math.random() < skProb(0.20)) {
-              const aoeDmg = skDmg(0.75);
+              const aoeDmg = target.maxHp * 0.0035;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 92, color: '#fde047', color2: '#ffffff', fill: 'rgba(254,240,138,0.36)', life: 0.34, maxLife: 0.34 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 10, radius: 82, color: '#fef08a', color2: '#ffffff', dotR: 4.5, seed: Math.random(), life: 0.32, maxLife: 0.32 });
               floatTexts.push({ text: '✨ 성광의 섬광!', x: target.x, y: target.y - 34, color: '#fef08a', big: true, life: 0.60, maxLife: 0.60 });
@@ -5435,7 +5422,7 @@
                 if (o !== target && Math.hypot(o.x - target.x, o.y - target.y) <= 92) { o.hp -= aoeDmg; o.hitFlash = 0.08; }
               }
             } else if (sk.id === 'abyss_rift' && Math.random() < skProb(0.12)) {
-              const aoeDmg = skDmg(1.15);
+              const aoeDmg = target.maxHp * 0.0065;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 120, color: '#7c3aed', color2: '#e879f9', fill: 'rgba(88,28,135,0.45)', life: 0.42, maxLife: 0.42 });
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 108, color: '#c084fc', seed: Math.random() * 2, life: 0.38, maxLife: 0.38 });
               floatTexts.push({ text: '🕳️ 심연의 균열!', x: target.x, y: target.y - 36, color: '#ddd6fe', big: true, life: 0.68, maxLife: 0.68 });
@@ -5445,13 +5432,13 @@
                 }
               }
             } else if (sk.id === 'soul_drain') {
-              const dDmg = skDmg(0.35);
+              const dDmg = target.maxHp * 0.0020;
               target.hp -= dDmg;
               if (Math.random() < 0.45) {
                 effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 5, radius: 28, color: '#a855f7', color2: '#e879f9', dotR: 3.5, seed: Math.random(), life: 0.24, maxLife: 0.24 });
               }
             } else if (sk.id === 'solar_judgment' && Math.random() < skProb(0.25)) {
-              const aoeDmg = skDmg(1.20);
+              const aoeDmg = target.maxHp * 0.0070;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 132, color: '#facc15', color2: '#ffffff', fill: 'rgba(250,204,21,0.42)', life: 0.44, maxLife: 0.44 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 14, radius: 120, color: '#fef08a', color2: '#f97316', dotR: 5.5, seed: Math.random(), life: 0.42, maxLife: 0.42 });
               floatTexts.push({ text: '☀️ 태양의 심판!', x: target.x, y: target.y - 38, color: '#fef08a', big: true, life: 0.70, maxLife: 0.70 });
