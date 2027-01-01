@@ -3120,7 +3120,7 @@
             document.querySelectorAll('.n-start-w').forEach(wb => {
               wb.onclick = () => {
                 const chosen = Number(wb.dataset.w) || 1;
-                document.getElementById('modal')?.classList.remove('open');
+                closeModal();
                 enterMine('neutron', chosen);
               };
             });
