@@ -4223,8 +4223,9 @@
       ctx.restore();
     }
 
-    // 2. High-detail Canvas2D weapon renderer matching actual sword/spear illustrations!
-    const isSpear = def.elem === 'light' || def.elem === 'dark' || def.weaponType === 'spear';
+    // 2. High-detail Canvas2D weapon renderer matching actual sword/spear/axe illustrations!
+    const isAxe = def.weaponType === 'axe';
+    const isSpear = !isAxe && (def.elem === 'light' || def.elem === 'dark' || def.weaponType === 'spear');
     const isEpic = def.rarity === 'epic';
     const isLegend = def.rarity === 'legend';
     const wLv = w.level || 0;
@@ -4244,7 +4245,93 @@
         ctx.shadowColor = ec; ctx.shadowBlur = wLv >= 15 ? 16 : 10;
       }
 
-      if (isSpear) {
+      if (isAxe) {
+        // Ornate Battle Axe matching SVG illustration 1:1 (노말 단날 쇠도끼 / 에픽·레전드 쌍날 도끼, 다리우스의 도끼!)
+        const axPal = isLegend
+          ? { shaft: '#3b0a0a', mid: '#991b1b', steel: '#e2e8f0', bright: '#fef08a', edge: '#f97316', gem: '#ef4444', glow: '#f59e0b' }
+          : (isEpic
+            ? { shaft: '#1e1b4b', mid: '#7c3aed', steel: '#e2e8f0', bright: '#f5d0fe', edge: '#c084fc', gem: '#e879f9', glow: '#a855f7' }
+            : { shaft: '#452814', mid: '#64748b', steel: '#e2e8f0', bright: '#f8fafc', edge: '#94a3b8', gem: '#38bdf8', glow: '#94a3b8' });
+        if (!tint && (isLegend || isEpic)) {
+          ctx.shadowColor = axPal.glow;
+          ctx.shadowBlur = isLegend ? 13 : 8;
+        }
+        // Forged shaft + leather wraps + spiked pommel
+        ctx.fillStyle = tint || axPal.shaft;
+        ctx.strokeStyle = tint || '#0f172a'; ctx.lineWidth = 1.1;
+        ctx.fillRect(-2.4, -18, 4.8, 39);
+        ctx.strokeRect(-2.4, -18, 4.8, 39);
+        if (!tint) {
+          ctx.strokeStyle = axPal.bright; ctx.lineWidth = 0.85; ctx.globalAlpha = alpha * 0.72;
+          for (const wy of [2, 7, 12, 17]) {
+            ctx.beginPath(); ctx.moveTo(-2.4, wy); ctx.lineTo(2.4, wy); ctx.stroke();
+          }
+          ctx.globalAlpha = alpha;
+        }
+        // Spiked pommel
+        ctx.fillStyle = tint || axPal.bright;
+        ctx.beginPath(); ctx.moveTo(0, 25); ctx.lineTo(-3.2, 20.5); ctx.lineTo(3.2, 20.5); ctx.closePath(); ctx.fill();
+        // Right crescent blade
+        ctx.fillStyle = tint || axPal.steel;
+        ctx.strokeStyle = tint || '#0f172a'; ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(2.0, -16);
+        ctx.quadraticCurveTo(19, -23, 20, -8);
+        ctx.quadraticCurveTo(19, 7, 2.0, 0);
+        ctx.lineTo(2.0, -4.5);
+        ctx.quadraticCurveTo(11, -3, 11, -8);
+        ctx.quadraticCurveTo(11, -13, 2.0, -12);
+        ctx.closePath();
+        ctx.fill(); if (!tint) ctx.stroke();
+        if (!tint) {
+          ctx.strokeStyle = axPal.edge; ctx.lineWidth = isLegend ? 2.2 : 1.5;
+          ctx.beginPath(); ctx.moveTo(4, -15.5); ctx.quadraticCurveTo(16.8, -20.5, 17.6, -8); ctx.quadraticCurveTo(16.8, 4.5, 4, -1.2); ctx.stroke();
+        }
+        // Left crescent blade (Epic & Legend double-axe!) or single back-spike (Normal)
+        if (isEpic || isLegend) {
+          ctx.fillStyle = tint || axPal.steel;
+          ctx.strokeStyle = tint || '#0f172a'; ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(-2.0, -16);
+          ctx.quadraticCurveTo(-19, -23, -20, -8);
+          ctx.quadraticCurveTo(-19, 7, -2.0, 0);
+          ctx.lineTo(-2.0, -4.5);
+          ctx.quadraticCurveTo(-11, -3, -11, -8);
+          ctx.quadraticCurveTo(-11, -13, -2.0, -12);
+          ctx.closePath();
+          ctx.fill(); if (!tint) ctx.stroke();
+          if (!tint) {
+            ctx.strokeStyle = axPal.edge; ctx.lineWidth = isLegend ? 2.2 : 1.5;
+            ctx.beginPath(); ctx.moveTo(-4, -15.5); ctx.quadraticCurveTo(-16.8, -20.5, -17.6, -8); ctx.quadraticCurveTo(-16.8, 4.5, -4, -1.2); ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = tint || axPal.mid;
+          ctx.beginPath(); ctx.moveTo(-2.4, -13); ctx.lineTo(-10.5, -8); ctx.lineTo(-2.4, -3); ctx.closePath(); ctx.fill();
+          if (!tint) ctx.stroke();
+        }
+        // Center rune collar + glowing core gem
+        ctx.fillStyle = tint || axPal.mid;
+        ctx.strokeStyle = tint || (isLegend ? '#fef08a' : (isEpic ? '#f5d0fe' : '#0f172a'));
+        ctx.lineWidth = 1.25;
+        ctx.fillRect(-5.2, -15.2, 10.4, 14.4);
+        ctx.strokeRect(-5.2, -15.2, 10.4, 14.4);
+        if (!tint) {
+          ctx.fillStyle = axPal.gem;
+          ctx.beginPath(); ctx.moveTo(0, -13.4); ctx.lineTo(4.0, -8); ctx.lineTo(0, -2.6); ctx.lineTo(-4.0, -8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(-0.9, -9.4, 1.1, 0, Math.PI * 2); ctx.fill();
+        }
+        // Crown spear tip on Epic & Legend!
+        if (isLegend) {
+          ctx.fillStyle = tint || axPal.bright;
+          ctx.strokeStyle = tint || '#fef08a'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(0, -29); ctx.lineTo(4.4, -15.5); ctx.lineTo(0, -18.2); ctx.lineTo(-4.4, -15.5); ctx.closePath(); ctx.fill();
+          if (!tint) ctx.stroke();
+        } else if (isEpic) {
+          ctx.fillStyle = tint || axPal.bright;
+          ctx.beginPath(); ctx.moveTo(0, -24.5); ctx.lineTo(3.2, -15.5); ctx.lineTo(-3.2, -15.5); ctx.closePath(); ctx.fill();
+        }
+      } else if (isSpear) {
         // Ornate Polearm / Spear (빛·어둠)
         // Long shaft
         ctx.fillStyle = tint || (def.elem === 'light' ? '#92400e' : '#1e1b4b');
