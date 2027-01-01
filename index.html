@@ -1246,6 +1246,7 @@
   const safeGet = (k, fb) => { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch { return fb; } };
   const safeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
   let bestWave = Math.max(1, parseInt(safeGet('fd_best_wave', '1'), 10) || 1);
+  let neutronBestWave = Math.max(1, parseInt(safeGet('fd_neutron_best_wave', '1'), 10) || 1);
   let bestLevel = Math.max(0, parseInt(safeGet('fd_best_level', '0'), 10) || 0);
   let soundMuted = safeGet('fd_muted', '0') === '1';
 
@@ -2360,6 +2361,7 @@
       fd_hp: String(hp),
       fd_wave: String(wave),
       fd_best_wave: String(bestWave),
+      fd_neutron_best_wave: String(neutronBestWave),
       fd_best_level: String(bestLevel),
       fd_auto_battle: autoBattle ? '1' : '0',
       fd_next_wid: String(nextWId),
@@ -2410,6 +2412,7 @@
       }
     });
     if (obj.fd_best_wave !== undefined) bestWave = Math.max(1, parseInt(obj.fd_best_wave, 10) || 1);
+    if (obj.fd_neutron_best_wave !== undefined) neutronBestWave = Math.max(1, parseInt(obj.fd_neutron_best_wave, 10) || 1);
     if (obj.fd_best_level !== undefined) bestLevel = Math.max(0, parseInt(obj.fd_best_level, 10) || 0);
     if (obj.fd_auto_battle !== undefined) { autoBattle = obj.fd_auto_battle === '1'; if (autoBattle) speedMult = 5; }
     if (obj.fd_item_protect !== undefined) itemProtectCount = Math.max(0, Number(obj.fd_item_protect) || 0);
@@ -3036,6 +3039,28 @@
         openModal('🔒 광산 잠김', `${MINES[idx].name}은(는) 아직 잠겨 있어요!\n${prev.name} 30웨이브 최종보스를 처치하면 오픈됩니다.`);
         return;
       }
+      if (btn.dataset.mine === 'neutron') {
+        const effBest = Math.max(neutronBestWave, bestWave > 30 ? bestWave : 1);
+        const maxJump = Math.floor(effBest / 10) * 10;
+        if (maxJump >= 10) {
+          const opts = [1];
+          for (let w = 10; w <= maxJump; w += 10) opts.push(w);
+          const html = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-height:260px;overflow-y:auto;padding:4px 2px;">` +
+            opts.map(w => `<button type="button" class="gacha-btn n-start-w" data-w="${w}" style="min-height:42px;font-size:13.5px;padding:0 6px;background:${w === maxJump ? 'linear-gradient(180deg,#7c3aed 0%,#5b21b6 100%)' : 'linear-gradient(180deg,#1e293b 0%,#0f172a 100%)'};border-color:${w === maxJump ? '#c4b5fd' : '#64748b'};">${w}W${w === maxJump ? ' ★' : ''}</button>`).join('') +
+            `</div>`;
+          openModal('🌌 중성자별 시작 웨이브', `최고 기록 W${effBest} · 10웨이브 단위로 바로 시작할 수 있어요!`, html);
+          setTimeout(() => {
+            document.querySelectorAll('.n-start-w').forEach(wb => {
+              wb.onclick = () => {
+                const chosen = Number(wb.dataset.w) || 1;
+                document.getElementById('modal')?.classList.remove('open');
+                enterMine('neutron', chosen);
+              };
+            });
+          }, 0);
+          return;
+        }
+      }
       enterMine(btn.dataset.mine);
     }));
   }
@@ -3056,10 +3081,10 @@
     if (document.visibilityState === 'visible' && currentMine) requestWakeLock();
   });
 
-  function enterMine(mineId) {
+  function enterMine(mineId, startWave = 1) {
     currentMine = MINES.find(m => m.id === mineId) || MINES[0];
     requestWakeLock();
-    wave = 1; hp = 20; waveActive = false; enemies = []; spawnQueue = []; effects = []; floatTexts.length = 0; clearSkillLog();
+    wave = Math.max(1, Math.floor(Number(startWave) || 1)); hp = 20; waveActive = false; enemies = []; spawnQueue = []; effects = []; floatTexts.length = 0; clearSkillLog();
     document.getElementById('mine-select-screen').style.display = 'none';
     document.getElementById('mine-battle-screen').style.display = 'flex';
     document.getElementById('battle-mine-title').innerHTML = `${gemSvg(currentMine.color, 22)} <span style="color:${currentMine.color}">${currentMine.name}</span> <span style="font-size:12px;color:#fde68a;margin-left:4px;">(최대 ${currentMine.maxMiners}명)</span>`;
@@ -5660,6 +5685,10 @@
           } else {
             waveActive = false; wave += 1;
             if (wave > bestWave) { bestWave = wave; safeSet('fd_best_wave', bestWave); }
+            if (currentMine && currentMine.id === 'neutron' && wave > neutronBestWave) {
+              neutronBestWave = wave;
+              safeSet('fd_neutron_best_wave', neutronBestWave);
+            }
             saveProgress();
             renderAll();
           }
