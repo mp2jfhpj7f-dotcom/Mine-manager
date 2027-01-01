@@ -3782,7 +3782,7 @@
         fCtx.strokeStyle = 'rgba(15, 10, 8, 0.94)';
         fCtx.strokeText(smithBannerText, 0, 0);
         fCtx.shadowColor = smithBannerColor;
-        fCtx.shadowBlur = 20;
+        fCtx.shadowBlur = 0;
         fCtx.fillStyle = smithBannerColor;
         fCtx.fillText(smithBannerText, 0, 0);
         fCtx.restore();
@@ -4274,7 +4274,7 @@
       ctx.strokeStyle = trailColor;
       ctx.lineWidth = [0, 3, 5, 7, 10][tier];
       ctx.lineCap = 'round';
-      if (tier >= 2) { ctx.shadowColor = trailColor; ctx.shadowBlur = tier === 4 ? 18 : 10; }
+      if (tier >= 2) { ctx.shadowColor = trailColor; ctx.shadowBlur = 0; }
       const aStart = baseAngle - Math.PI / 2 - side * arcSpan * 0.38;
       const aEnd = baseAngle - Math.PI / 2 + side * (-arcSpan * 0.35 + ease * arcSpan);
       ctx.beginPath();
@@ -4307,9 +4307,9 @@
       const bladeEdge = tint || (isLegend ? '#ffffff' : (isEpic ? '#fef08a' : rc));
       const bladeCore = tint || (def.elem === 'fire' ? '#fef08a' : (def.elem === 'water' ? '#e0f2fe' : (def.elem === 'light' ? '#fffbeb' : (def.elem === 'dark' ? '#e9d5ff' : (def.elem === 'none' ? '#f8fafc' : '#fde68a')))));
       if (tint) {
-        ctx.shadowColor = tint; ctx.shadowBlur = tier >= 3 ? 16 : 9;
+        ctx.shadowColor = tint; ctx.shadowBlur = 0;
       } else if (isLegend || wLv >= 10) {
-        ctx.shadowColor = ec; ctx.shadowBlur = wLv >= 15 ? 16 : 10;
+        ctx.shadowColor = ec; ctx.shadowBlur = 0;
       }
 
       if (isAxe) {
@@ -4321,7 +4321,7 @@
             : { shaft: '#452814', mid: '#64748b', steel: '#e2e8f0', bright: '#f8fafc', edge: '#94a3b8', gem: '#38bdf8', glow: '#94a3b8' });
         if (!tint && (isLegend || isEpic)) {
           ctx.shadowColor = axPal.glow;
-          ctx.shadowBlur = isLegend ? 13 : 8;
+          ctx.shadowBlur = 0;
         }
         // Forged shaft + leather wraps + spiked pommel
         ctx.fillStyle = tint || axPal.shaft;
@@ -4530,7 +4530,7 @@
       ctx.save();
       ctx.globalAlpha = Math.sin(p * Math.PI) * 0.85;
       ctx.fillStyle = tier === 4 ? '#fef08a' : '#e0f2fe';
-      ctx.shadowColor = trailColor; ctx.shadowBlur = 16;
+      ctx.shadowColor = trailColor; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(tipGx, tipGy, tier === 4 ? 7 : 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
@@ -4697,7 +4697,7 @@
       if (ef.kind === 'beam') {
         // High-voltage glowing chain lightning beam!
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = 14;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         ctx.strokeStyle = ef.color; ctx.lineWidth = 8 * a + 2; ctx.lineCap = 'round';
         const mx = (ef.x + ef.tx) / 2 + Math.sin(p * 18) * 10;
         const my = (ef.y + ef.ty) / 2 + Math.cos(p * 16) * 10;
@@ -4723,7 +4723,7 @@
           ctx.lineWidth = (14 - i * 1.8) * a + 2;
           ctx.lineCap = 'round';
           ctx.shadowColor = i === 0 ? '#fef08a' : '#ef4444';
-          ctx.shadowBlur = i === 0 ? 18 : 10;
+          ctx.shadowBlur = 0;
           ctx.beginPath();
           ctx.arc(0, 0, R, trailAng - 0.95, trailAng);
           ctx.stroke();
@@ -4753,7 +4753,7 @@
       } else if (ef.kind === 'crack') {
         // Intense 7-ray glowing earth-crack / thunder fissures!
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = 12;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         ctx.strokeStyle = ef.color; ctx.lineWidth = 4.5 * a + 1.5; ctx.lineCap = 'round';
         for (let k = 0; k < 7; k++) {
           const ang = (k / 7) * Math.PI * 2 + (ef.seed || 0);
@@ -4771,7 +4771,7 @@
         // Dazzling radial 4-point star bursts & glowing droplets!
         const cnt = Math.max(10, ef.count || 10);
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = 10;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         for (let k = 0; k < cnt; k++) {
           const ang = (k / cnt) * Math.PI * 2 + (ef.seed || 0);
           const dist = (ef.radius || 58) * (0.2 + p * 0.95);
@@ -4787,7 +4787,7 @@
         // Glowing crystalline glacier cube with diamond specular shine!
         const r = (ef.radius || 28) * (0.85 + p * 0.28);
         ctx.save();
-        ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
+        ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(125,211,252,0.52)';
         ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.8;
         ctx.beginPath();
@@ -4805,7 +4805,7 @@
         // SCV Hologram Clone laser beam straight from clone to target!
         ctx.save();
         ctx.lineCap = 'round';
-        ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14;
+        ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 0;
         ctx.globalAlpha = Math.max(0, a * 0.9);
         ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 7.5 * a + 2;
         ctx.beginPath(); ctx.moveTo(ef.x, ef.y); ctx.lineTo(ef.tx, ef.ty); ctx.stroke();
@@ -4819,7 +4819,7 @@
         const r1 = ef.radius * (0.28 + p * 0.82);
         const r2 = ef.radius * (0.14 + p * 0.58);
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = 16;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         const grad = ctx.createRadialGradient(ef.x, ef.y, r2 * 0.2, ef.x, ef.y, r1);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(0.28, ef.fill || 'rgba(249,115,22,0.55)');
@@ -4842,7 +4842,7 @@
         ctx.restore();
       } else if (ef.ring) {
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = 12;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         ctx.strokeStyle = ef.color; ctx.lineWidth = 5 * a + 2;
         ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.radius * (0.35 + p * 0.72), 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
@@ -4851,7 +4851,7 @@
         const rBase = ef.counter ? 38 : 29;
         const inner = ef.color2 || '#ffffff';
         ctx.save();
-        ctx.shadowColor = ef.color; ctx.shadowBlur = ef.counter ? 18 : 12;
+        ctx.shadowColor = ef.color; ctx.shadowBlur = 0;
         ctx.lineCap = 'round';
         ctx.strokeStyle = ef.color;
         ctx.lineWidth = (ef.counter ? 14 : 10) * a + 2.5;
@@ -5126,7 +5126,7 @@
       ctx.restore();
       ctx.save();
       ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.6;
-      ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 10;
+      ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(cl.x, cl.y, 30, 0, Math.PI * 2); ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.font = 'bold 11px Do Hyeon, sans-serif'; ctx.textAlign = 'center';
@@ -5174,11 +5174,26 @@
     });
   }
 
-  // ---- Main Loop ----
+  // ---- Main Loop (Mobile Battery/Heat Optimized ~30fps cap) ----
   let lastTime = performance.now();
+  let _lastFramePaint = 0;
   function tick(now) {
+    if (document.hidden) {
+      lastTime = now;
+      requestAnimationFrame(tick);
+      return;
+    }
     const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+    if (now - _lastFramePaint < 30) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    _lastFramePaint = now;
     lastTime = now;
+    if (typeof particles !== 'undefined' && particles.length > 28) particles.splice(0, particles.length - 28);
+    if (typeof slashEffects !== 'undefined' && slashEffects.length > 12) slashEffects.splice(0, slashEffects.length - 12);
+    if (typeof skillEffects !== 'undefined' && skillEffects.length > 10) skillEffects.splice(0, skillEffects.length - 10);
+    if (typeof floatTexts !== 'undefined' && floatTexts.length > 16) floatTexts.splice(0, floatTexts.length - 16);
     if (activeTab === 'forge') {
       try { drawBlacksmith(rawDt); } catch (e) { smithState = 'idle'; smithSpeechTimer = 0; smithBannerTimer = 0; fCtx.setTransform(1,0,0,1,0,0); }
     }
