@@ -3823,7 +3823,7 @@
     // Every wave spawns exactly 1 boss!
     const isEndless = !!(currentMine && currentMine.endless);
     if (isEndless) {
-      const neutronCount = 2 + Math.floor((wave - 1) / 50); // 1~50W: 2, 51~100W: 3, 101~150W: 4, ...
+      const neutronCount = wave < 20 ? 1 : (2 + Math.floor((wave - 20) / 10)); // 1~50W: 2, 51~100W: 3, 101~150W: 4, ...
       for (let i = 0; i < neutronCount; i++) spawnQueue.push('boss');
     } else if (wave === MAX_WAVE) {
       spawnQueue.push('final_boss');
