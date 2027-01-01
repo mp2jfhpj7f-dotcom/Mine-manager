@@ -2160,15 +2160,18 @@
       if (!Array.isArray(raw)) return [];
       return raw
         .map(r => {
-          const uIdx = Number.isFinite(Number(r.unlockedMine)) ? Math.max(0, Math.min(MINES.length - 1, Number(r.unlockedMine))) : -1;
+          const rawUIdx = Number.isFinite(Number(r.unlockedMine)) ? Math.max(0, Math.min(MINES.length - 1, Number(r.unlockedMine))) : -1;
+          const nWave = Math.max(0, Math.floor(Number(r.neutronBestWave) || 0));
+          const bWave = Math.max(1, Math.floor(Number(r.bestWave) || 1));
+          const uIdx = (nWave > 1 || bWave > 30) ? Math.max(rawUIdx, 5) : rawUIdx;
           const mappedMine = (uIdx >= 0 && typeof MINES !== 'undefined' && MINES[uIdx]) ? MINES[uIdx].name.replace(' 광산', '') : '';
           return {
             name: String(r.name || '광부').trim().slice(0, 14) || '광부',
             totalGold: Math.max(0, Math.floor(Number(r.totalGold) || 0)),
             unlockedMine: uIdx,
-            mineName: String(r.mineName || mappedMine || ''),
-            bestWave: Math.max(1, Math.floor(Number(r.bestWave) || 1)),
-            neutronBestWave: Math.max(0, Math.floor(Number(r.neutronBestWave) || 0)),
+            mineName: uIdx >= 5 ? '중성자별' : String(r.mineName || mappedMine || ''),
+            bestWave: bWave,
+            neutronBestWave: nWave,
             vipFrame: !!r.vipFrame,
             vipGoldName: !!r.vipGoldName,
             date: String(r.date || '')
@@ -2223,8 +2226,8 @@
           <span style="min-width:28px;text-align:center;font-weight:800;font-size:${i < 3 ? '13px' : '11px'};color:${i < 3 ? '#fef08a' : '#d6d3d1'};">${i < 3 ? medals[i] : `${i + 1}위`}</span>
           <div style="display:flex;flex-direction:column;min-width:0;">
             <span style="color:#fff8ea;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:146px;line-height:1.15;">${r.vipGoldName ? '👑 ' : ''}<span class="${r.vipGoldName ? 'vip-gold-name' : ''}">${r.name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>${r.live ? ' <span style="font-size:9px;padding:1px 4px;border-radius:4px;background:#10b981;color:#052e16;font-weight:900;vertical-align:middle;">나</span>' : ''}</span>
-            <span style="color:rgba(254,240,138,0.75);font-size:10px;line-height:1.15;">${(r.unlockedMine >= 5 || r.mineName === '중성자별')
-              ? (r.neutronBestWave > 1 ? `중성자별 · 최고 W${r.neutronBestWave}` : (r.bestWave > 30 ? `중성자별 · 최고 W${r.bestWave}` : `중성자별 해금 · 도전 중`))
+            <span style="color:rgba(254,240,138,0.75);font-size:10px;line-height:1.15;">${(r.unlockedMine >= 5 || r.mineName === '중성자별' || (Number(r.neutronBestWave) || 0) > 1 || (Number(r.bestWave) || 1) > 30)
+              ? ((Number(r.neutronBestWave) || 0) > 1 ? `중성자별 · 최고 W${r.neutronBestWave}` : (r.bestWave > 30 ? `중성자별 · 최고 W${r.bestWave}` : `중성자별 해금 · 도전 중`))
               : `${r.mineName ? `${r.mineName} 해금 · ` : ''}최고 W${r.bestWave || 1}`}</span>
           </div>
         </div>
