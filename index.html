@@ -2129,6 +2129,11 @@
       }).catch(() => {});
     } catch {}
   }
+  function formatRankGold(n) {
+    const val = Math.max(0, Math.floor(Number(n) || 0));
+    if (val >= 1000) return `${Math.floor(val / 1000).toLocaleString()}kG`;
+    return `${val.toLocaleString()}G`;
+  }
   function renderRankingListHtml(list) {
     if (!list.length) {
       return '<div style="text-align:center;color:rgba(255,243,201,0.55);padding:8px 0;font-size:12px;">아직 기록이 없어요!</div>';
@@ -2145,7 +2150,7 @@
               : `${r.mineName ? `${r.mineName} 해금 · ` : ''}최고 W${r.bestWave || 1}`}</span>
           </div>
         </div>
-        <span style="color:${r.vipGoldName ? '#fde047' : (r.live ? '#6ee7b7' : '#facc15')};font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;">${r.totalGold.toLocaleString()}G</span>
+        <span style="color:${r.vipGoldName ? '#fde047' : (r.live ? '#6ee7b7' : '#facc15')};font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;">${formatRankGold(r.totalGold)}</span>
       </div>
     `).join('');
   }
