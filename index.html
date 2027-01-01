@@ -1145,9 +1145,10 @@
           <div class="shop-icon">🎫</div>
           <div class="shop-name">마권</div>
           <div class="shop-desc">경마장 배팅 전용 티켓<br>보유: <strong id="shop-ticket-count" style="color:#fde68a;">0</strong>장</div>
-          <div style="display:flex;gap:6px;width:100%;">
-            <button class="gacha-btn" id="btn-buy-ticket" type="button" style="flex:1;min-height:38px;font-size:12.5px;padding:0 6px;background:linear-gradient(180deg,#16a34a 0%,#166534 100%);border-color:#86efac;">1장 (-5,000G)</button>
-            <button class="gacha-btn" id="btn-buy-ticket-10" type="button" style="flex:1;min-height:38px;font-size:12.5px;padding:0 6px;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%);border-color:#5eead4;">10장 (-50,000G)</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;">
+            <button class="gacha-btn" id="btn-buy-ticket" type="button" style="flex:1;min-width:92px;min-height:38px;font-size:12px;padding:0 6px;background:linear-gradient(180deg,#16a34a 0%,#166534 100%);border-color:#86efac;">1장 (-5,000G)</button>
+            <button class="gacha-btn" id="btn-buy-ticket-10" type="button" style="flex:1;min-width:100px;min-height:38px;font-size:12px;padding:0 6px;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%);border-color:#5eead4;">10장 (-50,000G)</button>
+            <button class="gacha-btn" id="btn-buy-ticket-50" type="button" style="flex:1 1 100%;min-height:38px;font-size:12.5px;padding:0 8px;background:linear-gradient(180deg,#b45309 0%,#78350f 100%);border-color:#fcd34d;">50장 (-250,000G)</button>
           </div>
         </div>
       </div>
@@ -1446,7 +1447,7 @@
       { id: 'axe_rend', icon: '🪓', name: '강철 가르기', desc: '광산 자동 발동 · 20% 확률로 방어 파쇄 + 90% 작렬 일격' },
     ]},
     { key: 'l_axe_iron', rarity: 'legend', elem: 'none', weaponType: 'axe', name: '다리우스의 도끼', skills: [
-      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 22% 확률로 최대 체력 2.2% 고정 피해 + 치명타 230% 일격' },
+      { id: 'axe_titan_split', icon: '⚒️', name: '거인의 일격', desc: '광산 자동 발동 · 16% 확률로 최대 체력 1.5% 고정 피해 + 치명타 190% 일격' },
       { id: 'earth_shatter',   icon: '🔨', name: '강철의 파쇄', desc: '광산 자동 발동 · 공격마다 방어 파쇄 중첩 (최대 5스택, 받는 피해 +30%)' },
     ]},
   ];
@@ -5178,10 +5179,10 @@
                   o.stunTimer = Math.max(o.stunTimer, 0.35);
                 }
               }
-            } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.22)) {
-              const pPct = 0.022 + lv * 0.0005; // +0.05% maxHP dmg per enhance (+20강 => 3.2%)
+            } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.16)) {
+              const pPct = 0.015 + lv * 0.0003; // +0.03% maxHP dmg per enhance (+20강 => 2.1%)
               const pDmg = Math.round(target.maxHp * pPct);
-              const critDmg = skDmg(1.30);
+              const critDmg = skDmg(0.90);
               target.hp -= (pDmg + critDmg);
               target.hitFlash = 0.14;
               effects.push({ x: target.x, y: target.y, kind: 'axe_spin', radius: 122, color: '#ef4444', life: 0.46, maxLife: 0.46 });
@@ -6570,11 +6571,13 @@
     const buyPass = document.getElementById('btn-buy-passport');
     const buyTick = document.getElementById('btn-buy-ticket');
     const buyTick10 = document.getElementById('btn-buy-ticket-10');
+    const buyTick50 = document.getElementById('btn-buy-ticket-50');
     if (buyFrz) buyFrz.disabled = gold < 15000;
     if (buyFur) buyFur.disabled = gold < 8000;
     if (buyPrt) buyPrt.disabled = gold < 30000;
     if (buyTick) buyTick.disabled = gold < 5000;
     if (buyTick10) buyTick10.disabled = gold < 50000;
+    if (buyTick50) buyTick50.disabled = gold < 250000;
     if (buyPass) {
       buyPass.disabled = gold < 10000;
       buyPass.textContent = '구매 (-10,000G)';
@@ -7889,6 +7892,15 @@
     if (gold < 50000) return;
     gold -= 50000;
     raceTicketCount += 10;
+    safeSet('fd_item_race_ticket', String(raceTicketCount));
+    playSfx('ok');
+    saveProgress();
+    renderAll();
+  });
+  document.getElementById('btn-buy-ticket-50').addEventListener('click', () => {
+    if (gold < 250000) return;
+    gold -= 250000;
+    raceTicketCount += 50;
     safeSet('fd_item_race_ticket', String(raceTicketCount));
     playSfx('ok');
     saveProgress();
