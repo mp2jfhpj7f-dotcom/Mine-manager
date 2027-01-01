@@ -6344,7 +6344,7 @@
           if (u.weaponIds[hi] !== null) {
             equipWeaponOnMiner(uid, hi, null);
           } else {
-            openMinerWeaponsModal(uid);
+            openQuickEquipModal(uid, hi);
           }
         });
       });
@@ -6370,6 +6370,42 @@
           }
           openMinerWeaponsModal(uid);
         });
+      });
+    }
+
+    function openQuickEquipModal(uid, hi) {
+      const u = getMinerUnit(uid); if (!u) return;
+      const mt = minerType(u);
+      const handLabel = hi === 1 ? '왼손' : '오른손';
+      const rOrder = { legend: 3, epic: 2, normal: 1 };
+      const available = weapons
+        .filter(w => findWeaponOwner(w.id) === null)
+        .sort((a, b) => {
+          const da = getDef(a.swordId), db = getDef(b.swordId);
+          return ((rOrder[db.rarity] || 0) - (rOrder[da.rarity] || 0)) || ((b.level || 0) - (a.level || 0));
+        });
+      if (available.length === 0) {
+        openModal('착용 가능 무기 없음', '지금 바로 장착할 수 있는 미장착 무기가 없어요!\n(상점에서 뽑거나 다른 광부 무기를 해제해 주세요.)');
+        return;
+      }
+      const listHtml = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-height:54vh;overflow-y:auto;padding:2px;">` +
+        available.map(w => {
+          const d = getDef(w.swordId);
+          const rc = RARITY_INFO[d.rarity]?.color || '#cbd5e1';
+          return `<button type="button" class="qe-pick" data-wid="${w.id}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;border:1.5px solid ${rc};background:rgba(255,255,255,0.06);color:var(--text);cursor:pointer;min-width:0;">
+            <div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;">${swordSvg(d.id, 38, w.level || 0)}</div>
+            <div style="font-size:10px;font-weight:800;color:${rc};line-height:1.1;">+${w.level || 0}강</div>
+            <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.name}</div>
+          </button>`;
+        }).join('') + `</div>`;
+      openModal(`⚔️ ${mt.name} · ${handLabel} 장착`, `착용할 무기를 한 번 누르면 바로 장착돼요! (미장착 ${available.length}개)`, listHtml);
+      document.querySelector('#modal-back .modal')?.classList.add('codex-modal');
+      document.querySelectorAll('.qe-pick').forEach(pb => {
+        pb.onclick = () => {
+          const wid = Number(pb.dataset.wid);
+          equipWeaponOnMiner(uid, hi, wid);
+          closeModal();
+        };
       });
     }
 
