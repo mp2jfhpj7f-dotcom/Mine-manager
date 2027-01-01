@@ -1221,6 +1221,7 @@
         <span class="inv-title">보유 무기 (<span id="profile-weapon-count">1</span>/60자루)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="back-btn" id="btn-sell-all-normal-weapons" type="button" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
+          <button class="back-btn" id="btn-sell-all-epic-weapons" type="button" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(192,132,252,0.65);color:#d8b4fe;">🧹 에픽 이하 일괄판매</button>
           <button class="back-btn" id="btn-go-forge" type="button" style="min-height:32px;font-size:12px;padding:0 10px;">제련소로 이동 →</button>
         </div>
       </div>
@@ -6289,7 +6290,7 @@
         return `<div class="miner-card ${eq?'equipped':''}" data-uid="${u.id}" style="position:relative;${pickBorder}">
           ${prioBadge}
           ${eq && prioIdx < 0 ? '<span class="m-eq">출전</span>' : ''}
-          ${miners.length>1 && !priorityPickMode ? `<button class="m-fire" type="button" data-fire="${u.id}">해고+${mt.refund}G</button>` : ''}
+
           <div class="miner-img-wrap"><img src="${mt.img}" alt="${mt.name}">${minerStarBadgeHtml(u)}</div>
           <span class="m-rank" style="color:${mt.rankColor}">${mt.rank}</span>
           <span class="m-name">${mt.name}</span>
@@ -7046,6 +7047,46 @@
   if (openRankBtn) openRankBtn.addEventListener('click', openRankingModal);
   document.getElementById('btn-forge').addEventListener('click', startEnhance);
   document.getElementById('btn-sell').addEventListener('click', sellSelected);
+  const sellAllEpicWBtn = document.getElementById('btn-sell-all-epic-weapons');
+  if (sellAllEpicWBtn) {
+    sellAllEpicWBtn.addEventListener('click', () => {
+      const candidates = weapons.filter(w => {
+        const d = SWORD_BY_KEY[w.defKey];
+        if (!d || (d.rarity !== 'normal' && d.rarity !== 'epic')) return false;
+        return !findWeaponOwner(w.id);
+      });
+      if (candidates.length === 0) {
+        openModal('판매할 무기 없음', '미장착 상태인 에픽 이하 무기가 없어요!\n(장착 중이거나 레전드 무기는 안전하게 보호됩니다.)');
+        return;
+      }
+      const maxSell = Math.max(0, weapons.length - 1);
+      const list = candidates.slice(0, maxSell);
+      if (list.length === 0) {
+        openModal('판매 불가', '최소 1자루의 무기는 남겨둬야 해요!');
+        return;
+      }
+      const totalRefund = list.reduce((sum, w) => sum + sellValue(w), 0);
+      openModal(
+        '🧹 에픽 이하 무기 일괄판매',
+        `미장착 노말·에픽 무기 ${list.length}자루를 모두 판매할까요?\n(예상 환급 골드: +${totalRefund.toLocaleString()}G)\n※ 장착 중이거나 레전드 무기는 보호됩니다.`
+      );
+      const mBtn = document.getElementById('modal-btn');
+      mBtn.textContent = `${list.length}자루 판매 (+${totalRefund.toLocaleString()}G)`;
+      mBtn.onclick = () => {
+        mBtn.textContent = '확인';
+        mBtn.onclick = closeModal;
+        const sellIds = new Set(list.map(w => w.id));
+        weapons = weapons.filter(w => !sellIds.has(w.id));
+        gold += totalRefund;
+        if (!weapons.some(w => w.id === selectedWeaponId)) selectedWeaponId = weapons[0].id;
+        playSfx('ok');
+        saveProgress();
+        if (typeof flushServerSave === 'function') flushServerSave('bulk_sell_weapons_epic', true);
+        renderAll();
+        closeModal();
+      };
+    });
+  }
   const sellAllNormalWBtn = document.getElementById('btn-sell-all-normal-weapons');
   if (sellAllNormalWBtn) {
     sellAllNormalWBtn.addEventListener('click', () => {
