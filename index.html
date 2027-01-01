@@ -1496,6 +1496,29 @@
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
 
+  // ---- +20강 Hidden Awakening Skills for ALL 19 weapons ----
+  const HIDDEN_SKILLS_BY_KEY = {
+    n_beginner: { icon: '🌱', name: '초심의 일격', desc: '18% 확률로 150% 추가 일격', prob: 0.18, kind: 'hit', dmg: 1.50, color: '#86efac' },
+    n_fire:     { icon: '🔥', name: '불씨 각성', desc: '18% 확률로 2초간 초당 25% 화상', prob: 0.18, kind: 'burn', dur: 2.0, dps: 0.25, dmg: 0.45, color: '#fb923c' },
+    n_water:    { icon: '💧', name: '수류 각성', desc: '15% 확률로 1.0초 18% 둔화 + 60% 추가 피해', prob: 0.15, kind: 'slow', dur: 1.0, pct: 0.18, dmg: 0.60, color: '#38bdf8' },
+    n_earth:    { icon: '🪨', name: '암석 각성', desc: '15% 확률로 방어 파쇄 +1스택 + 80% 추가 피해', prob: 0.15, kind: 'shatter', add: 1, dmg: 0.80, color: '#d6d3d1' },
+    n_dark:     { icon: '🌑', name: '어스름 관통', desc: '18% 확률로 90% 추가 암흑 피해', prob: 0.18, kind: 'hit', dmg: 0.90, color: '#c084fc' },
+    n_light:    { icon: '✨', name: '여명의 창격', desc: '18% 확률로 90% 추가 신성 피해', prob: 0.18, kind: 'hit', dmg: 0.90, color: '#fef08a' },
+    n_axe_iron: { icon: '🪓', name: '무쇠 쪼개기', desc: '15% 확률로 120% 묵직한 추가 일격', prob: 0.15, kind: 'hit', dmg: 1.20, color: '#cbd5e1' },
+    e_fire:     { icon: '🔥', name: '홍련의 불꽃', desc: '18% 확률로 3초간 초당 35% 화상 + 95% 화염 일격', prob: 0.18, kind: 'burn', dur: 3.0, dps: 0.35, dmg: 0.95, color: '#f97316' },
+    e_water:    { icon: '❄️', name: '혹한의 숨결', desc: '15% 확률로 0.35초 빙결 + 110% 추가 빙결 피해', prob: 0.15, kind: 'freeze', dur: 0.35, dmg: 1.10, color: '#22d3ee' },
+    e_earth:    { icon: '🪨', name: '대지 강타', desc: '15% 확률로 140% 추가 강타 + 방어 파쇄 +2스택', prob: 0.15, kind: 'shatter', add: 2, dmg: 1.40, color: '#fbbf24' },
+    e_dark:     { icon: '🌑', name: '밤의 처형', desc: '18% 확률로 잃은 체력 비례 최대 160% 암흑 일격', prob: 0.18, kind: 'exec', dmg: 1.60, color: '#a855f7' },
+    e_light:    { icon: '✨', name: '심판의 창끝', desc: '18% 확률로 2초간 신성 표식 + 100% 신성 일격', prob: 0.18, kind: 'mark', dur: 2.0, dmg: 1.00, color: '#fde047' },
+    e_axe_iron: { icon: '🪓', name: '단두의 일격', desc: '16% 확률로 180% 치명타 강타', prob: 0.16, kind: 'hit', dmg: 1.80, color: '#f8fafc' },
+    l_fire:     { icon: '🌋', name: '업화의 군주', desc: '14% 확률로 220% 업화 폭발 + 4초간 초당 45% 화상', prob: 0.14, kind: 'burn', dur: 4.0, dps: 0.45, dmg: 2.20, color: '#ef4444' },
+    l_water:    { icon: '🧊', name: '절대영도', desc: '12% 확률로 0.5초 완전 빙결 + 180% 추가 빙결 피해', prob: 0.12, kind: 'freeze', dur: 0.50, dmg: 1.80, color: '#67e8f9' },
+    l_earth:    { icon: '⚡', name: '지각 변동', desc: '14% 확률로 240% 지진 일격 + 방어 파쇄 즉시 5스택', prob: 0.14, kind: 'shatter', add: 5, dmg: 2.40, color: '#facc15' },
+    l_dark:     { icon: '🕳️', name: '공허의 포식', desc: '14% 확률로 최대 체력 1.2% 고정 피해 + 180% 암흑 일격', prob: 0.14, kind: 'hp_hit', pct: 0.012, dmg: 1.80, color: '#e879f9' },
+    l_light:    { icon: '☀️', name: '초신성 강림', desc: '14% 확률로 250% 태양 일격 + 3초간 신성 표식', prob: 0.14, kind: 'mark', dur: 3.0, dmg: 2.50, color: '#fef08a' },
+    l_axe_iron: { icon: '👑', name: '녹서스의 단두대', desc: '14% 확률로 최대 체력 1.8% 고정 피해 + 220% 단두대 치명타', prob: 0.14, kind: 'hp_hit', pct: 0.018, dmg: 2.20, color: '#fb7185' },
+  };
+
   // ---- 5 Miners (Max 30) & Weapons (Max 60) ----
   const MAX_MINERS = 30;
   const MAX_WEAPONS = 60;
@@ -5442,6 +5465,35 @@
               }
             }
           }
+          // +20강 Hidden Awakening Skill trigger!
+          if ((weaponLv || 0) >= 20) {
+            const hsk = HIDDEN_SKILLS_BY_KEY[defKey];
+            if (hsk && Math.random() < hsk.prob) {
+              let total = baseDmg * hsk.dmg;
+              if (hsk.kind === 'burn') {
+                target.burnTimer = Math.max(target.burnTimer || 0, hsk.dur);
+                target.burnDps = Math.max(target.burnDps || 0, baseDmg * hsk.dps);
+              } else if (hsk.kind === 'slow') {
+                target.slowTimer = Math.max(target.slowTimer || 0, hsk.dur);
+                target.slowPct = Math.max(target.slowPct || 0, hsk.pct);
+              } else if (hsk.kind === 'freeze') {
+                target.stunTimer = Math.max(target.stunTimer || 0, hsk.dur);
+              } else if (hsk.kind === 'shatter') {
+                target.shatterStacks = Math.min(5, (target.shatterStacks || 0) + hsk.add);
+              } else if (hsk.kind === 'exec') {
+                const miss = target.maxHp > 0 ? Math.max(0, 1 - target.hp / target.maxHp) : 0;
+                total = baseDmg * (0.8 + miss * (hsk.dmg - 0.8));
+              } else if (hsk.kind === 'mark') {
+                target.divineMarkTimer = Math.max(target.divineMarkTimer || 0, hsk.dur);
+              } else if (hsk.kind === 'hp_hit') {
+                total += target.maxHp * hsk.pct;
+              }
+              target.hp -= total;
+              target.hitFlash = 0.12;
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 68, color: hsk.color, color2: '#fef08a', fill: 'rgba(250,204,21,0.16)', life: 0.32, maxLife: 0.32 });
+              floatTexts.push({ text: `${hsk.icon} ${hsk.name}!`, x: target.x, y: target.y - 44, color: hsk.color, big: true, life: 0.72, maxLife: 0.72 });
+            }
+          }
           } finally {
             _currentSkillCaster = prevCaster;
           }
@@ -5996,6 +6048,12 @@
     const skillsHtml = (def.skills && def.skills.length)
       ? def.skills.map(sk => `<div style="padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid ${rar.color}55;text-align:left;font-size:11.5px;line-height:1.4;">${sk.icon} <strong style="color:${def.rarity==='legend'?'#fef08a':'#f5d0fe'}">${sk.name}</strong><div style="color:#d6d3d1;font-size:11px;margin-top:2px;">${sk.desc.replace('광산 자동 발동 · ', '')}</div></div>`).join('')
       : `<div style="font-size:11.5px;color:#a8a29e;">기본 공격 전용 무기입니다.</div>`;
+    const hsk = HIDDEN_SKILLS_BY_KEY[def.key];
+    const hiddenHtml = hsk
+      ? (lv >= 20
+        ? `<div style="padding:8px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(250,204,21,0.22),rgba(251,113,133,0.16));border:1.5px solid #fde047;text-align:left;font-size:11.5px;line-height:1.4;">🌟 <strong style="color:#fef08a;">+20 각성 · ${hsk.icon} ${hsk.name}</strong><div style="color:#fff8ea;font-size:11px;margin-top:2px;">${hsk.desc}</div></div>`
+        : `<div style="padding:7px 9px;border-radius:9px;background:rgba(0,0,0,0.28);border:1px dashed rgba(250,204,21,0.45);text-align:left;font-size:11px;line-height:1.35;color:#a8a29e;">🔒 <strong style="color:#fde68a;">+20강 히든스킬 해금</strong> · ${hsk.icon} ${hsk.name}<div style="font-size:10.5px;margin-top:2px;color:#78716c;">${hsk.desc}</div></div>`)
+      : '';
     const html = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
       <div style="padding:10px;border-radius:14px;background:rgba(255,255,255,0.04);border:1.5px solid ${rar.color}88;">${swordSvg(w, 86)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
@@ -6008,7 +6066,7 @@
         <div style="padding:7px 4px;border-radius:9px;background:rgba(0,0,0,0.28);text-align:center;"><div style="font-size:10px;color:#a8a29e;">사거리</div><div style="font-family:var(--font-display);font-size:14px;color:#93c5fd;">${Math.round(st.range)}</div></div>
       </div>
       ${scaleBanner}
-      <div style="width:100%;display:flex;flex-direction:column;gap:6px;">${skillsHtml}</div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:6px;">${skillsHtml}${hiddenHtml}</div>
       <div style="font-size:11.5px;color:#fca5a5;">판매가: <strong>${sellValue(w).toLocaleString()}G</strong></div>
     </div>`;
     openModal(`+${w.level} ${def.name}`, '상세 정보 (꾸욱 누르기로 열림)', html);
@@ -6646,6 +6704,8 @@
       const skillsHtml = (def.skills && def.skills.length)
         ? def.skills.map(sk => `<div class="codex-sk">${sk.icon} <strong style="color:${def.rarity==='legend'?'#fef08a':'#f5d0fe'}">${sk.name}</strong> · ${sk.desc.replace('광산 자동 발동 · ', '')}</div>`).join('')
         : '<div class="codex-sk">기본 공격 전용</div>';
+      const chsk = HIDDEN_SKILLS_BY_KEY[def.key];
+      const hskLine = chsk ? `<div class="codex-sk" style="color:#fde68a;">🌟 [+20 각성] ${chsk.icon} <strong>${chsk.name}</strong> · ${chsk.desc}</div>` : '';
       return `<div class="codex-card ${def.rarity}">
         ${swordSvg({ defKey: def.key, level: 0 }, 44)}
         <div class="codex-body">
@@ -6655,7 +6715,7 @@
             <span class="codex-badge">${elem.emoji} ${ec.role}</span>
             <span class="codex-badge" style="color:var(--gold);margin-left:auto;">${baseDmg} · ${baseSpd}/s</span>
           </div>
-          ${skillsHtml}
+          ${skillsHtml}${hskLine}
         </div>
       </div>`;
     }).join('')}</div>`;
