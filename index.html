@@ -1174,6 +1174,18 @@
           </div>
         </div>
       </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(56,189,248,0.4);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:14px;color:#7dd3fc;font-weight:900;">📘 스킬북 뽑기 (10종 랜덤)</h3>
+          <button class="back-btn" id="btn-view-skillbooks" type="button" style="min-height:28px;font-size:11px;padding:0 8px;border-color:rgba(125,211,252,0.5);color:#bae6fd;">도감/보유</button>
+        </div>
+        <div class="shop-card" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(180deg,rgba(14,116,144,0.22),rgba(15,23,42,0.75));">
+          <div class="shop-icon">📘</div>
+          <div class="shop-name" style="color:#bae6fd;">전설의 스킬북 (10종)</div>
+          <div class="shop-desc">뽑으면 영구 패시브 적용! 중복 시 Lv.5까지 강화<br><span id="shop-skillbook-summary" style="color:#7dd3fc;font-weight:800;">수집: 0/10종</span></div>
+          <button class="gacha-btn" id="btn-draw-skillbook" type="button" style="min-height:42px;font-size:13.5px;background:linear-gradient(180deg,#0284c7 0%,#0369a1 100%);border-color:#7dd3fc;">1회 뽑기 (2,000만G)</button>
+        </div>
+      </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(250,204,21,0.35);">
         <h3 style="margin:0 0 10px;font-size:14px;color:#fde68a;font-weight:900;">👑 VIP 플렉스 상점 (랭킹 전용)</h3>
         <div class="shop-grid">
@@ -1203,6 +1215,14 @@
       </div>
       <p class="section-desc" style="margin-top:4px;">광부와 보유 무기를 한눈에 확인하고 바로 장착·해제할 수 있어요.</p>
       <div class="profile-stats-grid" id="profile-stats"></div>
+    </div>
+
+    <div class="panel">
+      <div class="inv-head" style="margin-bottom:6px;">
+        <span class="inv-title">📘 보유 스킬북 (<span id="profile-skillbook-count">0</span>/10종)</span>
+        <button class="back-btn" id="btn-profile-open-skillbooks" type="button" style="min-height:28px;font-size:11px;padding:0 8px;border-color:rgba(125,211,252,0.5);color:#bae6fd;">전체 보기</button>
+      </div>
+      <div id="profile-skillbook-grid" style="display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:#cbd5e1;"></div>
     </div>
 
     <div class="panel">
@@ -1289,6 +1309,53 @@
   let neutronBestWave = Math.max(1, parseInt(safeGet('fd_neutron_best_wave', '1'), 10) || 1);
   let vipFrameOwned = safeGet('fd_vip_frame', '0') === '1';
   let vipGoldNameOwned = safeGet('fd_vip_gold_name', '0') === '1';
+
+  // ---- Skill Books (10 random permanent passive books, 20,000,000G each) ----
+  const SKILL_BOOK_COST = 20000000;
+  const SKILL_BOOK_MAX_LV = 5;
+  const SKILL_BOOKS = [
+    { id: 'sb_atk',     icon: '⚔️', name: '일격필살',     rarity: 'normal', rate: 12, desc: '모든 무기 공격력 Lv당 +10% (최대 +50%)' },
+    { id: 'sb_spd',     icon: '⚡', name: '광폭의 리듬',  rarity: 'normal', rate: 12, desc: '모든 광부 공격속도 Lv당 +8% (최대 +40%)' },
+    { id: 'sb_gold',    icon: '💰', name: '황금의 손길',  rarity: 'normal', rate: 12, desc: '광산 처치 골드 Lv당 +15% (최대 +75%)' },
+    { id: 'sb_cost',    icon: '🔨', name: '장인의 망치',  rarity: 'normal', rate: 12, desc: '무기 강화 비용 Lv당 -6% (최대 -30%)' },
+    { id: 'sb_crit',    icon: '🎯', name: '약점 간파',    rarity: 'epic',   rate: 10, desc: '공격 시 1.8배 치명타 (Lv1: 12%, Lv당 +3%, 최대 24%)' },
+    { id: 'sb_counter', icon: '🔥', name: '역속성 지배',  rarity: 'epic',   rate: 10, desc: '역속성 배율 1.5x → Lv당 +0.15x (최대 2.25x)' },
+    { id: 'sb_enh',     icon: '🛡️', name: '강화의 축복',  rarity: 'epic',   rate: 10, desc: '무기 강화 성공 확률 Lv당 +2%p (최대 +10%p)' },
+    { id: 'sb_proc',    icon: '✨', name: '스킬 공명',    rarity: 'epic',   rate: 9,  desc: '무기 스킬 발동 확률 Lv당 +1.5%p (최대 +7.5%p)' },
+    { id: 'sb_cc',      icon: '🧊', name: '절대 영구결빙',rarity: 'legend', rate: 7,  desc: '빙결·둔화·기절 지속시간 Lv당 +15% (최대 +75%)' },
+    { id: 'sb_emperor', icon: '👑', name: '제왕의 패기',  rarity: 'legend', rate: 6,  desc: '공격력 +15% · 공속 +10% · 골드 +15% (Lv당 중첩)' },
+  ];
+  let skillBooks = {};
+  try {
+    const rawSB = JSON.parse(safeGet('fd_skill_books', '{}'));
+    if (rawSB && typeof rawSB === 'object') skillBooks = rawSB;
+  } catch { skillBooks = {}; }
+  function getSkillBookLevel(id) {
+    return Math.max(0, Math.min(SKILL_BOOK_MAX_LV, Number(skillBooks[id]) || 0));
+  }
+  function getSkillBookBonuses() {
+    const atkLv = getSkillBookLevel('sb_atk');
+    const spdLv = getSkillBookLevel('sb_spd');
+    const goldLv = getSkillBookLevel('sb_gold');
+    const costLv = getSkillBookLevel('sb_cost');
+    const critLv = getSkillBookLevel('sb_crit');
+    const cntLv = getSkillBookLevel('sb_counter');
+    const enhLv = getSkillBookLevel('sb_enh');
+    const procLv = getSkillBookLevel('sb_proc');
+    const ccLv = getSkillBookLevel('sb_cc');
+    const empLv = getSkillBookLevel('sb_emperor');
+    return {
+      dmgMult: 1 + atkLv * 0.10 + empLv * 0.15,
+      spdMult: 1 + spdLv * 0.08 + empLv * 0.10,
+      goldMult: 1 + goldLv * 0.15 + empLv * 0.15,
+      costMult: Math.max(0.5, 1 - costLv * 0.06),
+      critChance: critLv > 0 ? Math.min(0.60, 0.09 + critLv * 0.03) : 0,
+      counterMult: 1.5 + cntLv * 0.15,
+      enhanceOkBonus: enhLv * 2,
+      skillProbBonus: procLv * 0.015,
+      ccDurMult: 1 + ccLv * 0.15,
+    };
+  }
   let bestLevel = Math.max(0, parseInt(safeGet('fd_best_level', '0'), 10) || 0);
   let soundMuted = safeGet('fd_muted', '0') === '1';
 
@@ -1983,10 +2050,11 @@
     const isAxe = def.weaponType === 'axe';
     const typeDmgMult = isAxe ? 1.35 : 1.0;
     const typeSpdMult = isAxe ? 0.76 : 1.0;
-    const dmg = Math.round((20 * rar.dmgMult * ec.dmgMult * typeDmgMult) * Math.pow(1.255, lv) + lv * 3);
+    const sbB = getSkillBookBonuses();
+    const dmg = Math.round(((20 * rar.dmgMult * ec.dmgMult * typeDmgMult) * Math.pow(1.255, lv) + lv * 3) * sbB.dmgMult);
     const baseSpd = (1.55 + lv * 0.04) * ec.spdMult * typeSpdMult;
     const unit = ownerUnit || findWeaponOwner(w.id);
-    const spdMult = unit ? minerSpdMult(unit) : 1.0;
+    const spdMult = (unit ? minerSpdMult(unit) : 1.0) * sbB.spdMult;
     const speed = +(baseSpd * spdMult).toFixed(2);
     const baseSwordRange = (145 + Math.min(lv, 20) * 2.25) * 1.5; // +0: ~218px, +20: 285px (1.5x)
     const range = def.weaponType === 'spear' ? ((180 + Math.min(lv, 20) * 3.0) * 1.5) : (isAxe ? Math.round(baseSwordRange * 0.84) : baseSwordRange); // Spear: 270..360px, Axe: 183..240px
@@ -1995,24 +2063,22 @@
 
   function enhanceRule(lv, rarity = 'normal') {
     if (lv >= 20) return null;
+    const sbB = getSkillBookBonuses();
     const costMult = rarity === 'legend' ? 16 : (rarity === 'epic' ? 3.5 : 1);
-    const cost = Math.round((25 + lv * 20 + Math.pow(lv, 2.05) * 5) * costMult);
-    if (lv <= 4)  return { cost, ok: 95 - lv * 5, keep: 5 + lv * 5, down: 0, brk: 0 };
-    if (lv <= 6)  return { cost, ok: 70 - (lv - 5) * 5, keep: 30 + (lv - 5) * 5, down: 0, brk: 0 };
-    if (lv <= 9) {
-      const ok = Math.max(26, 60 - (lv - 7) * 5);
-      return { cost, ok, keep: 100 - ok, down: 0, brk: 0 };
-    }
-    if (lv <= 14) {
-      const ok = Math.max(26, 60 - (lv - 7) * 5);
-      const brk = (lv - 9) * 2; // Subtle break risk: +10->11: 2%, +11->12: 4%, +12->13: 6%, +13->14: 8%, +14->15: 10%
-      return { cost, ok, keep: 100 - ok - brk, down: 0, brk };
-    }
+    const cost = Math.max(10, Math.round(((25 + lv * 20 + Math.pow(lv, 2.05) * 5) * costMult) * sbB.costMult));
+    const bonusOk = sbB.enhanceOkBonus || 0;
+    const applyOk = (baseOk, brk = 0) => {
+      const ok = Math.min(100 - brk, baseOk + bonusOk);
+      return { cost, ok, keep: Math.max(0, 100 - ok - brk), down: 0, brk };
+    };
+    if (lv <= 4)  return applyOk(95 - lv * 5, 0);
+    if (lv <= 6)  return applyOk(70 - (lv - 5) * 5, 0);
+    if (lv <= 9)  return applyOk(Math.max(26, 60 - (lv - 7) * 5), 0);
+    if (lv <= 14) return applyOk(Math.max(26, 60 - (lv - 7) * 5), (lv - 9) * 2);
     const okTable =  [22, 18, 15, 12, 9];
     const brkTable = [15, 20, 25, 30, 35];
     const i = lv - 15;
-    const ok = okTable[i], brk = brkTable[i];
-    return { cost, ok, keep: 100 - ok - brk, down: 0, brk };
+    return applyOk(okTable[i], brkTable[i]);
   }
 
   function sellValue(w) {
@@ -2439,6 +2505,7 @@
       fd_neutron_best_wave: String(neutronBestWave),
       fd_vip_frame: vipFrameOwned ? '1' : '0',
       fd_vip_gold_name: vipGoldNameOwned ? '1' : '0',
+      fd_skill_books: JSON.stringify(skillBooks),
       fd_best_level: String(bestLevel),
       fd_auto_battle: autoBattle ? '1' : '0',
       fd_next_wid: String(nextWId),
@@ -2496,6 +2563,12 @@
     }
     if (obj.fd_vip_frame !== undefined) vipFrameOwned = String(obj.fd_vip_frame) === '1';
     if (obj.fd_vip_gold_name !== undefined) vipGoldNameOwned = String(obj.fd_vip_gold_name) === '1';
+    if (obj.fd_skill_books !== undefined) {
+      try {
+        const parsedSB = typeof obj.fd_skill_books === 'string' ? JSON.parse(obj.fd_skill_books) : obj.fd_skill_books;
+        if (parsedSB && typeof parsedSB === 'object') skillBooks = parsedSB;
+      } catch {}
+    }
     if (obj.fd_best_level !== undefined) bestLevel = Math.max(0, parseInt(obj.fd_best_level, 10) || 0);
     if (obj.fd_auto_battle !== undefined) { autoBattle = obj.fd_auto_battle === '1'; if (autoBattle) speedMult = 5; }
     if (obj.fd_item_protect !== undefined) itemProtectCount = Math.max(0, Number(obj.fd_item_protect) || 0);
@@ -5294,9 +5367,11 @@
           const def = SWORD_BY_KEY[defKey];
           if (!def || !def.skills || !def.skills.length) return;
           const lv = Math.max(0, Math.min(20, Number(weaponLv) || 0));
-          const pBonus = lv * 0.006;      // +0.6% proc chance per enhance level (+10 => +6%, +20 => +12%)
+          const sbB = getSkillBookBonuses();
+          const pBonus = lv * 0.006 + sbB.skillProbBonus; // +0.6%/강 + 스킬 공명 스킬북
           const dMult = 1 + lv * 0.04;    // +4% skill damage per enhance level (+10 => 1.4x, +20 => 1.8x)
           const skProb = base => Math.min(0.60, base + pBonus);
+          const ccM = sbB.ccDurMult;
           const skDmg = ratio => Math.round(baseDmg * ratio * dMult);
           const prevCaster = _currentSkillCaster;
           _currentSkillCaster = casterName || '';
@@ -5311,13 +5386,13 @@
                 if (o !== target && Math.hypot(o.x - target.x, o.y - target.y) <= 78) { o.hp -= aoeDmg; o.hitFlash = 0.08; }
               }
             } else if (sk.id === 'frost_ripple' && Math.random() < skProb(0.15)) {
-              target.slowTimer = Math.max(target.slowTimer, 1.3);
+              target.slowTimer = Math.max(target.slowTimer, 1.3 * ccM);
               target.slowPct = Math.max(target.slowPct, 0.22);
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 52, color: '#38bdf8', color2: '#e0f2fe', fill: 'rgba(56,189,248,0.28)', life: 0.30, maxLife: 0.30 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 8, radius: 48, color: '#bae6fd', color2: '#ffffff', dotR: 3.5, seed: Math.random(), life: 0.32, maxLife: 0.32 });
               floatTexts.push({ text: '❄️ 서리 파문!', x: target.x, y: target.y - 34, color: '#7dd3fc', life: 0.55, maxLife: 0.55 });
             } else if (sk.id === 'crack_strike' && Math.random() < skProb(0.08)) {
-              target.stunTimer = Math.max(target.stunTimer, 0.4);
+              target.stunTimer = Math.max(target.stunTimer, 0.4 * ccM);
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 52, color: '#fde047', seed: Math.random() * 2, life: 0.32, maxLife: 0.32 });
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: 7, radius: 42, color: '#d6d3d1', color2: '#facc15', dotR: 4, seed: Math.random(), life: 0.28, maxLife: 0.28 });
               floatTexts.push({ text: '💥 균열 기절!', x: target.x, y: target.y - 34, color: '#fde68a', life: 0.55, maxLife: 0.55 });
@@ -5336,8 +5411,8 @@
                 effects.push({ x: target.x, y: target.y - 4, kind: 'sparks', count: 4, radius: 24, color: '#f97316', color2: '#fde047', dotR: 3.5, seed: Math.random(), life: 0.24, maxLife: 0.24 });
               }
             } else if (sk.id === 'eternal_freeze' && Math.random() < skProb(0.13)) {
-              target.stunTimer = Math.max(target.stunTimer, 0.6);
-              target.slowTimer = Math.max(target.slowTimer, 1.3);
+              target.stunTimer = Math.max(target.stunTimer, 0.6 * ccM);
+              target.slowTimer = Math.max(target.slowTimer, 1.3 * ccM);
               target.slowPct = Math.max(target.slowPct, 0.22);
               effects.push({ x: target.x, y: target.y, kind: 'ice_block', radius: 30, life: 0.44, maxLife: 0.44 });
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 60, color: '#bae6fd', color2: '#38bdf8', fill: 'rgba(125,211,252,0.28)', life: 0.30, maxLife: 0.30 });
@@ -5353,7 +5428,7 @@
             } else if (sk.id === 'quake_wave' && Math.random() < skProb(0.14)) {
               const critDmg = target.maxHp * 0.0065;
               target.hp -= critDmg;
-              target.stunTimer = Math.max(target.stunTimer, 0.45);
+              target.stunTimer = Math.max(target.stunTimer, 0.45 * ccM);
               target.hitFlash = 0.12;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 92, color: '#facc15', color2: '#a8a29e', fill: 'rgba(234,179,8,0.28)', life: 0.36, maxLife: 0.36 });
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 88, color: '#fde047', seed: Math.random() * 2, life: 0.34, maxLife: 0.34 });
@@ -5374,13 +5449,13 @@
               for (const o of enemies) {
                 if (Math.hypot(o.x - target.x, o.y - target.y) <= 95) {
                   o.hp -= cDmg; o.hitFlash = 0.08;
-                  o.slowTimer = Math.max(o.slowTimer, 0.9); o.slowPct = Math.max(o.slowPct || 0, 0.15);
+                  o.slowTimer = Math.max(o.slowTimer, 0.9 * ccM); o.slowPct = Math.max(o.slowPct || 0, 0.15);
                 }
               }
             } else if (sk.id === 'axe_crush' && Math.random() < skProb(0.18)) {
               const kDmg = skDmg(1.05);
               target.hp -= kDmg; target.hitFlash = 0.1;
-              target.stunTimer = Math.max(target.stunTimer, 0.25);
+              target.stunTimer = Math.max(target.stunTimer, 0.25 * ccM);
               effects.push({ x: target.x, y: target.y, kind: 'crack', radius: 56, color: '#eab308', seed: Math.random() * 2, life: 0.30, maxLife: 0.30 });
               floatTexts.push({ text: `🪨 바위 찍기 ${kDmg}!`, x: target.x, y: target.y - 28, color: '#fde047', life: 0.7, maxLife: 0.7 });
             } else if (sk.id === 'axe_hell_whirl' && Math.random() < skProb(0.24)) {
@@ -5397,7 +5472,7 @@
               for (const o of enemies) {
                 if (Math.hypot(o.x - target.x, o.y - target.y) <= 120) {
                   o.hp -= gDmg; o.hitFlash = 0.09;
-                  o.stunTimer = Math.max(o.stunTimer, 0.35);
+                  o.stunTimer = Math.max(o.stunTimer, 0.35 * ccM);
                 }
               }
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.112)) {
@@ -5428,7 +5503,7 @@
               floatTexts.push({ text: '🕳️ 심연의 균열!', x: target.x, y: target.y - 36, color: '#ddd6fe', big: true, life: 0.68, maxLife: 0.68 });
               for (const o of enemies) {
                 if (Math.hypot(o.x - target.x, o.y - target.y) <= 120) {
-                  o.hp -= aoeDmg; o.stunTimer = Math.max(o.stunTimer, 0.4); o.hitFlash = 0.08;
+                  o.hp -= aoeDmg; o.stunTimer = Math.max(o.stunTimer, 0.4 * ccM); o.hitFlash = 0.08;
                 }
               }
             } else if (sk.id === 'soul_drain') {
@@ -5462,10 +5537,10 @@
                 target.burnTimer = Math.max(target.burnTimer || 0, hsk.dur);
                 target.burnDps = Math.max(target.burnDps || 0, baseDmg * hsk.dps);
               } else if (hsk.kind === 'slow') {
-                target.slowTimer = Math.max(target.slowTimer || 0, hsk.dur);
+                target.slowTimer = Math.max(target.slowTimer || 0, hsk.dur * ccM);
                 target.slowPct = Math.max(target.slowPct || 0, hsk.pct);
               } else if (hsk.kind === 'freeze') {
-                target.stunTimer = Math.max(target.stunTimer || 0, hsk.dur);
+                target.stunTimer = Math.max(target.stunTimer || 0, hsk.dur * ccM);
               } else if (hsk.kind === 'shatter') {
                 target.shatterStacks = Math.min(5, (target.shatterStacks || 0) + hsk.add);
               } else if (hsk.kind === 'exec') {
@@ -5691,11 +5766,13 @@
               floatTexts.push({ text: '아 근손실 오네!!', x: wx, y: wy - 32, color: '#9333ea', bubble: true, caster: minerDisplayName(unit), life: 1.15, maxLife: 1.15 });
             }
             const counter = isCounter(st.def.elem, target.elem);
+            const sbBHit = getSkillBookBonuses();
+            const sbCrit = sbBHit.critChance > 0 && Math.random() < sbBHit.critChance;
             const shatterMult = 1 + (target.shatterStacks || 0) * 0.06;
             const markMult = (target.divineMarkTimer > 0) ? 1.25 : 1.0;
             const furyMult = furyTimer > 0 ? 1.30 : 1.0;
             const hongBerserkDmg = unit.berserkTimer > 0 ? 1.75 : 1.0;
-            const dmg = Math.round((counter ? st.dmg * 1.5 : st.dmg) * shatterMult * markMult * furyMult * hongBerserkDmg);
+            const dmg = Math.round((counter ? st.dmg * sbBHit.counterMult : st.dmg) * shatterMult * markMult * furyMult * hongBerserkDmg * (sbCrit ? 1.8 : 1.0));
             target.hp -= dmg; target.hitFlash = 0.08;
             // 홍승호 '절대 파멸': 4% chance on attack -> 3.0% maxHP fixed true damage!
             if (unit.typeId === 'hong' && Math.random() < 0.04) {
@@ -5821,7 +5898,7 @@
                 `${currentMine.name} 보너스 골드 +${finalBonus.toLocaleString()}G!\n남은 적을 정리하면 1웨이브부터 다시 파밍할 수 있어요.${unlockMsg}`
               );
             }
-            addGold(enemies[i].reward); goldChanged = true;
+            addGold(enemies[i].reward * getSkillBookBonuses().goldMult); goldChanged = true;
             // Neutron Star: 10% random drop (마권 / 여권 / 파괴방지권) with popup modal!
             if (currentMine && currentMine.id === 'neutron' && Math.random() < 0.10) {
               const pick = Math.floor(Math.random() * 3);
@@ -6547,6 +6624,19 @@
       <div class="p-stat"><div class="pk">출전 광부</div><div class="pv" style="color:var(--ok);">${deployedCount}명</div></div>
       <div class="p-stat"><div class="pk">보유 무기</div><div class="pv">${weapons.length}/${MAX_WEAPONS}</div></div>
     `;
+    const sbOwnedList = SKILL_BOOKS.filter(b => getSkillBookLevel(b.id) > 0);
+    const sbCntEl = document.getElementById('profile-skillbook-count');
+    if (sbCntEl) sbCntEl.textContent = sbOwnedList.length;
+    const sbGridEl = document.getElementById('profile-skillbook-grid');
+    if (sbGridEl) {
+      sbGridEl.innerHTML = sbOwnedList.length
+        ? sbOwnedList.map(b => {
+            const lv = getSkillBookLevel(b.id);
+            const col = b.rarity === 'legend' ? '#fde047' : (b.rarity === 'epic' ? '#d8b4fe' : '#7dd3fc');
+            return `<span style="padding:4px 8px;border-radius:999px;background:rgba(15,23,42,0.8);border:1px solid ${col}88;color:${col};font-weight:800;">${b.icon} ${b.name} Lv.${lv}</span>`;
+          }).join('')
+        : '<span style="color:#94a3b8;">아직 보유한 스킬북이 없어요. 상점에서 2,000만G로 뽑아 보세요!</span>';
+    }
     const pwGrid = document.getElementById('profile-weapon-grid');
     pwGrid.innerHTML = getSortedWeapons().map(item => {
       const def = SWORD_BY_KEY[item.defKey] || SWORD_CATALOG[0];
@@ -6899,6 +6989,14 @@
     if (buyVipGoldName) {
       buyVipGoldName.disabled = vipGoldNameOwned || gold < 200000000;
       buyVipGoldName.textContent = vipGoldNameOwned ? '✅ 장착 완료' : '구매 (2억G)';
+    }
+    const drawSBBtn = document.getElementById('btn-draw-skillbook');
+    if (drawSBBtn) drawSBBtn.disabled = gold < SKILL_BOOK_COST;
+    const sbSumEl = document.getElementById('shop-skillbook-summary');
+    if (sbSumEl) {
+      const ownedSB = SKILL_BOOKS.filter(b => getSkillBookLevel(b.id) > 0).length;
+      const totLv = SKILL_BOOKS.reduce((a, b) => a + getSkillBookLevel(b.id), 0);
+      sbSumEl.textContent = `수집: ${ownedSB}/10종 (총 Lv.${totLv})`;
     }
     if (buyPass) {
       buyPass.disabled = gold < 10000;
@@ -8341,6 +8439,60 @@
     renderTitleRankings();
     openModal('👑 황금 닉네임 장착!', '2억G 우주 재벌 등극!\n이제 온라인 랭킹에 빛나는 황금 닉네임과 왕관이 표시돼요!');
   });
+  function openSkillBookListModal() {
+    const rows = SKILL_BOOKS.map(b => {
+      const lv = getSkillBookLevel(b.id);
+      const col = b.rarity === 'legend' ? '#fde047' : (b.rarity === 'epic' ? '#d8b4fe' : '#7dd3fc');
+      const rTxt = b.rarity === 'legend' ? '레전드' : (b.rarity === 'epic' ? '에픽' : '노말');
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:${lv>0?'rgba(15,23,42,0.85)':'rgba(15,23,42,0.4)'};border:1px solid ${lv>0?col+'88':'rgba(148,163,184,0.2)'};opacity:${lv>0?1:0.65};text-align:left;">
+        <span style="font-size:20px;">${b.icon}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12.5px;font-weight:900;color:${col};">${b.name} <span style="font-size:10px;opacity:0.85;">[${rTxt} · ${b.rate}%]</span></div>
+          <div style="font-size:11px;color:#cbd5e1;">${b.desc}</div>
+        </div>
+        <div style="font-size:11.5px;font-weight:900;color:${lv>=SKILL_BOOK_MAX_LV?'#fde047':(lv>0?'#86efac':'#64748b')};white-space:nowrap;">${lv>0?`Lv.${lv}/${SKILL_BOOK_MAX_LV}`:'미보유'}</div>
+      </div>`;
+    }).join('');
+    openModal('📘 스킬북 도감 (10종)', '2,000만G로 랜덤 1권 획득! 중복 획득 시 Lv.5까지 강화됩니다.', `<div style="display:flex;flex-direction:column;gap:6px;max-height:54vh;overflow-y:auto;width:100%;">${rows}</div>`);
+  }
+  const btnViewSB = document.getElementById('btn-view-skillbooks');
+  if (btnViewSB) btnViewSB.addEventListener('click', openSkillBookListModal);
+  const btnProfSB = document.getElementById('btn-profile-open-skillbooks');
+  if (btnProfSB) btnProfSB.addEventListener('click', openSkillBookListModal);
+  const btnDrawSB = document.getElementById('btn-draw-skillbook');
+  if (btnDrawSB) {
+    btnDrawSB.addEventListener('click', () => {
+      if (gold < SKILL_BOOK_COST) return;
+      gold -= SKILL_BOOK_COST;
+      let roll = Math.random() * 100;
+      let picked = SKILL_BOOKS[SKILL_BOOKS.length - 1];
+      for (const b of SKILL_BOOKS) {
+        roll -= b.rate;
+        if (roll <= 0) { picked = b; break; }
+      }
+      const prevLv = getSkillBookLevel(picked.id);
+      let msg = '';
+      if (prevLv >= SKILL_BOOK_MAX_LV) {
+        const refund = Math.round(SKILL_BOOK_COST * 0.5);
+        addGold(refund);
+        msg = `이미 Lv.${SKILL_BOOK_MAX_LV} 만렙이라 ${refund.toLocaleString()}G 환급됐어요!\n${picked.desc}`;
+        playSfx('hit');
+      } else {
+        const nextLv = prevLv + 1;
+        skillBooks[picked.id] = nextLv;
+        safeSet('fd_skill_books', JSON.stringify(skillBooks));
+        msg = prevLv === 0
+          ? `신규 스킬북 획득! (Lv.1/${SKILL_BOOK_MAX_LV})\n${picked.desc}`
+          : `중복 강화! Lv.${prevLv} → Lv.${nextLv}/${SKILL_BOOK_MAX_LV}\n${picked.desc}`;
+        playSfx(picked.rarity === 'legend' ? 'mythic' : (picked.rarity === 'epic' ? 'levelup' : 'coin'));
+      }
+      saveProgress();
+      renderAll();
+      const col = picked.rarity === 'legend' ? '#fde047' : (picked.rarity === 'epic' ? '#d8b4fe' : '#7dd3fc');
+      const rTxt = picked.rarity === 'legend' ? '레전드' : (picked.rarity === 'epic' ? '에픽' : '노말');
+      openModal(`📘 스킬북 획득!`, msg, `<div style="font-size:48px;margin-bottom:4px;">${picked.icon}</div><div style="font-size:15px;font-weight:900;color:${col};">${picked.name} (${rTxt})</div>`);
+    });
+  }
   document.getElementById('btn-open-race').addEventListener('click', () => {
     document.getElementById('mine-select-screen').style.display = 'none';
     document.getElementById('mine-battle-screen').style.display = 'none';
