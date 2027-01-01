@@ -2077,15 +2077,20 @@
       const raw = JSON.parse(safeGet('fd_rankings', '[]'));
       if (!Array.isArray(raw)) return [];
       return raw
-        .map(r => ({
-          name: String(r.name || '광부').trim().slice(0, 14) || '광부',
-          totalGold: Math.max(0, Math.floor(Number(r.totalGold) || 0)),
-          mineName: String(r.mineName || ''),
-          bestWave: Math.max(1, Math.floor(Number(r.bestWave) || 1)),
-          vipFrame: !!r.vipFrame,
-          vipGoldName: !!r.vipGoldName,
-          date: String(r.date || '')
-        }))
+        .map(r => {
+          const uIdx = Number.isFinite(Number(r.unlockedMine)) ? Math.max(0, Math.min(MINES.length - 1, Number(r.unlockedMine))) : -1;
+          const mappedMine = (uIdx >= 0 && typeof MINES !== 'undefined' && MINES[uIdx]) ? MINES[uIdx].name.replace(' 광산', '') : '';
+          return {
+            name: String(r.name || '광부').trim().slice(0, 14) || '광부',
+            totalGold: Math.max(0, Math.floor(Number(r.totalGold) || 0)),
+            unlockedMine: uIdx,
+            mineName: String(r.mineName || mappedMine || ''),
+            bestWave: Math.max(1, Math.floor(Number(r.bestWave) || 1)),
+            vipFrame: !!r.vipFrame,
+            vipGoldName: !!r.vipGoldName,
+            date: String(r.date || '')
+          };
+        })
         .sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
     } catch { return []; }
   }
