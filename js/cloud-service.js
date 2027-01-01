@@ -443,6 +443,7 @@
       name: String(saveObj.fd_nickname || '광부').trim().slice(0, 14) || '광부',
       totalGold: Math.max(0, Math.floor(Number(saveObj.fd_total_gold) || 0)),
       bestWave: Math.max(1, Math.min(999999, Math.floor(Number(saveObj.fd_best_wave) || 1))),
+      neutronBestWave: Math.max(0, Math.min(999999, Math.floor(Number(saveObj.fd_neutron_best_wave) || 0))),
       bestLevel: Math.max(0, Math.min(20, Math.floor(Number(saveObj.fd_best_level) || 0))),
       unlockedMine: Math.max(0, Math.min(5, Math.floor(Number(saveObj.fd_unlocked_mine) || 0))),
       vipFrame: saveObj.fd_vip_frame === '1',
@@ -450,7 +451,7 @@
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    const sig = `${entry.name}|${entry.totalGold}|${entry.bestWave}|${entry.bestLevel}|${entry.unlockedMine}|${entry.vipFrame ? 1 : 0}|${entry.vipGoldName ? 1 : 0}`;
+    const sig = `${entry.name}|${entry.totalGold}|${entry.bestWave}|${entry.neutronBestWave}|${entry.bestLevel}|${entry.unlockedMine}|${entry.vipFrame ? 1 : 0}|${entry.vipGoldName ? 1 : 0}`;
     if (sig === _lastSubmittedRankSig) return false;
 
     try {
@@ -495,6 +496,7 @@
           name: String(d.name || '광부').slice(0, 14),
           totalGold: Math.max(0, Number(d.totalGold) || 0),
           bestWave: Math.max(1, Number(d.bestWave) || 1),
+          neutronBestWave: Math.max(0, Number(d.neutronBestWave) || 0),
           bestLevel: Math.max(0, Number(d.bestLevel) || 0),
           unlockedMine: Math.max(0, Number(d.unlockedMine) || 0),
           vipFrame: !!d.vipFrame,
