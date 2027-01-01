@@ -426,6 +426,27 @@
     cursor: pointer; text-align: left;
   }
   .race-hbtn.active { border-color: #facc15; background: rgba(250,204,21,0.16); color: #fef08a; box-shadow: 0 0 10px rgba(250,204,21,0.28); }
+  @keyframes vipGoldShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .vip-rank-frame {
+    border: 2px solid #facc15 !important;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.55), inset 0 0 8px rgba(254, 240, 138, 0.22) !important;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.42), rgba(250, 204, 21, 0.18), rgba(120, 53, 15, 0.42)) !important;
+  }
+  .vip-gold-name {
+    background: linear-gradient(90deg, #fef08a, #f59e0b, #fffbeb, #facc15, #fef08a);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #fde047 !important;
+    font-weight: 900 !important;
+    filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55));
+    animation: vipGoldShimmer 2.8s linear infinite;
+  }
   .race-bet-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
   .race-bbtn {
     flex: 1 1 18%; min-height: 34px; border-radius: 8px; border: 1.5px solid var(--border);
@@ -1152,6 +1173,23 @@
           </div>
         </div>
       </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(250,204,21,0.35);">
+        <h3 style="margin:0 0 10px;font-size:14px;color:#fde68a;font-weight:900;">👑 VIP 플렉스 상점 (랭킹 전용)</h3>
+        <div class="shop-grid">
+          <div class="shop-card" style="border-color:rgba(250,204,21,0.55);">
+            <div class="shop-icon">✨</div>
+            <div class="shop-name" style="color:#fef08a;">황금 테두리</div>
+            <div class="shop-desc">온라인 랭킹에 반짝이는<br>황금 테두리 영구 장착</div>
+            <button class="gacha-btn" id="btn-buy-vip-frame" type="button" style="min-height:38px;font-size:12.5px;background:linear-gradient(180deg,#ca8a04 0%,#854d0e 100%);border-color:#fef08a;">구매 (1억G)</button>
+          </div>
+          <div class="shop-card" style="border-color:rgba(251,191,36,0.7);">
+            <div class="shop-icon">👑</div>
+            <div class="shop-name vip-gold-name">황금 닉네임</div>
+            <div class="shop-desc">온라인 랭킹에 빛나는<br>황금 닉네임+왕관 영구 장착</div>
+            <button class="gacha-btn" id="btn-buy-vip-gold-name" type="button" style="min-height:38px;font-size:12.5px;background:linear-gradient(180deg,#eab308 0%,#92400e 100%);border-color:#fef9c3;">구매 (2억G)</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1170,9 +1208,9 @@
       <div class="inv-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
         <span class="inv-title">내 광부 편성 (<span id="profile-miner-count">1</span>/30명)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="btn-open-lineup" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(56,189,248,0.6);color:#bae6fd;">📸 라인업</button>
           <button id="btn-priority-order" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(250,204,21,0.55);color:#fde68a;">📋 우선 출전</button>
           <button id="btn-sell-all-normal-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🧹 노말 일괄판매</button>
+          <button id="btn-sell-all-epic-miners" type="button" class="back-btn" style="min-height:32px;font-size:12px;padding:0 10px;border-color:rgba(251,146,60,0.65);color:#fdba74;">🧹 에픽 이하 일괄판매</button>
         </div>
       </div>
       <div class="miner-roster" id="profile-miner-roster"></div>
@@ -1247,6 +1285,8 @@
   const safeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
   let bestWave = Math.max(1, parseInt(safeGet('fd_best_wave', '1'), 10) || 1);
   let neutronBestWave = Math.max(1, parseInt(safeGet('fd_neutron_best_wave', '1'), 10) || 1);
+  let vipFrameOwned = safeGet('fd_vip_frame', '0') === '1';
+  let vipGoldNameOwned = safeGet('fd_vip_gold_name', '0') === '1';
   let bestLevel = Math.max(0, parseInt(safeGet('fd_best_level', '0'), 10) || 0);
   let soundMuted = safeGet('fd_muted', '0') === '1';
 
@@ -2014,6 +2054,8 @@
           totalGold: Math.max(saved[matchIdx].totalGold, myGold),
           mineName: mName,
           bestWave: Math.max(saved[matchIdx].bestWave, myWave),
+          vipFrame: !!saved[matchIdx].vipFrame || vipFrameOwned,
+          vipGoldName: !!saved[matchIdx].vipGoldName || vipGoldNameOwned,
           live: true,
         };
       } else {
@@ -2022,6 +2064,8 @@
           totalGold: myGold,
           mineName: mName,
           bestWave: myWave,
+          vipFrame: vipFrameOwned,
+          vipGoldName: vipGoldNameOwned,
           live: true,
         });
       }
@@ -2038,6 +2082,8 @@
           totalGold: Math.max(0, Math.floor(Number(r.totalGold) || 0)),
           mineName: String(r.mineName || ''),
           bestWave: Math.max(1, Math.floor(Number(r.bestWave) || 1)),
+          vipFrame: !!r.vipFrame,
+          vipGoldName: !!r.vipGoldName,
           date: String(r.date || '')
         }))
         .sort((a, b) => b.totalGold - a.totalGold || b.bestWave - a.bestWave);
@@ -2079,15 +2125,15 @@
     }
     const medals = ['🥇', '🥈', '🥉'];
     return list.map((r, i) => `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:8px;background:${r.live ? 'rgba(52,211,153,0.16)' : (i === 0 ? 'rgba(250,204,21,0.16)' : 'rgba(255,255,255,0.05)')};border:${r.live ? '1px solid rgba(52,211,153,0.5)' : '1px solid transparent'};">
+      <div class="${r.vipFrame ? 'vip-rank-frame' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:8px;background:${r.live ? 'rgba(52,211,153,0.16)' : (i === 0 ? 'rgba(250,204,21,0.16)' : 'rgba(255,255,255,0.05)')};border:${r.live ? '1px solid rgba(52,211,153,0.5)' : '1px solid transparent'};">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;">
           <span style="min-width:28px;text-align:center;font-weight:800;font-size:${i < 3 ? '13px' : '11px'};color:${i < 3 ? '#fef08a' : '#d6d3d1'};">${i < 3 ? medals[i] : `${i + 1}위`}</span>
           <div style="display:flex;flex-direction:column;min-width:0;">
-            <span style="color:#fff8ea;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:138px;line-height:1.15;">${r.name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}${r.live ? ' <span style="font-size:9px;padding:1px 4px;border-radius:4px;background:#10b981;color:#052e16;font-weight:900;vertical-align:middle;">나</span>' : ''}</span>
+            <span style="color:#fff8ea;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:146px;line-height:1.15;">${r.vipGoldName ? '👑 ' : ''}<span class="${r.vipGoldName ? 'vip-gold-name' : ''}">${r.name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>${r.live ? ' <span style="font-size:9px;padding:1px 4px;border-radius:4px;background:#10b981;color:#052e16;font-weight:900;vertical-align:middle;">나</span>' : ''}</span>
             <span style="color:rgba(254,240,138,0.75);font-size:10px;line-height:1.15;">${r.mineName ? `${r.mineName} 해금 · ` : ''}최고 W${r.bestWave || 1}</span>
           </div>
         </div>
-        <span style="color:${r.live ? '#6ee7b7' : '#facc15'};font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;">${r.totalGold.toLocaleString()}G</span>
+        <span style="color:${r.vipGoldName ? '#fde047' : (r.live ? '#6ee7b7' : '#facc15')};font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;">${r.totalGold.toLocaleString()}G</span>
       </div>
     `).join('');
   }
@@ -2362,6 +2408,8 @@
       fd_wave: String(wave),
       fd_best_wave: String(bestWave),
       fd_neutron_best_wave: String(neutronBestWave),
+      fd_vip_frame: vipFrameOwned ? '1' : '0',
+      fd_vip_gold_name: vipGoldNameOwned ? '1' : '0',
       fd_best_level: String(bestLevel),
       fd_auto_battle: autoBattle ? '1' : '0',
       fd_next_wid: String(nextWId),
@@ -2413,6 +2461,8 @@
     });
     if (obj.fd_best_wave !== undefined) bestWave = Math.max(1, parseInt(obj.fd_best_wave, 10) || 1);
     if (obj.fd_neutron_best_wave !== undefined) neutronBestWave = Math.max(1, parseInt(obj.fd_neutron_best_wave, 10) || 1);
+    if (obj.fd_vip_frame !== undefined) vipFrameOwned = String(obj.fd_vip_frame) === '1';
+    if (obj.fd_vip_gold_name !== undefined) vipGoldNameOwned = String(obj.fd_vip_gold_name) === '1';
     if (obj.fd_best_level !== undefined) bestLevel = Math.max(0, parseInt(obj.fd_best_level, 10) || 0);
     if (obj.fd_auto_battle !== undefined) { autoBattle = obj.fd_auto_battle === '1'; if (autoBattle) speedMult = 5; }
     if (obj.fd_item_protect !== undefined) itemProtectCount = Math.max(0, Number(obj.fd_item_protect) || 0);
@@ -6694,6 +6744,16 @@
     if (buyTick) buyTick.disabled = gold < 5000;
     if (buyTick10) buyTick10.disabled = gold < 50000;
     if (buyTick50) buyTick50.disabled = gold < 250000;
+    const buyVipFrame = document.getElementById('btn-buy-vip-frame');
+    if (buyVipFrame) {
+      buyVipFrame.disabled = vipFrameOwned || gold < 100000000;
+      buyVipFrame.textContent = vipFrameOwned ? '✅ 장착 완료' : '구매 (1억G)';
+    }
+    const buyVipGoldName = document.getElementById('btn-buy-vip-gold-name');
+    if (buyVipGoldName) {
+      buyVipGoldName.disabled = vipGoldNameOwned || gold < 200000000;
+      buyVipGoldName.textContent = vipGoldNameOwned ? '✅ 장착 완료' : '구매 (2억G)';
+    }
     if (buyPass) {
       buyPass.disabled = gold < 10000;
       buyPass.textContent = '구매 (-10,000G)';
@@ -7076,6 +7136,48 @@
       openModal(
         '🧹 노말 광부 일괄판매',
         `미장착 노말 광부(일당바리) ${willSell.length}명을 모두 판매(해고)할까요?\n(예상 환급: +${totalVal.toLocaleString()}G)\n※ 무기를 장착 중인 광부와 레어 이상 광부는 보호됩니다.`
+      );
+      const btn = document.getElementById('modal-btn');
+      btn.textContent = `${willSell.length}명 일괄 판매 (+${totalVal.toLocaleString()}G)`;
+      btn.onclick = () => {
+        const sellIds = new Set(willSell.map(m => m.id));
+        willSell.forEach(m => unplaceMiner(m.id));
+        miners = miners.filter(m => !sellIds.has(m.id));
+        gold += totalVal;
+        if (!miners.some(m => m.id === selectedMinerId)) {
+          selectedMinerId = miners.length ? miners[0].id : null;
+        }
+        btn.textContent = '확인';
+        btn.onclick = closeModal;
+        closeModal();
+        playSfx('ok');
+        saveProgress();
+        renderAll();
+      };
+    });
+  }
+  const sellAllEpicMinersBtn = document.getElementById('btn-sell-all-epic-miners');
+  if (sellAllEpicMinersBtn) {
+    sellAllEpicMinersBtn.addEventListener('click', () => {
+      const sellableTypes = new Set(['daily', 'global', 'buff', 'scv']);
+      const targets = miners.filter(m =>
+        sellableTypes.has(m.typeId) &&
+        m.weaponIds[0] === null && m.weaponIds[1] === null &&
+        !(m.star > 0)
+      );
+      if (targets.length === 0) {
+        openModal('판매할 광부 없음', '판매 가능한 미장착 에픽 이하 광부(+0)가 없어요!\n(무기 장착 광부, +1 이상 합성 광부, ??? 홍승호는 자동 보호됩니다.)');
+        return;
+      }
+      const willSell = (miners.length - targets.length === 0) ? targets.slice(0, -1) : targets;
+      if (willSell.length === 0) {
+        openModal('판매 불가', '최소 1명의 광부는 남겨 둬야 해요!');
+        return;
+      }
+      const totalVal = willSell.reduce((sum, m) => sum + ((MINER_BY_ID[m.typeId] && MINER_BY_ID[m.typeId].refund) || 500), 0);
+      openModal(
+        '🧹 에픽 이하 광부 일괄판매',
+        `미장착 노말·레어·유니크·에픽(+0) 광부 ${willSell.length}명을 모두 판매(해고)할까요?\n(예상 환급: +${totalVal.toLocaleString()}G)\n※ 무기 장착, +1 이상 합성 광부, ??? 홍승호는 안전하게 보호됩니다.`
       );
       const btn = document.getElementById('modal-btn');
       btn.textContent = `${willSell.length}명 일괄 판매 (+${totalVal.toLocaleString()}G)`;
@@ -8021,6 +8123,28 @@
     playSfx('ok');
     saveProgress();
     renderAll();
+  });
+  document.getElementById('btn-buy-vip-frame').addEventListener('click', () => {
+    if (vipFrameOwned || gold < 100000000) return;
+    gold -= 100000000;
+    vipFrameOwned = true;
+    safeSet('fd_vip_frame', '1');
+    playSfx('mythic');
+    saveProgress();
+    renderAll();
+    renderTitleRankings();
+    openModal('✨ 황금 테두리 장착!', '1억G 플렉스 완료!\n이제 온라인 랭킹에 반짝이는 황금 테두리가 표시돼요!');
+  });
+  document.getElementById('btn-buy-vip-gold-name').addEventListener('click', () => {
+    if (vipGoldNameOwned || gold < 200000000) return;
+    gold -= 200000000;
+    vipGoldNameOwned = true;
+    safeSet('fd_vip_gold_name', '1');
+    playSfx('mythic');
+    saveProgress();
+    renderAll();
+    renderTitleRankings();
+    openModal('👑 황금 닉네임 장착!', '2억G 우주 재벌 등극!\n이제 온라인 랭킹에 빛나는 황금 닉네임과 왕관이 표시돼요!');
   });
   document.getElementById('btn-open-race').addEventListener('click', () => {
     document.getElementById('mine-select-screen').style.display = 'none';
