@@ -5290,10 +5290,9 @@
     }
     _lastFramePaint = now;
     lastTime = now;
-    if (typeof particles !== 'undefined' && particles.length > 28) particles.splice(0, particles.length - 28);
-    if (typeof slashEffects !== 'undefined' && slashEffects.length > 12) slashEffects.splice(0, slashEffects.length - 12);
-    if (typeof skillEffects !== 'undefined' && skillEffects.length > 10) skillEffects.splice(0, skillEffects.length - 10);
-    if (typeof floatTexts !== 'undefined' && floatTexts.length > 16) floatTexts.splice(0, floatTexts.length - 16);
+    if (effects.length > 24) effects.splice(0, effects.length - 24);
+    if (floatTexts.length > 16) floatTexts.splice(0, floatTexts.length - 16);
+    try {
     if (activeTab === 'forge') {
       try { drawBlacksmith(rawDt); } catch (e) { smithState = 'idle'; smithSpeechTimer = 0; smithBannerTimer = 0; fCtx.setTransform(1,0,0,1,0,0); }
     }
@@ -5816,7 +5815,7 @@
             if (swTier >= 3) {
               effects.push({ x: target.x, y: target.y, kind: 'sparks', count: swTier === 4 ? 10 : 6, radius: swTier === 4 ? 52 : 38, color: swTier === 4 ? '#facc15' : '#38bdf8', color2: '#ffffff', dotR: swTier === 4 ? 4 : 3, seed: Math.random(), life: 0.24, maxLife: 0.24 });
             }
-            floatTexts.push({ text: counter ? `1.5x! ${dmg}` : `${dmg}`, x: target.x, y: target.y - 18, color: counter ? '#fef08a' : st.elem.color, big: counter, life: 0.5, maxLife: 0.5 });
+            floatTexts.push({ text: counter ? `1.5x! ${dmg}` : `${dmg}`, x: target.x, y: target.y - 18, color: counter ? '#fef08a' : (st.elem ? st.elem.color : '#f8fafc'), big: counter, life: 0.5, maxLife: 0.5 });
             playSfx('hit');
           });
         });
@@ -6020,6 +6019,9 @@
       for (let i = effects.length - 1; i >= 0; i--) { effects[i].life -= rawDt; if (effects[i].life <= 0) effects.splice(i, 1); }
       for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].y -= 28*rawDt; floatTexts[i].life -= rawDt; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
       drawField();
+    }
+    } catch (tickErr) {
+      console.error('[tick error]', tickErr);
     }
     requestAnimationFrame(tick);
   }
@@ -6873,15 +6875,21 @@
     const btn = document.getElementById('btn-fuse-star');
     if (!tList || !prevEl || !btn) return;
     const allRare = getSortedMiners().filter(m => m.typeId !== 'daily');
-    // If a type ALREADY has any +1~+5 miner, NEVER show +0 copies of that type in the fuse list!
-    const starredTypes = new Set(allRare.filter(m => minerStar(m) > 0).map(m => m.typeId));
-    const typeCounts = {};
-    allRare.forEach(m => { typeCounts[m.typeId] = (typeCounts[m.typeId] || 0) + 1; });
+    // If a type ALREADY has an in-progress +1~+4 miner, hide +0 copies to avoid clutter.
+    // Once a copy is maxed (+5), allow starting a new +0 copy when at least 2 base (+0) copies exist!
+    const inProgressTypes = new Set(allRare.filter(m => {
+      const s = minerStar(m);
+      return s > 0 && s < 5;
+    }).map(m => m.typeId));
+    const baseCounts = {};
+    allRare.forEach(m => {
+      if (minerStar(m) === 0) baseCounts[m.typeId] = (baseCounts[m.typeId] || 0) + 1;
+    });
     const seenBaseTypes = new Set();
     const eligible = allRare.filter(m => {
       if (minerStar(m) > 0) return true;
-      if (starredTypes.has(m.typeId)) return false;
-      if ((typeCounts[m.typeId] || 0) >= 2 && !seenBaseTypes.has(m.typeId)) {
+      if (inProgressTypes.has(m.typeId)) return false;
+      if ((baseCounts[m.typeId] || 0) >= 2 && !seenBaseTypes.has(m.typeId)) {
         seenBaseTypes.add(m.typeId);
         return true;
       }
