@@ -3848,13 +3848,13 @@
     const goldMultWave = isFinal ? 2.5 : (isMid ? 1.65 : 1.0);
     const baseHp = 480 * scale * m.hpMult * hpMultWave;
     const baseGold = Math.round((220 + wave * 48) * m.goldMult * goldMultWave);
-    let hpMax = baseHp, speed = 32, reward = baseGold, radius = 44, dmgHp = 5;
+    let hpMax = baseHp, speed = 25, reward = baseGold, radius = 44, dmgHp = 5;
     if (isFinal) {
-      speed = 16; radius = 56; dmgHp = 10;
+      speed = 13; radius = 56; dmgHp = 10;
       bossBannerTimer = 3.2; bossBannerText = '👿 최종보스 출현! (공속 저주 주의)';
       playSfx('break');
     } else if (isMid) {
-      speed = 28; radius = 50; dmgHp = 7;
+      speed = 22; radius = 50; dmgHp = 7;
       playSfx('fail');
     } else {
       playSfx('ok');
