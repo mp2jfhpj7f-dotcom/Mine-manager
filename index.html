@@ -1564,13 +1564,14 @@
     ]},
     // ---- ??? Mystery Weapon (0.01% Drop, +100 Enhancement!) ----
     { key: 'q_golf', rarity: 'mystery', elem: 'none', weaponType: 'golf', maxLevel: 100, name: '전설의 골프채', skills: [
-      { id: 'golf_hole_in_one', icon: '⛳', name: '홀인원', desc: '광산 자동 발동 · 12% 확률로 최대체력 1.20% 고정 피해 + 0.5초 기절' },
-      { id: 'golf_eagle',       icon: '🦅', name: '나이스 샷', desc: '강화 +10마다 공격력 추가 +15% 폭발 · 최대 +100강 가능' },
+      { id: 'golf_hole_in_one', icon: '⛳', name: '홀인원', desc: '광산 자동 발동 · 25% 확률로 반경 180px 광역 최대체력 5.0% 고정 피해 + 1.2초 기절 + 방어 파쇄 5스택' },
+      { id: 'golf_albatross',   icon: '🌟', name: '알바트로스', desc: '광산 자동 발동 · 10% 확률로 화면 전체 적 최대체력 3.5% 고정 피해 + 0.8초 빙결 + 즉시 +50,000G' },
+      { id: 'golf_eagle',       icon: '🦅', name: '나이스 샷', desc: '공속 1.6배 · 강화 +10마다 공격력 추가 +50% 폭발 · 최대 +100강 가능' },
     ]},
   ];
   const SWORD_BY_KEY = Object.fromEntries(SWORD_CATALOG.map(s => [s.key, s]));
 
-  // ---- +20강 Hidden Awakening Skills: LEGEND WEAPONS ONLY (Max HP %, capped at 1.5%) ----
+  // ---- +20강 Hidden Awakening Skills: LEGEND WEAPONS (<=1.5%) + ??? GOLF (OP!) ----
   const HIDDEN_SKILLS_BY_KEY = {
     l_fire:     { icon: '🌋', name: '업화의 군주', desc: '9.8% 확률로 최대체력 1.30% 고정 피해 + 4초 화상', prob: 0.098, kind: 'burn', dur: 4.0, dps: 0.45, hpPct: 0.0130, color: '#ef4444' },
     l_water:    { icon: '🧊', name: '절대영도', desc: '8.4% 확률로 0.5초 완전 빙결 + 최대체력 1.10% 고정 피해', prob: 0.084, kind: 'freeze', dur: 0.50, hpPct: 0.0110, color: '#67e8f9' },
@@ -1578,6 +1579,7 @@
     l_dark:     { icon: '🕳️', name: '공허의 포식', desc: '9.8% 확률로 최대체력 1.40% 고정 피해', prob: 0.098, kind: 'hit', hpPct: 0.0140, color: '#e879f9' },
     l_light:    { icon: '☀️', name: '초신성 강림', desc: '9.8% 확률로 최대체력 1.45% 고정 피해 + 3초 신성 표식', prob: 0.098, kind: 'mark', dur: 3.0, hpPct: 0.0145, color: '#fef08a' },
     l_axe_iron: { icon: '👑', name: '녹서스의 단두대', desc: '9.8% 확률로 최대체력 1.50% 고정 피해', prob: 0.098, kind: 'hit', hpPct: 0.0150, color: '#fb7185' },
+    q_golf:     { icon: '🏌️', name: '타이거 우즈의 재림', desc: '15% 확률로 화면 전체 최대체력 8.0% 고정 피해 + 1.5초 기절 + 방어 파쇄 5스택', prob: 0.15, kind: 'golf_god', dur: 1.50, hpPct: 0.08, color: '#f472b6' },
   };
 
   // ---- 5 Miners (Max 30) & Weapons (Max 60) ----
@@ -2102,8 +2104,8 @@
     const lv = w.level;
     const isAxe = def.weaponType === 'axe';
     const isGolf = def.weaponType === 'golf';
-    const typeDmgMult = isGolf ? (1.0 + Math.floor(lv / 10) * 0.15) : (isAxe ? 1.35 : 1.0);
-    const typeSpdMult = isGolf ? 1.08 : (isAxe ? 0.76 : 1.0);
+    const typeDmgMult = isGolf ? (1.0 + Math.floor(lv / 10) * 0.50) : (isAxe ? 1.35 : 1.0);
+    const typeSpdMult = isGolf ? 1.60 : (isAxe ? 0.76 : 1.0);
     const sbB = getSkillBookBonuses();
     const dmg = Math.round(((20 * rar.dmgMult * ec.dmgMult * typeDmgMult) * Math.pow(1.255, lv) + lv * 3) * sbB.dmgMult);
     const baseSpd = (1.55 + lv * 0.04) * ec.spdMult * typeSpdMult;
@@ -5560,12 +5562,26 @@
                   o.stunTimer = Math.max(o.stunTimer, 0.35 * ccM);
                 }
               }
-            } else if (sk.id === 'golf_hole_in_one' && Math.random() < skProb(0.12)) {
-              const gDmg = Math.round(target.maxHp * 0.012);
-              target.hp -= gDmg; target.hitFlash = 0.14;
-              target.stunTimer = Math.max(target.stunTimer, 0.5 * ccM);
-              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 98, color: '#f472b6', color2: '#fef08a', fill: 'rgba(244,114,182,0.28)', life: 0.36, maxLife: 0.36 });
-              floatTexts.push({ text: `⛳ 홀인원! -1.2%`, x: target.x, y: target.y - 36, color: '#f472b6', big: true, life: 0.85, maxLife: 0.85 });
+            } else if (sk.id === 'golf_hole_in_one' && Math.random() < skProb(0.25)) {
+              for (const o of enemies) {
+                if (Math.hypot(o.x - target.x, o.y - target.y) <= 180) {
+                  o.hp -= Math.round(o.maxHp * 0.05);
+                  o.hitFlash = 0.16;
+                  o.stunTimer = Math.max(o.stunTimer, 1.2 * ccM);
+                  o.shatterStacks = 5;
+                }
+              }
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 180, color: '#f472b6', color2: '#fef08a', fill: 'rgba(244,114,182,0.28)', life: 0.42, maxLife: 0.42 });
+              floatTexts.push({ text: `⛳ 홀인원! -5.0% 광역`, x: target.x, y: target.y - 36, color: '#f472b6', big: true, life: 0.90, maxLife: 0.90 });
+            } else if (sk.id === 'golf_albatross' && Math.random() < skProb(0.10)) {
+              for (const o of enemies) {
+                o.hp -= Math.round(o.maxHp * 0.035);
+                o.hitFlash = 0.18;
+                o.stunTimer = Math.max(o.stunTimer, 0.8 * ccM);
+              }
+              addGold(50000);
+              effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 220, color: '#38bdf8', color2: '#fef08a', fill: 'rgba(56,189,248,0.22)', life: 0.44, maxLife: 0.44 });
+              floatTexts.push({ text: `🌟 알바트로스! 전체 -3.5% +50,000G`, x: target.x, y: target.y - 44, color: '#fef08a', big: true, life: 1.0, maxLife: 1.0 });
             } else if (sk.id === 'axe_titan_split' && Math.random() < skProb(0.112)) {
               const pPct = Math.min(0.007, 0.005 + lv * 0.0001); // base skill capped at 0.7% maxHP dmg
               const pDmg = Math.round(target.maxHp * pPct);
@@ -5622,6 +5638,16 @@
           if ((weaponLv || 0) >= 20) {
             const hsk = HIDDEN_SKILLS_BY_KEY[defKey];
             if (hsk && Math.random() < hsk.prob) {
+              if (hsk.kind === 'golf_god') {
+                for (const o of enemies) {
+                  o.hp -= Math.round(o.maxHp * (hsk.hpPct || 0.08));
+                  o.hitFlash = 0.18;
+                  o.stunTimer = Math.max(o.stunTimer, (hsk.dur || 1.5) * ccM);
+                  o.shatterStacks = 5;
+                }
+                effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 240, color: hsk.color, color2: '#fef08a', fill: 'rgba(244,114,182,0.24)', life: 0.48, maxLife: 0.48 });
+                floatTexts.push({ text: `${hsk.icon} ${hsk.name}! 전체 -8.0%`, x: target.x, y: target.y - 50, color: '#fef08a', big: true, life: 1.05, maxLife: 1.05 });
+              } else {
               const capPct = Math.min(0.015, hsk.hpPct || 0);
               let total = target.maxHp * capPct;
               if (hsk.kind === 'burn') {
@@ -5645,6 +5671,7 @@
               target.hitFlash = 0.12;
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 68, color: hsk.color, color2: '#fef08a', fill: 'rgba(250,204,21,0.16)', life: 0.32, maxLife: 0.32 });
               floatTexts.push({ text: `${hsk.icon} ${hsk.name}!`, x: target.x, y: target.y - 44, color: hsk.color, big: true, life: 0.72, maxLife: 0.72 });
+              }
             }
           }
           } finally {
