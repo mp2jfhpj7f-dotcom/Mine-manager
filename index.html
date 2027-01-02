@@ -1173,6 +1173,12 @@
             <button class="gacha-btn" id="btn-buy-ticket-50" type="button" style="flex:1 1 45%;min-height:38px;font-size:12.5px;padding:0 8px;background:linear-gradient(180deg,#b45309 0%,#78350f 100%);border-color:#fcd34d;">50장 (-250,000G)</button>
             <button class="gacha-btn" id="btn-buy-ticket-100" type="button" style="flex:1 1 45%;min-height:38px;font-size:12.5px;padding:0 8px;background:linear-gradient(180deg,#9a3412 0%,#7c2d12 100%);border-color:#fdba74;">100장 (-500,000G)</button>
             <button class="gacha-btn" id="btn-buy-ticket-5000" type="button" style="flex:1 1 100%;min-height:40px;font-size:13px;padding:0 8px;background:linear-gradient(180deg,#7e22ce 0%,#581c87 100%);border-color:#e9d5ff;">5,000장 (-2,500만G)</button>
+            <div style="display:flex;gap:6px;width:100%;margin-top:4px;">
+              <input id="ticket-qty-input" type="number" inputmode="numeric" min="1" step="1" placeholder="장수 직접 입력" style="flex:1;min-width:0;height:38px;padding:0 10px;border-radius:10px;border:1px solid rgba(134,239,172,0.55);background:rgba(15,23,42,0.9);color:#f8fafc;font-size:13px;font-weight:800;outline:none;">
+              <button class="back-btn" id="btn-ticket-max" type="button" style="min-height:38px;font-size:12px;padding:0 9px;border-color:rgba(250,204,21,0.55);color:#fef08a;white-space:nowrap;">최대</button>
+              <button class="gacha-btn" id="btn-buy-ticket-custom" type="button" style="min-height:38px;padding:0 12px;font-size:12.5px;white-space:nowrap;background:linear-gradient(180deg,#16a34a 0%,#166534 100%);border-color:#86efac;">구매</button>
+            </div>
+            <div id="ticket-custom-cost" style="width:100%;font-size:11px;color:#cbd5e1;font-weight:700;text-align:center;">1장당 5,000G</div>
           </div>
         </div>
       </div>
@@ -8577,6 +8583,54 @@
     saveProgress();
     renderAll();
   });
+  const ticketQtyInput = document.getElementById('ticket-qty-input');
+  const ticketCustomCost = document.getElementById('ticket-custom-cost');
+  const updateTicketCostHint = () => {
+    if (!ticketCustomCost) return;
+    const maxBuy = Math.max(0, Math.floor(gold / 5000));
+    const q = Math.max(0, Math.floor(Number(ticketQtyInput ? ticketQtyInput.value : 0) || 0));
+    if (q > 0) {
+      ticketCustomCost.textContent = `총 ${(q * 5000).toLocaleString()}G (최대 ${maxBuy.toLocaleString()}장 가능)`;
+      ticketCustomCost.style.color = q * 5000 > gold ? '#fca5a5' : '#86efac';
+    } else {
+      ticketCustomCost.textContent = `1장당 5,000G (최대 ${maxBuy.toLocaleString()}장 가능)`;
+      ticketCustomCost.style.color = '#cbd5e1';
+    }
+  };
+  if (ticketQtyInput) ticketQtyInput.addEventListener('input', updateTicketCostHint);
+  const btnTicketMax = document.getElementById('btn-ticket-max');
+  if (btnTicketMax) {
+    btnTicketMax.addEventListener('click', () => {
+      if (!ticketQtyInput) return;
+      ticketQtyInput.value = String(Math.max(0, Math.floor(gold / 5000)));
+      updateTicketCostHint();
+    });
+  }
+  const btnBuyTicketCustom = document.getElementById('btn-buy-ticket-custom');
+  if (btnBuyTicketCustom) {
+    btnBuyTicketCustom.addEventListener('click', () => {
+      const raw = ticketQtyInput ? ticketQtyInput.value.trim() : '';
+      const qty = Math.floor(Number(raw));
+      if (!raw || !Number.isFinite(qty) || qty <= 0) {
+        openModal('마권 수량 확인', '구매할 마권 장수를 1장 이상 숫자로 입력해 주세요!');
+        return;
+      }
+      const cost = qty * 5000;
+      if (cost > gold) {
+        const maxBuy = Math.floor(gold / 5000);
+        openModal('골드 부족', `${qty.toLocaleString()}장은 ${cost.toLocaleString()}G가 필요해요.\n현재 보유 골드로 최대 ${maxBuy.toLocaleString()}장까지 구매할 수 있어요.`);
+        return;
+      }
+      gold -= cost;
+      raceTicketCount += qty;
+      safeSet('fd_item_race_ticket', String(raceTicketCount));
+      if (ticketQtyInput) ticketQtyInput.value = '';
+      updateTicketCostHint();
+      playSfx(qty >= 1000 ? 'mythic' : 'ok');
+      saveProgress();
+      renderAll();
+    });
+  }
   document.getElementById('btn-buy-vip-frame').addEventListener('click', () => {
     if (vipFrameOwned || gold < 100000000) return;
     gold -= 100000000;
