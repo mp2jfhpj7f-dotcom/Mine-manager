@@ -1259,6 +1259,7 @@
               <button class="back-btn donate-quick" data-amt="100000000" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;">+1억</button>
               <button class="back-btn donate-quick" data-amt="-1" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;border-color:rgba(244,114,182,0.6);color:#fbcfe8;">전액</button>
               <button class="back-btn" id="btn-donate-replay" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;border-color:rgba(250,204,21,0.55);color:#fef08a;">🎬 영상 보기</button>
+              <button class="back-btn" id="btn-donate-take-back" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;border-color:rgba(248,113,113,0.75);color:#fca5a5;">😈 돈 뺏기</button>
             </div>
           </div>
         </div>
@@ -8797,6 +8798,35 @@
     btnDonateReplay.addEventListener('click', () => {
       const tot = Math.max(0, Math.floor(Number(safeGet('fd_donated_gold', '0')) || 0));
       openDonateCutscene(0, tot);
+    });
+  }
+  const btnDonateTakeBack = document.getElementById('btn-donate-take-back');
+  if (btnDonateTakeBack) {
+    btnDonateTakeBack.addEventListener('click', () => {
+      const curDonated = Math.max(0, Math.floor(Number(safeGet('fd_donated_gold', '0')) || 0));
+      if (curDonated <= 0) {
+        openModal('이미 거지 상태…', '뺏을 돈이 없어요! 이미 비 오는 오두막에서 떨고 있습니다 ㅠㅠ');
+        return;
+      }
+      const raw = donateInput ? donateInput.value.trim() : '';
+      const typed = Math.floor(Number(raw));
+      const takeAmt = (raw && Number.isFinite(typed) && typed > 0) ? Math.min(curDonated, typed) : curDonated;
+      const newDonated = Math.max(0, curDonated - takeAmt);
+      gold += takeAmt;
+      safeSet('fd_donated_gold', String(newDonated));
+      if (donateInput) donateInput.value = '';
+      playSfx('fail');
+      saveProgress();
+      renderAll();
+      openDonateCutscene(0, newDonated);
+      setTimeout(() => {
+        const sub = document.getElementById('donate-cutscene-sub');
+        if (sub) {
+          sub.textContent = newDonated < 5000000000
+            ? `😈 ${takeAmt.toLocaleString()}G 회수 완료!! 다시 비 오는 오두막으로 강등…`
+            : `😈 ${takeAmt.toLocaleString()}G 회수 완료! (남은 누적: ${newDonated.toLocaleString()}G)`;
+        }
+      }, 60);
     });
   }
   function openDonateCutscene(amt, total) {
