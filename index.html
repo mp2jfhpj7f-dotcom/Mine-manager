@@ -1215,6 +1215,7 @@
               <button class="back-btn donate-quick" data-amt="10000000" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;">+1,000만</button>
               <button class="back-btn donate-quick" data-amt="100000000" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;">+1억</button>
               <button class="back-btn donate-quick" data-amt="-1" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;border-color:rgba(244,114,182,0.6);color:#fbcfe8;">전액</button>
+              <button class="back-btn" id="btn-donate-replay" type="button" style="min-height:30px;font-size:11.5px;padding:0 8px;border-color:rgba(250,204,21,0.55);color:#fef08a;">🎬 영상 보기</button>
             </div>
           </div>
         </div>
@@ -8620,8 +8621,165 @@
       playSfx(amt >= 10000000 ? 'mythic' : 'ok');
       saveProgress();
       renderAll();
-      openModal('💝 따뜻한 기부 완료!', `${amt.toLocaleString()}G를 불우이웃에게 기부했습니다!\n\n누적 기부 금액: ${newDonated.toLocaleString()}G\n정말 멋지세요 🥹`);
+      openDonateCutscene(amt, newDonated);
     });
+  }
+  const btnDonateReplay = document.getElementById('btn-donate-replay');
+  if (btnDonateReplay) {
+    btnDonateReplay.addEventListener('click', () => {
+      const tot = Math.max(0, Math.floor(Number(safeGet('fd_donated_gold', '0')) || 0));
+      openDonateCutscene(0, tot);
+    });
+  }
+  function openDonateCutscene(amt, total) {
+    const GOAL = 5000000000;
+    const isRich = total >= GOAL;
+    const pct = Math.min(100, (total / GOAL) * 100);
+    const old = document.getElementById('donate-cutscene-overlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'donate-cutscene-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const title = isRich ? '🏎️ 50억 달성! 슈퍼카 출고 현장!!' : '🌧️ 오늘 밤, 작은 오두막의 이야기…';
+    const subLines = isRich ? [
+      `🎉 누적 ${total.toLocaleString()}G 돌파!!`,
+      '비 오던 오두막은 철거! 풀옵션 슈퍼카 계약 완료!!',
+      '기부자님 감사합니다!! 람보 타고 광산 한 바퀴 돕니다!! 🍾',
+    ] : [
+      '비 오는 밤… 촛불 하나로 버티는 작은 오두막…',
+      amt > 0 ? `보내주신 ${amt.toLocaleString()}G로 따뜻한 빵을 샀어요…` : '오늘도 기부자님을 생각하며 힘을 내는 중…',
+      `누적 50억G가 모이면… 우리도 슈퍼카 탈 수 있을까요…?`,
+    ];
+    ov.innerHTML = `<div style="width:100%;max-width:380px;background:#0f172a;border:2px solid ${isRich?'#facc15':'#475569'};border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.65);text-align:center;">
+      <div style="font-size:15px;font-weight:900;color:${isRich?'#fef08a':'#cbd5e1'};margin-bottom:8px;">${title}</div>
+      <canvas id="donate-cutscene-cv" width="340" height="200" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:#020617;display:block;"></canvas>
+      <div id="donate-cutscene-sub" style="min-height:42px;margin:10px 0 8px;font-size:13px;font-weight:800;line-height:1.45;color:${isRich?'#fde68a':'#e2e8f0'};"></div>
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:${isRich?'#86efac':'#f9a8d4'};margin-bottom:4px;">
+          <span>누적 기부: ${total.toLocaleString()}G</span>
+          <span>${isRich ? '50억 달성 완료!' : `${pct.toFixed(1)}% / 50억G`}</span>
+        </div>
+        <div style="width:100%;height:8px;border-radius:99px;background:#1e293b;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:${isRich?'linear-gradient(90deg,#facc15,#4ade80)':'linear-gradient(90deg,#ec4899,#f472b6)'};transition:width 0.3s;"></div>
+        </div>
+      </div>
+      <button type="button" id="donate-cutscene-close" class="gacha-btn" style="width:100%;min-height:40px;font-size:13.5px;background:${isRich?'linear-gradient(180deg,#eab308,#ca8a04)':'linear-gradient(180deg,#475569,#334155)'};border-color:${isRich?'#fef08a':'#94a3b8'};">닫기</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const cv = document.getElementById('donate-cutscene-cv');
+    const cctx = cv.getContext('2d');
+    const subEl = document.getElementById('donate-cutscene-sub');
+    let rafId = 0;
+    let alive = true;
+    const t0 = performance.now();
+    const minerImg = minerImages && minerImages.daily ? minerImages.daily : null;
+    const drops = Array.from({ length: 42 }, () => ({ x: Math.random() * 340, y: Math.random() * 200, s: 1.5 + Math.random() * 2.5 }));
+    const confetti = Array.from({ length: 34 }, () => ({ x: Math.random() * 340, y: Math.random() * 200, vy: 0.9 + Math.random() * 1.4, c: ['#facc15','#f472b6','#38bdf8','#4ade80','#fb7185'][Math.floor(Math.random()*5)], r: 3 + Math.random() * 3 }));
+    const drawFrame = (now) => {
+      if (!alive) return;
+      const t = (now - t0) / 1000;
+      const subIdx = Math.floor(t / 2.8) % subLines.length;
+      if (subEl && subEl.textContent !== subLines[subIdx]) subEl.textContent = subLines[subIdx];
+      cctx.clearRect(0, 0, 340, 200);
+      if (!isRich) {
+        // Humble rainy night hut scene
+        const sky = cctx.createLinearGradient(0, 0, 0, 200);
+        sky.addColorStop(0, '#090d1a'); sky.addColorStop(1, '#1e293b');
+        cctx.fillStyle = sky; cctx.fillRect(0, 0, 340, 200);
+        // Moon
+        cctx.fillStyle = '#e2e8f0'; cctx.beginPath(); cctx.arc(285, 36, 16, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#0f172a'; cctx.beginPath(); cctx.arc(292, 32, 14, 0, Math.PI * 2); cctx.fill();
+        // Ground
+        cctx.fillStyle = '#1f2937'; cctx.fillRect(0, 152, 340, 48);
+        // Little wooden hut
+        cctx.fillStyle = '#451a03'; cctx.fillRect(36, 98, 118, 56);
+        cctx.fillStyle = '#78350f';
+        cctx.beginPath(); cctx.moveTo(24, 100); cctx.lineTo(95, 58); cctx.lineTo(166, 100); cctx.closePath(); cctx.fill();
+        // Flickering candle window
+        const flick = 0.65 + Math.sin(t * 9) * 0.2;
+        cctx.fillStyle = `rgba(253,224,71,${flick})`;
+        cctx.fillRect(72, 114, 34, 24);
+        cctx.fillStyle = `rgba(250,204,21,${flick * 0.22})`;
+        cctx.beginPath(); cctx.arc(89, 126, 36, 0, Math.PI * 2); cctx.fill();
+        // Character shivering gently beside bread
+        const shake = Math.sin(t * 14) * 1.2;
+        if (minerImg && minerImg.complete && minerImg.naturalWidth > 0) {
+          cctx.drawImage(minerImg, 188 + shake, 92, 56, 62);
+        } else {
+          cctx.font = '38px sans-serif'; cctx.fillText('🥺', 194 + shake, 140);
+        }
+        cctx.font = '22px sans-serif';
+        cctx.fillText('🥖', 250, 148);
+        cctx.font = '18px sans-serif';
+        cctx.fillText('💧', 196 + Math.sin(t * 4) * 2, 100 + ((t * 18) % 14));
+        // Rain
+        cctx.strokeStyle = 'rgba(148,163,184,0.48)'; cctx.lineWidth = 1.4;
+        drops.forEach(d => {
+          d.y += d.s * 2.2; d.x -= 0.9;
+          if (d.y > 200) { d.y = -10; d.x = Math.random() * 360; }
+          cctx.beginPath(); cctx.moveTo(d.x, d.y); cctx.lineTo(d.x - 4, d.y + 11); cctx.stroke();
+        });
+      } else {
+        // Luxury supercar flex scene (50억+!)
+        const sky = cctx.createLinearGradient(0, 0, 0, 140);
+        sky.addColorStop(0, '#7c2d12'); sky.addColorStop(0.55, '#ca8a04'); sky.addColorStop(1, '#fef08a');
+        cctx.fillStyle = sky; cctx.fillRect(0, 0, 340, 140);
+        // Sun + Mansion silhouettes
+        cctx.fillStyle = '#fef9c3'; cctx.beginPath(); cctx.arc(260, 44, 24, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#1e293b';
+        cctx.fillRect(18, 66, 62, 74); cctx.fillRect(88, 48, 46, 92);
+        cctx.fillStyle = '#fef08a';
+        for (let wy = 76; wy < 126; wy += 16) { cctx.fillRect(28, wy, 12, 8); cctx.fillRect(50, wy, 12, 8); }
+        // Highway
+        cctx.fillStyle = '#0f172a'; cctx.fillRect(0, 140, 340, 60);
+        cctx.fillStyle = '#facc15';
+        const dashOff = (t * 220) % 48;
+        for (let dx = -48; dx < 360; dx += 48) cctx.fillRect(dx - dashOff, 170, 26, 4);
+        // Red Supercar bouncing at speed
+        const carX = 86 + Math.sin(t * 2.5) * 26;
+        const bounce = Math.sin(t * 18) * 1.4;
+        // Exhaust flame
+        cctx.fillStyle = '#38bdf8';
+        cctx.beginPath(); cctx.moveTo(carX, 148 + bounce); cctx.lineTo(carX - 24 - Math.random() * 14, 152 + bounce); cctx.lineTo(carX, 156 + bounce); cctx.fill();
+        // Car body
+        cctx.fillStyle = '#ef4444';
+        cctx.beginPath();
+        cctx.moveTo(carX, 154 + bounce);
+        cctx.lineTo(carX + 18, 128 + bounce);
+        cctx.lineTo(carX + 94, 124 + bounce);
+        cctx.lineTo(carX + 150, 138 + bounce);
+        cctx.lineTo(carX + 160, 154 + bounce);
+        cctx.closePath(); cctx.fill();
+        // Windshield & gold trim
+        cctx.fillStyle = '#38bdf8';
+        cctx.beginPath(); cctx.moveTo(carX + 36, 130 + bounce); cctx.lineTo(carX + 86, 127 + bounce); cctx.lineTo(carX + 110, 138 + bounce); cctx.lineTo(carX + 36, 138 + bounce); cctx.closePath(); cctx.fill();
+        cctx.fillStyle = '#facc15'; cctx.fillRect(carX + 10, 148 + bounce, 144, 3);
+        // Driver wearing crown & sunglasses!
+        if (minerImg && minerImg.complete && minerImg.naturalWidth > 0) {
+          cctx.drawImage(minerImg, carX + 54, 96 + bounce, 36, 36);
+        }
+        cctx.font = '18px sans-serif';
+        cctx.fillText('👑', carX + 61, 96 + bounce);
+        cctx.fillText('😎', carX + 61, 120 + bounce);
+        // Spinning wheels
+        [carX + 34, carX + 126].forEach(wx => {
+          cctx.fillStyle = '#020617'; cctx.beginPath(); cctx.arc(wx, 156 + bounce, 14, 0, Math.PI * 2); cctx.fill();
+          cctx.fillStyle = '#facc15'; cctx.beginPath(); cctx.arc(wx, 156 + bounce, 7, 0, Math.PI * 2); cctx.fill();
+        });
+        // Confetti & money rain!
+        confetti.forEach(p => {
+          p.y += p.vy; p.x += Math.sin(t * 3 + p.r) * 0.6;
+          if (p.y > 200) { p.y = -6; p.x = Math.random() * 340; }
+          cctx.fillStyle = p.c;
+          cctx.fillRect(p.x, p.y, p.r * 1.4, p.r);
+        });
+      }
+      rafId = requestAnimationFrame(drawFrame);
+    };
+    rafId = requestAnimationFrame(drawFrame);
+    const close = () => { alive = false; cancelAnimationFrame(rafId); ov.remove(); };
+    document.getElementById('donate-cutscene-close').addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
   }
   function openSkillBookListModal() {
     const rows = SKILL_BOOKS.map(b => {
