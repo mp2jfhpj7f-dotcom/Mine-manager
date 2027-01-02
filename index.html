@@ -1172,6 +1172,7 @@
             <button class="gacha-btn" id="btn-buy-ticket-10" type="button" style="flex:1;min-width:100px;min-height:38px;font-size:12px;padding:0 6px;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%);border-color:#5eead4;">10장 (-50,000G)</button>
             <button class="gacha-btn" id="btn-buy-ticket-50" type="button" style="flex:1 1 45%;min-height:38px;font-size:12.5px;padding:0 8px;background:linear-gradient(180deg,#b45309 0%,#78350f 100%);border-color:#fcd34d;">50장 (-250,000G)</button>
             <button class="gacha-btn" id="btn-buy-ticket-100" type="button" style="flex:1 1 45%;min-height:38px;font-size:12.5px;padding:0 8px;background:linear-gradient(180deg,#9a3412 0%,#7c2d12 100%);border-color:#fdba74;">100장 (-500,000G)</button>
+            <button class="gacha-btn" id="btn-buy-ticket-5000" type="button" style="flex:1 1 100%;min-height:40px;font-size:13px;padding:0 8px;background:linear-gradient(180deg,#7e22ce 0%,#581c87 100%);border-color:#e9d5ff;">5,000장 (-2,500만G)</button>
           </div>
         </div>
       </div>
@@ -7116,6 +7117,7 @@
     const buyTick10 = document.getElementById('btn-buy-ticket-10');
     const buyTick50 = document.getElementById('btn-buy-ticket-50');
     const buyTick100 = document.getElementById('btn-buy-ticket-100');
+    const buyTick5000 = document.getElementById('btn-buy-ticket-5000');
     if (buyFrz) buyFrz.disabled = gold < 15000;
     if (buyFur) buyFur.disabled = gold < 8000;
     if (buyPrt) buyPrt.disabled = gold < 30000;
@@ -7123,6 +7125,7 @@
     if (buyTick10) buyTick10.disabled = gold < 50000;
     if (buyTick50) buyTick50.disabled = gold < 250000;
     if (buyTick100) buyTick100.disabled = gold < 500000;
+    if (buyTick5000) buyTick5000.disabled = gold < 25000000;
     const buyVipFrame = document.getElementById('btn-buy-vip-frame');
     if (buyVipFrame) {
       buyVipFrame.disabled = vipFrameOwned || gold < 100000000;
@@ -8562,6 +8565,15 @@
     raceTicketCount += 100;
     safeSet('fd_item_race_ticket', String(raceTicketCount));
     playSfx('ok');
+    saveProgress();
+    renderAll();
+  });
+  document.getElementById('btn-buy-ticket-5000').addEventListener('click', () => {
+    if (gold < 25000000) return;
+    gold -= 25000000;
+    raceTicketCount += 5000;
+    safeSet('fd_item_race_ticket', String(raceTicketCount));
+    playSfx('mythic');
     saveProgress();
     renderAll();
   });
