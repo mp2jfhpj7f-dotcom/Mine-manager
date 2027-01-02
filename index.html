@@ -8818,15 +8818,34 @@
       playSfx('fail');
       saveProgress();
       renderAll();
-      openDonateCutscene(0, newDonated);
-      setTimeout(() => {
-        const sub = document.getElementById('donate-cutscene-sub');
-        if (sub) {
-          sub.textContent = newDonated < 5000000000
-            ? `😈 ${takeAmt.toLocaleString()}G 회수 완료!! 다시 비 오는 오두막으로 강등…`
-            : `😈 ${takeAmt.toLocaleString()}G 회수 완료! (남은 누적: ${newDonated.toLocaleString()}G)`;
-        }
-      }, 60);
+      const rageQuotes = [
+        '“야이 #@!$*&!! 줘놓고 다시 뺏는 법이 어딨어!!”',
+        '“아이고 내 슈퍼카!! 이 %#@!$ 인간아, 차 키 내놔!!”',
+        '“건물 계약금 다 날아갔잖아 #@!$&!! 삐——!! 삐——!!”',
+        '“야!! 나 방금 황금 의자에 앉았는데 %#@! 진짜 너무한다!!”',
+        '“기부자님인 줄 알았더니 사채업자 #@!$*이었네!!”',
+      ];
+      const rq = rageQuotes[Math.floor(Math.random() * rageQuotes.length)];
+      const art = `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">
+        <div style="font-size:30px;letter-spacing:2px;">🤬💢🤬</div>
+        <img src="donate-face.jpg?v=20270102a" alt="극대노" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:3.5px solid #ef4444;box-shadow:0 0 22px rgba(239,68,68,0.85);">
+        <div style="padding:9px 11px;border-radius:12px;background:rgba(127,29,29,0.55);border:1.5px solid #f87171;color:#fef08a;font-size:14px;font-weight:900;line-height:1.45;">${rq}</div>
+      </div>`;
+      openModal(
+        '🤬 극대노!! 삐——!!',
+        `-${takeAmt.toLocaleString()}G 강제 회수 완료!\n${newDonated < 5000000000 ? '결국 다시 비 오는 오두막으로 쫓겨났습니다…' : `남은 기부금: ${newDonated.toLocaleString()}G`}`,
+        art
+      );
+      const mBtn = document.getElementById('modal-btn');
+      if (mBtn) {
+        mBtn.textContent = '😭 쫓겨난 모습 보기';
+        mBtn.onclick = () => {
+          mBtn.textContent = '확인';
+          mBtn.onclick = closeModal;
+          closeModal();
+          openDonateCutscene(0, newDonated);
+        };
+      }
     });
   }
   function openDonateCutscene(amt, total) {
