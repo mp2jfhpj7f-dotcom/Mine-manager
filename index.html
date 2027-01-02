@@ -8644,35 +8644,44 @@
     });
   }
   function openDonateCutscene(amt, total) {
-    const GOAL = 5000000000;
-    const isRich = total >= GOAL;
-    const pct = Math.min(100, (total / GOAL) * 100);
+    const GOAL_CAR = 5000000000;
+    const GOAL_THRONE = 30000000000;
+    const isLandlord = total >= GOAL_THRONE;
+    const isRich = total >= GOAL_CAR;
+    const curGoal = isRich ? GOAL_THRONE : GOAL_CAR;
+    const pct = Math.min(100, (total / curGoal) * 100);
     const old = document.getElementById('donate-cutscene-overlay');
     if (old) old.remove();
     const ov = document.createElement('div');
     ov.id = 'donate-cutscene-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:14px;';
-    const title = isRich ? '🏎️ 50억 달성! 슈퍼카 출고 현장!!' : '🌧️ 오늘 밤, 작은 오두막의 이야기…';
-    const subLines = isRich ? [
+    const title = isLandlord
+      ? '🏢 300억 돌파! 건물주 황금의자 등극!!'
+      : (isRich ? '🏎️ 50억 달성! 슈퍼카 출고 현장!!' : '🌧️ 오늘 밤, 작은 오두막의 이야기…');
+    const subLines = isLandlord ? [
+      `👑 누적 ${total.toLocaleString()}G!! 진짜 건물주 탄생!!`,
+      '슈퍼카는 이제 발렛 맡기고… 강남 빌딩 통매입 완료!!',
+      '황금 의자에 앉아 월세 받는 중… 기부자님 평생 충성!! 💸🏢',
+    ] : (isRich ? [
       `🎉 누적 ${total.toLocaleString()}G 돌파!!`,
       '비 오던 오두막은 철거! 풀옵션 슈퍼카 계약 완료!!',
-      '기부자님 감사합니다!! 람보 타고 광산 한 바퀴 돕니다!! 🍾',
+      '누적 300억G 되면… 건물 사서 황금 의자 앉을 수 있을까요?! 🏢',
     ] : [
       '비 오는 밤… 촛불 하나로 버티는 작은 오두막…',
       amt > 0 ? `보내주신 ${amt.toLocaleString()}G로 따뜻한 빵을 샀어요…` : '오늘도 기부자님을 생각하며 힘을 내는 중…',
-      `누적 50억G가 모이면… 우리도 슈퍼카 탈 수 있을까요…?`,
-    ];
-    ov.innerHTML = `<div style="width:100%;max-width:380px;background:#0f172a;border:2px solid ${isRich?'#facc15':'#475569'};border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.65);text-align:center;">
+      '누적 50억G가 모이면… 우리도 슈퍼카 탈 수 있을까요…?',
+    ]);
+    ov.innerHTML = `<div style="width:100%;max-width:380px;background:#0f172a;border:2px solid ${isLandlord?'#fef08a':(isRich?'#facc15':'#475569')};border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.65);text-align:center;">
       <div style="font-size:15px;font-weight:900;color:${isRich?'#fef08a':'#cbd5e1'};margin-bottom:8px;">${title}</div>
       <canvas id="donate-cutscene-cv" width="340" height="200" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:#020617;display:block;"></canvas>
       <div id="donate-cutscene-sub" style="min-height:42px;margin:10px 0 8px;font-size:13px;font-weight:800;line-height:1.45;color:${isRich?'#fde68a':'#e2e8f0'};"></div>
       <div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:${isRich?'#86efac':'#f9a8d4'};margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:${isLandlord?'#fef08a':(isRich?'#86efac':'#f9a8d4')};margin-bottom:4px;">
           <span>누적 기부: ${total.toLocaleString()}G</span>
-          <span>${isRich ? '50억 달성 완료!' : `${pct.toFixed(1)}% / 50억G`}</span>
+          <span>${isLandlord ? '300억 건물주 완성!' : (isRich ? `${pct.toFixed(1)}% / 300억G` : `${pct.toFixed(1)}% / 50억G`)}</span>
         </div>
         <div style="width:100%;height:8px;border-radius:99px;background:#1e293b;overflow:hidden;">
-          <div style="width:${pct}%;height:100%;background:${isRich?'linear-gradient(90deg,#facc15,#4ade80)':'linear-gradient(90deg,#ec4899,#f472b6)'};transition:width 0.3s;"></div>
+          <div style="width:${pct}%;height:100%;background:${isLandlord?'linear-gradient(90deg,#f59e0b,#fef08a,#f59e0b)':(isRich?'linear-gradient(90deg,#facc15,#4ade80)':'linear-gradient(90deg,#ec4899,#f472b6)')};transition:width 0.3s;"></div>
         </div>
       </div>
       <button type="button" id="donate-cutscene-close" class="gacha-btn" style="width:100%;min-height:40px;font-size:13.5px;background:${isRich?'linear-gradient(180deg,#eab308,#ca8a04)':'linear-gradient(180deg,#475569,#334155)'};border-color:${isRich?'#fef08a':'#94a3b8'};">닫기</button>
@@ -8702,7 +8711,65 @@
       const subIdx = Math.floor(t / 2.8) % subLines.length;
       if (subEl && subEl.textContent !== subLines[subIdx]) subEl.textContent = subLines[subIdx];
       cctx.clearRect(0, 0, 340, 200);
-      if (!isRich) {
+      if (isLandlord) {
+        // 300억 Landlord Golden Throne Scene!
+        const bg = cctx.createLinearGradient(0, 0, 0, 200);
+        bg.addColorStop(0, '#451a03'); bg.addColorStop(0.55, '#92400e'); bg.addColorStop(1, '#78350f');
+        cctx.fillStyle = bg; cctx.fillRect(0, 0, 340, 200);
+        // Rotating golden sunbeams
+        cctx.save(); cctx.translate(170, 96); cctx.rotate(t * 0.45);
+        for (let i = 0; i < 12; i++) {
+          cctx.rotate(Math.PI / 6);
+          cctx.fillStyle = i % 2 === 0 ? 'rgba(254,240,138,0.16)' : 'rgba(250,204,21,0.06)';
+          cctx.beginPath(); cctx.moveTo(0, 0); cctx.lineTo(-18, -160); cctx.lineTo(18, -160); cctx.closePath(); cctx.fill();
+        }
+        cctx.restore();
+        // Luxury skyscrapers silhouette left & right
+        [[14, 40, 56, 128], [270, 32, 56, 136]].forEach(([bx, by, bw, bh]) => {
+          cctx.fillStyle = '#0f172a'; cctx.fillRect(bx, by, bw, bh);
+          cctx.strokeStyle = '#facc15'; cctx.lineWidth = 1.5; cctx.strokeRect(bx, by, bw, bh);
+          cctx.fillStyle = '#fef08a';
+          for (let wy = by + 10; wy < by + bh - 12; wy += 16) {
+            for (let wx = bx + 8; wx < bx + bw - 10; wx += 16) cctx.fillRect(wx, wy, 9, 8);
+          }
+        });
+        // Red royal carpet floor
+        cctx.fillStyle = '#7f1d1d'; cctx.fillRect(0, 158, 340, 42);
+        cctx.fillStyle = '#facc15'; cctx.fillRect(0, 158, 340, 3);
+        // Ornate Golden Throne
+        const sway = Math.sin(t * 2.2) * 1.5;
+        cctx.fillStyle = '#b45309'; cctx.fillRect(120, 54, 100, 108);
+        cctx.fillStyle = '#facc15'; cctx.fillRect(126, 46, 88, 114);
+        cctx.fillStyle = '#991b1b'; cctx.fillRect(136, 58, 68, 84);
+        cctx.fillStyle = '#f59e0b';
+        cctx.fillRect(108, 114, 24, 46); cctx.fillRect(208, 114, 24, 46);
+        cctx.fillRect(114, 146, 112, 18);
+        // Crown finials & ruby jewels on throne
+        cctx.fillStyle = '#fef08a';
+        [[128, 44], [170, 36], [212, 44]].forEach(([px, py]) => { cctx.beginPath(); cctx.arc(px, py, 7, 0, Math.PI * 2); cctx.fill(); });
+        cctx.fillStyle = '#ef4444';
+        [[128, 44], [170, 36], [212, 44]].forEach(([px, py]) => { cctx.beginPath(); cctx.arc(px, py, 3.2, 0, Math.PI * 2); cctx.fill(); });
+        // Boss character sitting on the golden throne!
+        cctx.fillStyle = '#0f172a'; cctx.beginPath(); cctx.ellipse(170, 142 + sway, 32, 22, 0, 0, Math.PI * 2); cctx.fill();
+        if (faceImg.complete && faceImg.naturalWidth > 0) {
+          drawCircleImg(faceImg, 170, 94 + sway, 30, '#fef08a');
+        }
+        cctx.font = '26px sans-serif';
+        cctx.fillText('👑', 155, 68 + sway);
+        cctx.font = '22px sans-serif';
+        cctx.fillText('🏢', 74, 162);
+        cctx.fillText('💰', 240, 162);
+        // Raining money bills!
+        confetti.forEach((p, idx) => {
+          p.y += p.vy * 1.15; p.x += Math.sin(t * 2.5 + p.r) * 0.8;
+          if (p.y > 205) { p.y = -12; p.x = Math.random() * 340; }
+          if (idx % 3 === 0) {
+            cctx.font = '16px sans-serif'; cctx.fillText('💸', p.x, p.y);
+          } else {
+            cctx.fillStyle = p.c; cctx.fillRect(p.x, p.y, p.r * 1.4, p.r);
+          }
+        });
+      } else if (!isRich) {
         // Humble rainy night hut scene
         const sky = cctx.createLinearGradient(0, 0, 0, 200);
         sky.addColorStop(0, '#090d1a'); sky.addColorStop(1, '#1e293b');
