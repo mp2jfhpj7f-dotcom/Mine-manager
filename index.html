@@ -1581,8 +1581,8 @@
     ]},
     // ---- ??? Mystery Weapon (0.01% Drop, +100 Enhancement!) ----
     { key: 'q_golf', rarity: 'mystery', elem: 'none', weaponType: 'golf', maxLevel: 100, name: '전설의 골프채', skills: [
-      { id: 'golf_hole_in_one', icon: '⛳', name: '홀인원', desc: '광산 자동 발동 · 25% 확률로 반경 180px 광역 최대체력 5.0% 고정 피해 + 1.2초 기절 + 방어 파쇄 5스택' },
-      { id: 'golf_albatross',   icon: '🌟', name: '알바트로스', desc: '광산 자동 발동 · 10% 확률로 화면 전체 적 최대체력 3.5% 고정 피해 + 0.8초 빙결 + 즉시 +50,000G' },
+      { id: 'golf_hole_in_one', icon: '⛳', name: '홀인원', desc: '광산 자동 발동 · 5% 확률로 반경 180px 광역 최대체력 5.0% 고정 피해 + 1.2초 기절 + 방어 파쇄 5스택' },
+      { id: 'golf_albatross',   icon: '🌟', name: '알바트로스', desc: '광산 자동 발동 · 2% 확률로 화면 전체 적 최대체력 3.5% 고정 피해 + 0.8초 빙결 + 즉시 +50,000G' },
       { id: 'golf_eagle',       icon: '🦅', name: '나이스 샷', desc: '공속 1.6배 · 강화 +10마다 공격력 추가 +50% 폭발 · 최대 +100강 가능' },
     ]},
   ];
@@ -1596,7 +1596,7 @@
     l_dark:     { icon: '🕳️', name: '공허의 포식', desc: '9.8% 확률로 최대체력 1.40% 고정 피해', prob: 0.098, kind: 'hit', hpPct: 0.0140, color: '#e879f9' },
     l_light:    { icon: '☀️', name: '초신성 강림', desc: '9.8% 확률로 최대체력 1.45% 고정 피해 + 3초 신성 표식', prob: 0.098, kind: 'mark', dur: 3.0, hpPct: 0.0145, color: '#fef08a' },
     l_axe_iron: { icon: '👑', name: '녹서스의 단두대', desc: '9.8% 확률로 최대체력 1.50% 고정 피해', prob: 0.098, kind: 'hit', hpPct: 0.0150, color: '#fb7185' },
-    q_golf:     { icon: '🏌️', name: '타이거 우즈의 재림', desc: '15% 확률로 화면 전체 최대체력 8.0% 고정 피해 + 1.5초 기절 + 방어 파쇄 5스택', prob: 0.15, kind: 'golf_god', dur: 1.50, hpPct: 0.08, color: '#f472b6' },
+    q_golf:     { icon: '🏌️', name: '타이거 우즈의 재림', desc: '3% 확률로 화면 전체 최대체력 8.0% 고정 피해 + 1.5초 기절 + 방어 파쇄 5스택', prob: 0.03, kind: 'golf_god', dur: 1.50, hpPct: 0.08, color: '#f472b6' },
   };
 
   // ---- 5 Miners (Max 30) & Weapons (Max 60) ----
@@ -5579,7 +5579,7 @@
                   o.stunTimer = Math.max(o.stunTimer, 0.35 * ccM);
                 }
               }
-            } else if (sk.id === 'golf_hole_in_one' && Math.random() < skProb(0.25)) {
+            } else if (sk.id === 'golf_hole_in_one' && Math.random() < skProb(0.05)) {
               for (const o of enemies) {
                 if (Math.hypot(o.x - target.x, o.y - target.y) <= 180) {
                   o.hp -= Math.round(o.maxHp * 0.05);
@@ -5590,7 +5590,7 @@
               }
               effects.push({ x: target.x, y: target.y, kind: 'double_ring', radius: 180, color: '#f472b6', color2: '#fef08a', fill: 'rgba(244,114,182,0.28)', life: 0.42, maxLife: 0.42 });
               floatTexts.push({ text: `⛳ 홀인원! -5.0% 광역`, x: target.x, y: target.y - 36, color: '#f472b6', big: true, life: 0.90, maxLife: 0.90 });
-            } else if (sk.id === 'golf_albatross' && Math.random() < skProb(0.10)) {
+            } else if (sk.id === 'golf_albatross' && Math.random() < skProb(0.02)) {
               for (const o of enemies) {
                 o.hp -= Math.round(o.maxHp * 0.035);
                 o.hitFlash = 0.18;
