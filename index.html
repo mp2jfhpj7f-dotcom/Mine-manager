@@ -1043,28 +1043,37 @@
         <div class="battle-mine-title" style="font-size:16px;color:#fbcfe8;">⛳ 내기 골프장</div>
         <span class="elem-rule-pill" id="golf-bet-pill" style="font-size:11px;color:#fde68a;">내기 0G</span>
       </div>
-      <div class="race-banner" id="golf-banner" style="margin-top:2px;font-size:12.5px;border-color:rgba(244,114,182,0.45);color:#fbcfe8;">방향을 맞추고 타이밍에 맞춰 샷하세요!</div>
-      <div style="position:relative;margin-top:8px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(74,222,128,0.45);background:#0b2f1c;">
-        <canvas id="golf-course-cv" width="340" height="390" style="width:100%;height:auto;display:block;"></canvas>
+      <div class="race-banner" id="golf-banner" style="margin-top:2px;font-size:12.5px;border-color:rgba(244,114,182,0.45);color:#fbcfe8;">화면을 드래그해 360° 조준하고 타이밍에 맞춰 샷하세요!</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;flex-wrap:wrap;">
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="race-bbtn golf-club-btn" data-club="driver" style="min-height:30px;font-size:11px;padding:0 8px;">드라이버</button>
+          <button type="button" class="race-bbtn golf-club-btn" data-club="iron" style="min-height:30px;font-size:11px;padding:0 8px;">아이언</button>
+          <button type="button" class="race-bbtn golf-club-btn" data-club="putter" style="min-height:30px;font-size:11px;padding:0 8px;">퍼터</button>
+        </div>
+        <span class="elem-rule-pill" id="golf-wind-pill" style="font-size:11px;color:#7dd3fc;">🌬️ 0.0m/s</span>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
-        <button class="race-bbtn" id="btn-golf-left" type="button" style="flex:0 0 42px;min-height:34px;">◀</button>
-        <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;font-weight:700;">
-            <span>방향 조절</span><span id="golf-angle-label" style="color:#fde68a;">0°</span>
+      <div style="position:relative;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(74,222,128,0.5);background:#0b2f1c;touch-action:none;">
+        <canvas id="golf-course-cv" width="340" height="390" style="width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;"></canvas>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:7px;">
+        <button class="race-bbtn" id="btn-golf-left" type="button" style="flex:0 0 38px;min-height:34px;">◀</button>
+        <div style="flex:1;display:flex;flex-direction:column;gap:1px;">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#cbd5e1;font-weight:700;">
+            <span>360° 방향 (화면 드래그 가능)</span><span id="golf-angle-label" style="color:#fde68a;">0°</span>
           </div>
-          <input id="golf-angle-slider" type="range" min="-55" max="55" step="1" value="0" style="width:100%;accent-color:#f472b6;">
+          <input id="golf-angle-slider" type="range" min="-180" max="180" step="1" value="0" style="width:100%;accent-color:#f472b6;">
         </div>
-        <button class="race-bbtn" id="btn-golf-right" type="button" style="flex:0 0 42px;min-height:34px;">▶</button>
+        <button class="race-bbtn" id="btn-golf-right" type="button" style="flex:0 0 38px;min-height:34px;">▶</button>
+        <button class="race-bbtn" id="btn-golf-pin" type="button" style="flex:0 0 58px;min-height:34px;font-size:11px;border-color:#facc15;color:#fef08a;">🎯 핀</button>
       </div>
-      <div style="margin-top:8px;">
+      <div style="margin-top:7px;">
         <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;font-weight:700;margin-bottom:3px;">
-          <span>파워 타이밍 게이지</span><span id="golf-power-label" style="color:#86efac;">0%</span>
+          <span>파워 타이밍 게이지 <span style="color:#fde047;">(노란 구간 PERFECT!)</span></span><span id="golf-power-label" style="color:#86efac;">0%</span>
         </div>
-        <div style="position:relative;width:100%;height:18px;border-radius:99px;background:#0f172a;border:1.5px solid rgba(148,163,184,0.45);overflow:hidden;">
-          <div style="position:absolute;left:68%;width:16%;top:0;bottom:0;background:rgba(250,204,21,0.32);border-left:1px dashed #fde047;border-right:1px dashed #fde047;"></div>
+        <div style="position:relative;width:100%;height:20px;border-radius:99px;background:#0f172a;border:1.5px solid rgba(148,163,184,0.5);overflow:hidden;">
+          <div style="position:absolute;left:68%;width:16%;top:0;bottom:0;background:rgba(250,204,21,0.36);border-left:1.5px dashed #fde047;border-right:1.5px dashed #fde047;"></div>
           <div id="golf-power-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e 0%,#eab308 72%,#ef4444 100%);"></div>
-          <div id="golf-power-marker" style="position:absolute;top:0;bottom:0;left:0%;width:4px;background:#ffffff;box-shadow:0 0 6px #fff;"></div>
+          <div id="golf-power-marker" style="position:absolute;top:0;bottom:0;left:0%;width:4px;background:#ffffff;box-shadow:0 0 8px #fff;"></div>
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
@@ -9253,216 +9262,329 @@
     });
   }
 
+  const GOLF_CLUBS = {
+    driver: { id: "driver", name: "드라이버", maxSpd: 11.4, arc: 1.0, windScale: 1.0 },
+    iron:   { id: "iron",   name: "아이언",   maxSpd: 7.8,  arc: 0.72, windScale: 0.65 },
+    putter: { id: "putter", name: "퍼터",     maxSpd: 4.5,  arc: 0.0, windScale: 0.0 },
+  };
+  function golfAutoClub(st) {
+    const d = Math.hypot(st.hole.x - st.ball.x, st.hole.y - st.ball.y);
+    if (d <= st.greenR + 12) return "putter";
+    if (d <= 155) return "iron";
+    return "driver";
+  }
+  function golfAimToPin(st) {
+    const dx = st.hole.x - st.ball.x;
+    const dy = st.ball.y - st.hole.y;
+    const deg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+    st.angleDeg = Math.max(-180, Math.min(180, deg));
+    const sl = document.getElementById("golf-angle-slider");
+    if (sl) sl.value = String(st.angleDeg);
+  }
+  function golfPredictLanding(st, pwr) {
+    const club = GOLF_CLUBS[st.club] || GOLF_CLUBS.driver;
+    const rad = (st.angleDeg * Math.PI) / 180;
+    const spd = (club.id === "putter" ? 1.15 : 2.2) + (pwr / 100) * (club.maxSpd - (club.id === "putter" ? 1.15 : 2.2));
+    let x = st.ball.x, y = st.ball.y;
+    let vx = Math.sin(rad) * spd, vy = -Math.cos(rad) * spd;
+    const pts = [{ x, y }];
+    for (let i = 0; i < 95; i++) {
+      vx += st.wind.x * 0.014 * club.windScale;
+      vy += st.wind.y * 0.014 * club.windScale;
+      x += vx; y += vy;
+      let fric = club.id === "putter" ? 0.966 : 0.960;
+      if (golfInEllipse(x, y, st.bunker)) fric = 0.86;
+      else if (Math.hypot(x - st.hole.x, y - st.hole.y) <= st.greenR) fric = 0.968;
+      vx *= fric; vy *= fric;
+      if (i % 4 === 0) pts.push({ x, y });
+      if (Math.hypot(vx, vy) < 0.14) break;
+    }
+    return { x, y, pts };
+  }
   function initGolfRound(bet, minerUid) {
     stopGolfLoops();
     const chosen = miners.find(m => m.uid === minerUid) || miners[0];
-    const mTypeId = chosen ? chosen.typeId : 'daily';
+    const mTypeId = chosen ? chosen.typeId : "daily";
+    const windAng = Math.random() * Math.PI * 2;
+    const windSpd = +(0.5 + Math.random() * 2.8).toFixed(1);
     golfState = {
       bet,
       minerTypeId: mTypeId,
       minerName: (MINER_BY_ID[mTypeId] || MINERS[0]).name,
       w: 340, h: 390,
       tee: { x: 170, y: 346 },
-      ball: { x: 170, y: 346, vx: 0, vy: 0, lastX: 170, lastY: 346 },
+      ball: { x: 170, y: 346, vx: 0, vy: 0, z: 0, vz: 0, lastX: 170, lastY: 346 },
       rivalBall: { x: 184, y: 346 },
-      hole: { x: 170 + (Math.random() - 0.5) * 90, y: 58 },
-      greenR: 46,
-      bunker: { x: 96 + Math.random() * 140, y: 158, rx: 38, ry: 22 },
-      water: { x: 70 + Math.random() * 185, y: 245, rx: 46, ry: 24 },
+      hole: { x: 170 + (Math.random() - 0.5) * 98, y: 58 },
+      greenR: 48,
+      bunker: { x: 90 + Math.random() * 155, y: 158, rx: 38, ry: 22 },
+      water: { x: 70 + Math.random() * 185, y: 246, rx: 46, ry: 23 },
+      wind: { spd: windSpd, ang: windAng, x: Math.cos(windAng) * windSpd, y: Math.sin(windAng) * windSpd },
+      club: "driver",
       angleDeg: 0,
-      phase: 'aim', // aim | swing | rolling | done
+      phase: "aim",
       power: 0,
       powerDir: 1,
       strokes: 0,
       maxStrokes: 6,
       trail: [],
+      floatMsg: null,
+      sparkles: [],
       rivalStrokes: null,
     };
-    document.getElementById('mine-select-screen').style.display = 'none';
-    document.getElementById('mine-battle-screen').style.display = 'none';
-    document.getElementById('mine-race-screen').style.display = 'none';
-    document.getElementById('mine-foreign-screen').style.display = 'none';
-    document.getElementById('mine-golf-screen').style.display = 'block';
-    const bp = document.getElementById('golf-bet-pill');
+    golfState.club = golfAutoClub(golfState);
+    golfAimToPin(golfState);
+    document.getElementById("mine-select-screen").style.display = "none";
+    document.getElementById("mine-battle-screen").style.display = "none";
+    document.getElementById("mine-race-screen").style.display = "none";
+    document.getElementById("mine-foreign-screen").style.display = "none";
+    document.getElementById("mine-golf-screen").style.display = "block";
+    const bp = document.getElementById("golf-bet-pill");
     if (bp) bp.textContent = `내기 ${bet.toLocaleString()}G`;
-    const sl = document.getElementById('golf-angle-slider');
-    if (sl) sl.value = '0';
     updateGolfUI();
     drawGolfCourse();
   }
-
   function golfInEllipse(px, py, e) {
     const dx = (px - e.x) / e.rx, dy = (py - e.y) / e.ry;
     return (dx * dx + dy * dy) <= 1;
   }
+  function golfWindArrow(ang) {
+    const arrows = ["→","↘","↓","↙","←","↖","↑","↗"];
+    const norm = ((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    return arrows[Math.round(norm / (Math.PI / 4)) % 8];
+  }
   function updateGolfUI() {
     if (!golfState) return;
     const dist = Math.max(0, Math.round(Math.hypot(golfState.hole.x - golfState.ball.x, golfState.hole.y - golfState.ball.y) * 0.85));
-    const bn = document.getElementById('golf-banner');
+    const club = GOLF_CLUBS[golfState.club] || GOLF_CLUBS.driver;
+    const wp = document.getElementById("golf-wind-pill");
+    if (wp) wp.textContent = `🌬️ ${golfWindArrow(golfState.wind.ang)} ${golfState.wind.spd.toFixed(1)}m/s`;
+    document.querySelectorAll(".golf-club-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.club === golfState.club);
+      btn.disabled = (golfState.phase === "rolling" || golfState.phase === "done");
+    });
+    const bn = document.getElementById("golf-banner");
     if (bn) {
-      if (golfState.phase === 'aim') bn.textContent = `${golfState.strokes + 1}타째 (${golfState.minerName}) · 홀까지 약 ${dist}m`;
-      else if (golfState.phase === 'swing') bn.textContent = '💥 지금! 타이밍에 맞춰 샷 버튼을 누르세요!';
-      else if (golfState.phase === 'rolling') bn.textContent = '⛳ 볼이 굴러가는 중…';
+      if (golfState.phase === "aim") bn.textContent = `${golfState.strokes + 1}타 (${club.name}) · 홀까지 ${dist}m · 드래그로 360° 조준`;
+      else if (golfState.phase === "swing") bn.textContent = "💥 노란 구간(PERFECT!)에 맞춰 샷을 누르세요!";
+      else if (golfState.phase === "rolling") bn.textContent = "⛳ 나이스 샷! 볼을 추적하는 중…";
       else bn.textContent = `라운드 종료! (${golfState.strokes}타)`;
     }
-    const al = document.getElementById('golf-angle-label');
-    if (al) al.textContent = `${golfState.angleDeg > 0 ? '+' : ''}${golfState.angleDeg}°`;
-    const pl = document.getElementById('golf-power-label');
-    if (pl) pl.textContent = `${Math.round(golfState.power)}%`;
-    const pf = document.getElementById('golf-power-fill');
+    const al = document.getElementById("golf-angle-label");
+    if (al) al.textContent = `${golfState.angleDeg > 0 ? "+" : ""}${golfState.angleDeg}°`;
+    const pl = document.getElementById("golf-power-label");
+    if (pl) {
+      const p = Math.round(golfState.power);
+      const isPerf = (p >= 68 && p <= 84);
+      pl.textContent = isPerf ? `${p}% PERFECT!` : `${p}%`;
+      pl.style.color = isPerf ? "#fde047" : (p > 84 ? "#fca5a5" : "#86efac");
+    }
+    const pf = document.getElementById("golf-power-fill");
     if (pf) pf.style.width = `${golfState.power}%`;
-    const pm = document.getElementById('golf-power-marker');
+    const pm = document.getElementById("golf-power-marker");
     if (pm) pm.style.left = `calc(${golfState.power}% - 2px)`;
-    const btn = document.getElementById('btn-golf-swing');
+    const btn = document.getElementById("btn-golf-swing");
     if (btn) {
-      btn.disabled = (golfState.phase === 'rolling' || golfState.phase === 'done');
-      btn.textContent = golfState.phase === 'swing' ? '💥 샷! (타이밍!)' : (golfState.phase === 'rolling' ? '굴러가는 중…' : '🎯 스윙 시작!');
-      btn.style.background = golfState.phase === 'swing'
-        ? 'linear-gradient(180deg,#facc15 0%,#ca8a04 100%)'
-        : 'linear-gradient(180deg,#ec4899 0%,#be185d 100%)';
+      btn.disabled = (golfState.phase === "rolling" || golfState.phase === "done");
+      btn.textContent = golfState.phase === "swing" ? "💥 샷! (타이밍!)" : (golfState.phase === "rolling" ? "비행 중…" : "🎯 스윙 시작!");
+      btn.style.background = golfState.phase === "swing"
+        ? "linear-gradient(180deg,#facc15 0%,#ca8a04 100%)"
+        : "linear-gradient(180deg,#ec4899 0%,#be185d 100%)";
     }
   }
   function drawGolfCourse() {
-    const cv = document.getElementById('golf-course-cv');
+    const cv = document.getElementById("golf-course-cv");
     if (!cv || !golfState) return;
-    const gctx = cv.getContext('2d');
+    const gctx = cv.getContext("2d");
     const st = golfState;
+    const nowT = performance.now() / 1000;
     // Rough background
-    gctx.fillStyle = '#0f3d23'; gctx.fillRect(0, 0, st.w, st.h);
+    gctx.fillStyle = "#0e3b21"; gctx.fillRect(0, 0, st.w, st.h);
     // Fairway
-    gctx.fillStyle = '#1f7a3d';
+    gctx.fillStyle = "#1b7a3c";
     gctx.beginPath();
-    gctx.moveTo(95, st.h);
-    gctx.quadraticCurveTo(54, 210, st.hole.x - 76, 40);
-    gctx.lineTo(st.hole.x + 76, 40);
-    gctx.quadraticCurveTo(286, 210, 245, st.h);
+    gctx.moveTo(92, st.h);
+    gctx.quadraticCurveTo(48, 210, st.hole.x - 80, 36);
+    gctx.lineTo(st.hole.x + 80, 36);
+    gctx.quadraticCurveTo(292, 210, 248, st.h);
     gctx.closePath(); gctx.fill();
-    // Subtle fairway mowing stripes
-    gctx.fillStyle = 'rgba(255,255,255,0.045)';
-    for (let y = 0; y < st.h; y += 36) gctx.fillRect(0, y, st.w, 18);
-    // Water hazard
-    gctx.fillStyle = '#0284c7';
+    // Mowing stripes
+    gctx.fillStyle = "rgba(255,255,255,0.045)";
+    for (let y = 0; y < st.h; y += 34) gctx.fillRect(0, y, st.w, 17);
+    // Water hazard with shimmer ripples
+    gctx.fillStyle = "#0369a1";
     gctx.beginPath(); gctx.ellipse(st.water.x, st.water.y, st.water.rx, st.water.ry, 0, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#7dd3fc'; gctx.lineWidth = 2; gctx.stroke();
-    // Sand bunker
-    gctx.fillStyle = '#fde68a';
+    gctx.strokeStyle = "rgba(186,230,253,0.45)"; gctx.lineWidth = 1.4;
+    const rip = 0.6 + Math.sin(nowT * 2.5) * 0.15;
+    gctx.beginPath(); gctx.ellipse(st.water.x, st.water.y, st.water.rx * rip, st.water.ry * rip, 0, 0, Math.PI * 2); gctx.stroke();
+    gctx.strokeStyle = "#7dd3fc"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.ellipse(st.water.x, st.water.y, st.water.rx, st.water.ry, 0, 0, Math.PI * 2); gctx.stroke();
+    // Sand bunker with texture dots
+    gctx.fillStyle = "#fde68a";
     gctx.beginPath(); gctx.ellipse(st.bunker.x, st.bunker.y, st.bunker.rx, st.bunker.ry, 0, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#d97706'; gctx.lineWidth = 1.6; gctx.stroke();
-    // Putting green
-    gctx.fillStyle = '#22c55e';
+    gctx.fillStyle = "rgba(180,83,9,0.28)";
+    for (let i = 0; i < 10; i++) {
+      const ox = Math.cos(i * 1.9) * st.bunker.rx * 0.58;
+      const oy = Math.sin(i * 2.3) * st.bunker.ry * 0.52;
+      gctx.fillRect(st.bunker.x + ox, st.bunker.y + oy, 2.5, 2.5);
+    }
+    gctx.strokeStyle = "#d97706"; gctx.lineWidth = 1.6;
+    gctx.beginPath(); gctx.ellipse(st.bunker.x, st.bunker.y, st.bunker.rx, st.bunker.ry, 0, 0, Math.PI * 2); gctx.stroke();
+    // Putting green + contour ring
+    gctx.fillStyle = "#22c55e";
     gctx.beginPath(); gctx.arc(st.hole.x, st.hole.y, st.greenR, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#86efac'; gctx.lineWidth = 2; gctx.stroke();
-    // Hole cup & red waving flag
-    gctx.fillStyle = '#020617';
+    gctx.strokeStyle = "rgba(255,255,255,0.16)"; gctx.lineWidth = 1.2;
+    gctx.beginPath(); gctx.arc(st.hole.x, st.hole.y, st.greenR * 0.58, 0, Math.PI * 2); gctx.stroke();
+    gctx.strokeStyle = "#86efac"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.arc(st.hole.x, st.hole.y, st.greenR, 0, Math.PI * 2); gctx.stroke();
+    // Hole cup & wind-blown flag
+    gctx.fillStyle = "#020617";
     gctx.beginPath(); gctx.arc(st.hole.x, st.hole.y, 7.5, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#f8fafc'; gctx.lineWidth = 2;
-    gctx.beginPath(); gctx.moveTo(st.hole.x, st.hole.y); gctx.lineTo(st.hole.x, st.hole.y - 34); gctx.stroke();
-    gctx.fillStyle = '#ef4444';
-    gctx.beginPath(); gctx.moveTo(st.hole.x, st.hole.y - 34); gctx.lineTo(st.hole.x + 18, st.hole.y - 26); gctx.lineTo(st.hole.x, st.hole.y - 18); gctx.closePath(); gctx.fill();
+    gctx.strokeStyle = "#f8fafc"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.moveTo(st.hole.x, st.hole.y); gctx.lineTo(st.hole.x, st.hole.y - 36); gctx.stroke();
+    const flagDir = st.wind.x >= 0 ? 1 : -1;
+    const flap = Math.sin(nowT * 6) * 3;
+    gctx.fillStyle = "#ef4444";
+    gctx.beginPath();
+    gctx.moveTo(st.hole.x, st.hole.y - 36);
+    gctx.lineTo(st.hole.x + flagDir * 19, st.hole.y - 28 + flap);
+    gctx.lineTo(st.hole.x, st.hole.y - 20);
+    gctx.closePath(); gctx.fill();
     // Tee pad
-    gctx.fillStyle = '#4ade80';
+    gctx.fillStyle = "#4ade80";
     gctx.fillRect(st.tee.x - 24, st.tee.y - 6, 48, 12);
-    // Trail
+    // Ball trail
     if (st.trail.length > 1) {
-      gctx.strokeStyle = 'rgba(255,255,255,0.6)'; gctx.lineWidth = 2;
+      gctx.strokeStyle = "rgba(255,255,255,0.68)"; gctx.lineWidth = 2.2;
       gctx.beginPath();
       st.trail.forEach((p, i) => { if (i === 0) gctx.moveTo(p.x, p.y); else gctx.lineTo(p.x, p.y); });
       gctx.stroke();
     }
-    // Aim dotted line
-    if (st.phase === 'aim' || st.phase === 'swing') {
-      const rad = (st.angleDeg * Math.PI) / 180;
-      const len = 62 + st.power * 1.1;
+    // Predicted landing trajectory + reticle
+    if (st.phase === "aim" || st.phase === "swing") {
+      const previewPwr = st.phase === "swing" ? st.power : 76;
+      const pred = golfPredictLanding(st, previewPwr);
       gctx.save();
-      gctx.setLineDash([6, 6]);
-      gctx.strokeStyle = st.phase === 'swing' ? '#fde047' : 'rgba(255,255,255,0.85)';
-      gctx.lineWidth = 2.6;
+      gctx.setLineDash([5, 6]);
+      gctx.strokeStyle = st.phase === "swing" ? "#fde047" : "rgba(255,255,255,0.82)";
+      gctx.lineWidth = 2.2;
       gctx.beginPath();
-      gctx.moveTo(st.ball.x, st.ball.y);
-      gctx.lineTo(st.ball.x + Math.sin(rad) * len, st.ball.y - Math.cos(rad) * len);
+      pred.pts.forEach((p, i) => { if (i === 0) gctx.moveTo(p.x, p.y); else gctx.lineTo(p.x, p.y); });
       gctx.stroke();
       gctx.restore();
+      const pulse = 7 + Math.sin(nowT * 7) * 2;
+      gctx.strokeStyle = st.phase === "swing" ? "#facc15" : "#fbcfe8";
+      gctx.lineWidth = 2;
+      gctx.beginPath(); gctx.arc(pred.x, pred.y, pulse, 0, Math.PI * 2); gctx.stroke();
+      gctx.fillStyle = st.phase === "swing" ? "#fde047" : "#f472b6";
+      gctx.beginPath(); gctx.arc(pred.x, pred.y, 3, 0, Math.PI * 2); gctx.fill();
     }
-    // Miner sprite standing next to the ball
+    // Miner sprite standing beside the ball
     const mim = minerImages && minerImages[st.minerTypeId];
     if (mim && mim.complete && mim.naturalWidth > 0) {
       gctx.drawImage(mim, st.ball.x - 36, st.ball.y - 28, 30, 34);
     }
     // Rival ball marker
-    gctx.fillStyle = '#f472b6';
+    gctx.fillStyle = "#f472b6";
     gctx.beginPath(); gctx.arc(st.rivalBall.x, st.rivalBall.y, 4.5, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#fff'; gctx.lineWidth = 1; gctx.stroke();
-    // Player ball
-    gctx.fillStyle = '#f8fafc';
-    gctx.beginPath(); gctx.arc(st.ball.x, st.ball.y, 6, 0, Math.PI * 2); gctx.fill();
-    gctx.strokeStyle = '#0f172a'; gctx.lineWidth = 1.4; gctx.stroke();
-
+    gctx.strokeStyle = "#fff"; gctx.lineWidth = 1; gctx.stroke();
+    // Player ball + airborne height shadow!
+    const zOff = Math.max(0, st.ball.z || 0);
+    gctx.fillStyle = "rgba(0,0,0,0.34)";
+    gctx.beginPath(); gctx.ellipse(st.ball.x + zOff * 0.28, st.ball.y + 4, Math.max(3, 6 - zOff * 0.1), Math.max(2, 4 - zOff * 0.08), 0, 0, Math.PI * 2); gctx.fill();
+    const ballR = 5.6 + Math.min(4.2, zOff * 0.16);
+    gctx.fillStyle = "#f8fafc";
+    gctx.beginPath(); gctx.arc(st.ball.x, st.ball.y - zOff * 0.85, ballR, 0, Math.PI * 2); gctx.fill();
+    gctx.strokeStyle = "#0f172a"; gctx.lineWidth = 1.4; gctx.stroke();
+    // Sparkles
+    if (st.sparkles && st.sparkles.length) {
+      st.sparkles.forEach(s => {
+        gctx.fillStyle = s.c;
+        gctx.globalAlpha = Math.max(0, s.life);
+        gctx.fillRect(s.x, s.y, 4, 4);
+      });
+      gctx.globalAlpha = 1;
+    }
+    // Floating callout text
+    if (st.floatMsg && st.floatMsg.life > 0) {
+      gctx.save();
+      gctx.globalAlpha = Math.min(1, st.floatMsg.life * 2);
+      gctx.font = "900 18px sans-serif";
+      gctx.textAlign = "center";
+      gctx.strokeStyle = "#020617"; gctx.lineWidth = 4;
+      gctx.strokeText(st.floatMsg.text, st.w / 2, 130 - (1 - st.floatMsg.life) * 20);
+      gctx.fillStyle = st.floatMsg.color;
+      gctx.fillText(st.floatMsg.text, st.w / 2, 130 - (1 - st.floatMsg.life) * 20);
+      gctx.restore();
+    }
     // ---- Bottom-Right MINIMAP ----
     const mw = 82, mh = 96, mx = st.w - mw - 8, my = st.h - mh - 8;
     const sx = mw / st.w, sy = mh / st.h;
     gctx.save();
-    gctx.fillStyle = 'rgba(2,6,23,0.82)';
+    gctx.fillStyle = "rgba(2,6,23,0.86)";
     gctx.fillRect(mx, my, mw, mh);
-    gctx.strokeStyle = 'rgba(250,204,21,0.75)'; gctx.lineWidth = 1.6;
+    gctx.strokeStyle = "rgba(250,204,21,0.8)"; gctx.lineWidth = 1.6;
     gctx.strokeRect(mx, my, mw, mh);
-    // Mini fairway strip
-    gctx.fillStyle = '#15803d';
-    gctx.fillRect(mx + mw * 0.24, my + 8, mw * 0.52, mh - 14);
-    // Mini water & bunker
-    gctx.fillStyle = '#0ea5e9';
+    gctx.fillStyle = "#15803d";
+    gctx.fillRect(mx + mw * 0.22, my + 8, mw * 0.56, mh - 14);
+    gctx.fillStyle = "#0ea5e9";
     gctx.beginPath(); gctx.ellipse(mx + st.water.x * sx, my + st.water.y * sy, st.water.rx * sx, st.water.ry * sy, 0, 0, Math.PI * 2); gctx.fill();
-    gctx.fillStyle = '#fde68a';
+    gctx.fillStyle = "#fde68a";
     gctx.beginPath(); gctx.ellipse(mx + st.bunker.x * sx, my + st.bunker.y * sy, st.bunker.rx * sx, st.bunker.ry * sy, 0, 0, Math.PI * 2); gctx.fill();
-    // Mini green & flag
-    gctx.fillStyle = '#4ade80';
+    gctx.fillStyle = "#4ade80";
     gctx.beginPath(); gctx.arc(mx + st.hole.x * sx, my + st.hole.y * sy, st.greenR * sx, 0, Math.PI * 2); gctx.fill();
-    gctx.fillStyle = '#ef4444';
+    gctx.fillStyle = "#ef4444";
     gctx.beginPath(); gctx.arc(mx + st.hole.x * sx, my + st.hole.y * sy, 3.2, 0, Math.PI * 2); gctx.fill();
-    // Mini rival & player dots
-    gctx.fillStyle = '#f472b6';
+    gctx.fillStyle = "#f472b6";
     gctx.beginPath(); gctx.arc(mx + st.rivalBall.x * sx, my + st.rivalBall.y * sy, 2.8, 0, Math.PI * 2); gctx.fill();
-    gctx.fillStyle = '#ffffff';
+    gctx.fillStyle = "#ffffff";
     gctx.beginPath(); gctx.arc(mx + st.ball.x * sx, my + st.ball.y * sy, 3.2, 0, Math.PI * 2); gctx.fill();
-    gctx.font = 'bold 8px sans-serif'; gctx.fillStyle = '#fde68a';
-    gctx.fillText('MINIMAP', mx + 20, my + mh - 4);
+    gctx.font = "bold 9px sans-serif"; gctx.fillStyle = "#7dd3fc";
+    gctx.fillText(`${golfWindArrow(st.wind.ang)} ${st.wind.spd.toFixed(1)}`, mx + 6, my + 12);
+    gctx.font = "bold 8px sans-serif"; gctx.fillStyle = "#fde68a";
+    gctx.fillText("MINIMAP", mx + 21, my + mh - 4);
     gctx.restore();
   }
   function finishGolfRound(holed) {
     if (!golfState) return;
     stopGolfLoops();
-    golfState.phase = 'done';
+    golfState.phase = "done";
     const pStrokes = holed ? golfState.strokes : golfState.maxStrokes;
-    // Rival shot simulation (weighted 2~5 strokes)
     const rRoll = Math.random();
-    const rStrokes = rRoll < 0.10 ? 2 : (rRoll < 0.48 ? 3 : (rRoll < 0.85 ? 4 : 5));
+    const rStrokes = rRoll < 0.12 ? 2 : (rRoll < 0.50 ? 3 : (rRoll < 0.86 ? 4 : 5));
     golfState.rivalStrokes = rStrokes;
     golfState.rivalBall = { x: golfState.hole.x, y: golfState.hole.y };
     updateGolfUI();
     drawGolfCourse();
     const bet = golfState.bet;
-    let headline = '', msg = '', payout = 0;
+    let headline = "", msg = "", payout = 0;
     if (holed && pStrokes === 1) {
-      payout = bet * 3;
-      gold += payout;
-      headline = '⛳ 홀인원!! 초대박 ×3배!!';
-      msg = `내 기록: 1타 (홀인원!) · 상대: ${rStrokes}타\n\n상금 ${payout.toLocaleString()}G 획득!! (+${(payout - bet).toLocaleString()}G 이득)`;
-      playSfx('mythic');
+      payout = bet * 3; gold += payout;
+      headline = "⛳ 홀인원!! 초대박 ×3배!!";
+      msg = `내 기록: 1타 (홀인원!) · 상대: ${rStrokes}타
+
+상금 ${payout.toLocaleString()}G 획득!! (+${(payout - bet).toLocaleString()}G 이득)`;
+      playSfx("mythic");
     } else if (pStrokes < rStrokes) {
-      payout = bet * 2;
-      gold += payout;
-      headline = '🏆 내기 골프 승리!!';
-      msg = `내 기록: ${pStrokes}타 · 상대: ${rStrokes}타\n\n상금 ${payout.toLocaleString()}G 수령!! (+${bet.toLocaleString()}G 이득)`;
-      playSfx('mythic');
+      payout = bet * 2; gold += payout;
+      headline = "🏆 내기 골프 승리!!";
+      msg = `내 기록: ${pStrokes}타 · 상대: ${rStrokes}타
+
+상금 ${payout.toLocaleString()}G 수령!! (+${bet.toLocaleString()}G 이득)`;
+      playSfx("mythic");
     } else if (pStrokes === rStrokes) {
-      payout = bet;
-      gold += payout;
-      headline = '🤝 무승부! 원금 반환';
-      msg = `내 기록: ${pStrokes}타 · 상대: ${rStrokes}타\n\n내기 금액 ${bet.toLocaleString()}G 그대로 돌려받았어요!`;
-      playSfx('ok');
+      payout = bet; gold += payout;
+      headline = "🤝 무승부! 원금 반환";
+      msg = `내 기록: ${pStrokes}타 · 상대: ${rStrokes}타
+
+내기 금액 ${bet.toLocaleString()}G 그대로 돌려받았어요!`;
+      playSfx("ok");
     } else {
-      headline = '😭 아쉽지만 패배…';
-      msg = `내 기록: ${pStrokes}타${holed ? '' : ' (최대 타수 초과)'} · 상대: ${rStrokes}타\n\n내기 금액 ${bet.toLocaleString()}G 차감… 다시 도전해 보세요!`;
-      playSfx('fail');
+      headline = "😭 아쉽지만 패배…";
+      msg = `내 기록: ${pStrokes}타${holed ? "" : " (최대 타수 초과)"} · 상대: ${rStrokes}타
+
+내기 금액 ${bet.toLocaleString()}G 차감… 다시 도전해 보세요!`;
+      playSfx("fail");
     }
     saveProgress();
     renderAll();
@@ -9471,26 +9593,49 @@
       <button type="button" id="btn-golf-rematch" class="gacha-btn" style="width:100%;min-height:40px;font-size:13.5px;background:linear-gradient(180deg,#ec4899,#be185d);border-color:#fbcfe8;">🔁 한 판 더! (내기 재도전)</button>
     </div>`;
     openModal(headline, msg, art);
-    const rm = document.getElementById('btn-golf-rematch');
+    const rm = document.getElementById("btn-golf-rematch");
     if (rm) rm.onclick = () => { closeModal(); openGolfBetIntro(); };
   }
   function launchGolfBall() {
     if (!golfState) return;
     stopGolfLoops();
     const st = golfState;
+    const club = GOLF_CLUBS[st.club] || GOLF_CLUBS.driver;
+    const isPerf = (st.power >= 68 && st.power <= 84);
     st.strokes += 1;
-    st.ball.lastX = st.ball.x;
-    st.ball.lastY = st.ball.y;
+    st.ball.lastX = st.ball.x; st.ball.lastY = st.ball.y;
     const rad = (st.angleDeg * Math.PI) / 180;
-    const spd = 2.6 + (st.power / 100) * 10.6;
+    const baseMin = club.id === "putter" ? 1.15 : 2.2;
+    const spd = baseMin + (st.power / 100) * (club.maxSpd - baseMin);
     st.ball.vx = Math.sin(rad) * spd;
     st.ball.vy = -Math.cos(rad) * spd;
+    st.ball.z = 0;
+    st.ball.vz = club.arc > 0 ? Math.min(4.8, (spd * 0.42) * club.arc) : 0;
     st.trail = [{ x: st.ball.x, y: st.ball.y }];
-    st.phase = 'rolling';
-    playSfx('ok');
+    st.floatMsg = isPerf
+      ? { text: "PERFECT!", color: "#fde047", life: 1.0 }
+      : { text: club.id === "putter" ? "NICE PUTT" : "NICE SHOT!", color: "#86efac", life: 0.9 };
+    st.sparkles = [];
+    st.phase = "rolling";
+    playSfx(isPerf ? "mythic" : "ok");
     updateGolfUI();
     const stepRoll = () => {
-      if (!golfState || golfState.phase !== 'rolling') return;
+      if (!golfState || golfState.phase !== "rolling") return;
+      if (st.floatMsg) st.floatMsg.life -= 0.025;
+      if (st.ball.z > 0 || st.ball.vz > 0) {
+        st.ball.z += st.ball.vz;
+        st.ball.vz -= 0.16;
+        st.ball.vx += st.wind.x * 0.014 * club.windScale;
+        st.ball.vy += st.wind.y * 0.014 * club.windScale;
+        if (st.ball.z <= 0) {
+          st.ball.z = 0;
+          if (Math.abs(st.ball.vz) > 1.2) {
+            st.ball.vz = -st.ball.vz * 0.34;
+          } else {
+            st.ball.vz = 0;
+          }
+        }
+      }
       st.ball.x += st.ball.vx;
       st.ball.y += st.ball.vy;
       if (st.ball.x < 10) { st.ball.x = 10; st.ball.vx *= -0.55; }
@@ -9498,37 +9643,45 @@
       if (st.ball.y < 10) { st.ball.y = 10; st.ball.vy *= -0.55; }
       if (st.ball.y > st.h - 10) { st.ball.y = st.h - 10; st.ball.vy *= -0.55; }
       st.trail.push({ x: st.ball.x, y: st.ball.y });
-      if (st.trail.length > 42) st.trail.shift();
-      // Hole check
-      if (Math.hypot(st.ball.x - st.hole.x, st.ball.y - st.hole.y) <= 13.5) {
-        st.ball.x = st.hole.x; st.ball.y = st.hole.y;
+      if (st.trail.length > 48) st.trail.shift();
+      // Hole check (only when low enough to drop in cup!)
+      if (st.ball.z < 5 && Math.hypot(st.ball.x - st.hole.x, st.ball.y - st.hole.y) <= 14.5) {
+        st.ball.x = st.hole.x; st.ball.y = st.hole.y; st.ball.z = 0;
+        st.sparkles = Array.from({ length: 18 }, (_, i) => ({
+          x: st.hole.x + (Math.random() - 0.5) * 26,
+          y: st.hole.y + (Math.random() - 0.5) * 26,
+          c: ["#facc15","#f472b6","#4ade80","#38bdf8"][i % 4],
+          life: 1,
+        }));
         finishGolfRound(true);
         return;
       }
-      // Surface friction
-      let fric = 0.962;
-      if (golfInEllipse(st.ball.x, st.ball.y, st.bunker)) fric = 0.87;
-      else if (Math.hypot(st.ball.x - st.hole.x, st.ball.y - st.hole.y) <= st.greenR) fric = 0.968;
-      st.ball.vx *= fric; st.ball.vy *= fric;
-      // Move rival indicator slowly along fairway for tension
+      // Surface friction (only when on ground)
+      if (st.ball.z <= 0.1) {
+        let fric = club.id === "putter" ? 0.966 : 0.960;
+        if (golfInEllipse(st.ball.x, st.ball.y, st.bunker)) fric = 0.855;
+        else if (Math.hypot(st.ball.x - st.hole.x, st.ball.y - st.hole.y) <= st.greenR) fric = 0.968;
+        st.ball.vx *= fric; st.ball.vy *= fric;
+      }
       const prog = Math.min(1, st.strokes / 3.5);
       st.rivalBall.x = st.tee.x + (st.hole.x - st.tee.x) * prog + 12 * (1 - prog);
       st.rivalBall.y = st.tee.y + (st.hole.y - st.tee.y) * prog;
       drawGolfCourse();
-      if (Math.hypot(st.ball.vx, st.ball.vy) < 0.14) {
-        // Water hazard check after stopping / settling
+      if (st.ball.z <= 0.1 && Math.hypot(st.ball.vx, st.ball.vy) < 0.14) {
         if (golfInEllipse(st.ball.x, st.ball.y, st.water)) {
           st.strokes += 1;
           st.ball.x = st.ball.lastX; st.ball.y = st.ball.lastY;
-          playSfx('fail');
-          openModal('💦 워터 해저드!', '공이 연못에 빠졌습니다! (+1 벌타)\n직전 위치에서 다시 칩니다.');
+          playSfx("fail");
+          openModal("💦 워터 해저드!", "공이 연못에 빠졌습니다! (+1 벌타)\n직전 위치에서 다시 칩니다.");
         }
         st.power = 0; st.powerDir = 1;
         if (st.strokes >= st.maxStrokes) {
           finishGolfRound(false);
           return;
         }
-        st.phase = 'aim';
+        st.club = golfAutoClub(st);
+        golfAimToPin(st);
+        st.phase = "aim";
         updateGolfUI();
         drawGolfCourse();
         return;
@@ -9537,58 +9690,93 @@
     };
     golfRafId = requestAnimationFrame(stepRoll);
   }
-  const btnOpenGolf = document.getElementById('btn-open-golf');
+  const btnOpenGolf = document.getElementById("btn-open-golf");
   if (btnOpenGolf) {
-    btnOpenGolf.addEventListener('click', () => {
+    btnOpenGolf.addEventListener("click", () => {
       if (!hasGolfClub()) {
-        openModal('🔒 골프장 잠금', '무기뽑기에서 ??? 등급 「전설의 골프채」(0.01%)를 뽑으면 내기 골프장이 열려요!');
+        openModal("🔒 골프장 잠금", "무기뽑기에서 ??? 등급 「전설의 골프채」(0.01%)를 뽑으면 내기 골프장이 열려요!");
         return;
       }
       openGolfBetIntro();
     });
   }
-  const btnGolfBack = document.getElementById('btn-golf-back');
+  const btnGolfBack = document.getElementById("btn-golf-back");
   if (btnGolfBack) {
-    btnGolfBack.addEventListener('click', () => {
+    btnGolfBack.addEventListener("click", () => {
       stopGolfLoops();
       golfState = null;
-      document.getElementById('mine-golf-screen').style.display = 'none';
-      document.getElementById('mine-select-screen').style.display = 'block';
+      document.getElementById("mine-golf-screen").style.display = "none";
+      document.getElementById("mine-select-screen").style.display = "block";
     });
   }
-  const golfSlider = document.getElementById('golf-angle-slider');
+  // Club manual switch
+  document.querySelectorAll(".golf-club-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!golfState || golfState.phase === "rolling" || golfState.phase === "done") return;
+      golfState.club = btn.dataset.club;
+      updateGolfUI(); drawGolfCourse();
+    });
+  });
+  // Direct 360-degree touch/drag aiming on the golf canvas!
+  const golfCv = document.getElementById("golf-course-cv");
+  let golfDragging = false;
+  const golfSetAimFromPointer = (ev) => {
+    if (!golfState || !golfCv || (golfState.phase !== "aim" && golfState.phase !== "swing")) return;
+    const rect = golfCv.getBoundingClientRect();
+    const cx = ((ev.clientX - rect.left) / rect.width) * golfState.w;
+    const cy = ((ev.clientY - rect.top) / rect.height) * golfState.h;
+    const dx = cx - golfState.ball.x;
+    const dy = golfState.ball.y - cy;
+    if (Math.hypot(dx, dy) < 6) return;
+    golfState.angleDeg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+    const sl = document.getElementById("golf-angle-slider");
+    if (sl) sl.value = String(golfState.angleDeg);
+    updateGolfUI(); drawGolfCourse();
+  };
+  if (golfCv) {
+    golfCv.addEventListener("pointerdown", (ev) => { golfDragging = true; golfSetAimFromPointer(ev); });
+    golfCv.addEventListener("pointermove", (ev) => { if (golfDragging) golfSetAimFromPointer(ev); });
+    window.addEventListener("pointerup", () => { golfDragging = false; });
+  }
+  const golfSlider = document.getElementById("golf-angle-slider");
   if (golfSlider) {
-    golfSlider.addEventListener('input', () => {
-      if (!golfState || (golfState.phase !== 'aim' && golfState.phase !== 'swing')) return;
+    golfSlider.addEventListener("input", () => {
+      if (!golfState || (golfState.phase !== "aim" && golfState.phase !== "swing")) return;
       golfState.angleDeg = Number(golfSlider.value) || 0;
       updateGolfUI(); drawGolfCourse();
     });
   }
-  const btnGolfLeft = document.getElementById('btn-golf-left');
-  if (btnGolfLeft) btnGolfLeft.addEventListener('click', () => {
-    if (!golfState || golfState.phase !== 'aim') return;
-    golfState.angleDeg = Math.max(-55, golfState.angleDeg - 5);
+  const btnGolfLeft = document.getElementById("btn-golf-left");
+  if (btnGolfLeft) btnGolfLeft.addEventListener("click", () => {
+    if (!golfState || golfState.phase !== "aim") return;
+    golfState.angleDeg = Math.max(-180, golfState.angleDeg - 2);
     if (golfSlider) golfSlider.value = String(golfState.angleDeg);
     updateGolfUI(); drawGolfCourse();
   });
-  const btnGolfRight = document.getElementById('btn-golf-right');
-  if (btnGolfRight) btnGolfRight.addEventListener('click', () => {
-    if (!golfState || golfState.phase !== 'aim') return;
-    golfState.angleDeg = Math.min(55, golfState.angleDeg + 5);
+  const btnGolfRight = document.getElementById("btn-golf-right");
+  if (btnGolfRight) btnGolfRight.addEventListener("click", () => {
+    if (!golfState || golfState.phase !== "aim") return;
+    golfState.angleDeg = Math.min(180, golfState.angleDeg + 2);
     if (golfSlider) golfSlider.value = String(golfState.angleDeg);
     updateGolfUI(); drawGolfCourse();
   });
-  const btnGolfSwing = document.getElementById('btn-golf-swing');
+  const btnGolfPin = document.getElementById("btn-golf-pin");
+  if (btnGolfPin) btnGolfPin.addEventListener("click", () => {
+    if (!golfState || golfState.phase !== "aim") return;
+    golfAimToPin(golfState);
+    updateGolfUI(); drawGolfCourse();
+  });
+  const btnGolfSwing = document.getElementById("btn-golf-swing");
   if (btnGolfSwing) {
-    btnGolfSwing.addEventListener('click', () => {
+    btnGolfSwing.addEventListener("click", () => {
       if (!golfState) return;
-      if (golfState.phase === 'aim') {
-        golfState.phase = 'swing';
+      if (golfState.phase === "aim") {
+        golfState.phase = "swing";
         golfState.power = 0; golfState.powerDir = 1;
         updateGolfUI();
         const sweep = () => {
-          if (!golfState || golfState.phase !== 'swing') return;
-          golfState.power += golfState.powerDir * 2.1;
+          if (!golfState || golfState.phase !== "swing") return;
+          golfState.power += golfState.powerDir * 1.55;
           if (golfState.power >= 100) { golfState.power = 100; golfState.powerDir = -1; }
           if (golfState.power <= 0) { golfState.power = 0; golfState.powerDir = 1; }
           updateGolfUI();
@@ -9596,7 +9784,7 @@
           golfSwingRafId = requestAnimationFrame(sweep);
         };
         golfSwingRafId = requestAnimationFrame(sweep);
-      } else if (golfState.phase === 'swing') {
+      } else if (golfState.phase === "swing") {
         launchGolfBall();
       }
     });
