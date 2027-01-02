@@ -1029,6 +1029,10 @@
       <button class="gacha-btn" id="btn-race-start" type="button" style="width:100%;margin-top:8px;min-height:44px;font-size:15px;background:linear-gradient(180deg,#16a34a 0%,#166534 100%);border-color:#86efac;">🏁 경주 시작!</button>
       <div style="font-size:12px;color:var(--text-dim);font-weight:700;margin-top:8px;">투입 마권: <strong id="race-bet-label" style="color:#6ee7b7;">1장 (5,000G)</strong></div>
       <div class="race-bet-row" id="race-bet-row"></div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input id="race-bet-input" type="number" inputmode="numeric" min="1" step="1" placeholder="투입할 마권 장수 직접 입력" style="flex:1;min-width:0;height:36px;padding:0 10px;border-radius:8px;border:1.5px solid var(--border);background:#1f1916;color:#f8fafc;font-size:13px;font-weight:800;outline:none;">
+        <button class="race-bbtn" id="btn-race-bet-apply" type="button" style="flex:0 0 64px;min-height:36px;border-color:#34d399;color:#a7f3d0;">적용</button>
+      </div>
       <div class="race-horse-list" id="race-horse-list"></div>
     </div>
 
@@ -8360,12 +8364,35 @@
       });
     }
 
+    const betInputEl = document.getElementById('race-bet-input');
+    const betApplyEl = document.getElementById('btn-race-bet-apply');
+    if (betInputEl) betInputEl.disabled = raceRunning || raceTicketCount <= 0;
+    if (betApplyEl) {
+      betApplyEl.disabled = raceRunning || raceTicketCount <= 0;
+      betApplyEl.onclick = () => {
+        if (raceRunning || !betInputEl) return;
+        const raw = betInputEl.value.trim();
+        const qty = Math.floor(Number(raw));
+        if (!raw || !Number.isFinite(qty) || qty <= 0) {
+          openModal('투입 마권 확인', '투입할 마권 장수를 1장 이상 숫자로 입력해 주세요!');
+          return;
+        }
+        if (qty > raceTicketCount) {
+          openModal('마권 부족', `보유 마권(${raceTicketCount.toLocaleString()}장)보다 많이 투입할 수 없어요.`);
+          return;
+        }
+        raceTicketBet = qty;
+        betInputEl.value = '';
+        renderRaceScreen();
+      };
+    }
+
     const startBtn = document.getElementById('btn-race-start');
     if (startBtn) {
       startBtn.disabled = raceRunning || raceTicketCount < raceTicketBet;
       startBtn.textContent = raceRunning
         ? '🏃 경주 진행 중...'
-        : (raceTicketCount <= 0 ? '🎫 상점에서 마권을 먼저 구매하세요' : `🏁 경주 시작! (마권 ${raceTicketBet}장 소모)`);
+        : (raceTicketCount <= 0 ? '🎫 상점에서 마권을 먼저 구매하세요' : `🏁 경주 시작! (마권 ${raceTicketBet.toLocaleString()}장 소모)`);
     }
   }
 
