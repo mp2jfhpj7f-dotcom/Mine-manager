@@ -8684,7 +8684,16 @@
     let rafId = 0;
     let alive = true;
     const t0 = performance.now();
-    const minerImg = minerImages && minerImages.daily ? minerImages.daily : null;
+    const faceImg = new Image();
+    faceImg.src = 'donate-face.jpg?v=20270102a';
+    const drawCircleImg = (img, cx, cy, r, ringColor) => {
+      cctx.save();
+      cctx.beginPath(); cctx.arc(cx, cy, r, 0, Math.PI * 2); cctx.closePath(); cctx.clip();
+      cctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+      cctx.restore();
+      cctx.strokeStyle = ringColor; cctx.lineWidth = 2.6;
+      cctx.beginPath(); cctx.arc(cx, cy, r, 0, Math.PI * 2); cctx.stroke();
+    };
     const drops = Array.from({ length: 42 }, () => ({ x: Math.random() * 340, y: Math.random() * 200, s: 1.5 + Math.random() * 2.5 }));
     const confetti = Array.from({ length: 34 }, () => ({ x: Math.random() * 340, y: Math.random() * 200, vy: 0.9 + Math.random() * 1.4, c: ['#facc15','#f472b6','#38bdf8','#4ade80','#fb7185'][Math.floor(Math.random()*5)], r: 3 + Math.random() * 3 }));
     const drawFrame = (now) => {
@@ -8715,8 +8724,8 @@
         cctx.beginPath(); cctx.arc(89, 126, 36, 0, Math.PI * 2); cctx.fill();
         // Character shivering gently beside bread
         const shake = Math.sin(t * 14) * 1.2;
-        if (minerImg && minerImg.complete && minerImg.naturalWidth > 0) {
-          cctx.drawImage(minerImg, 188 + shake, 92, 56, 62);
+        if (faceImg.complete && faceImg.naturalWidth > 0) {
+          drawCircleImg(faceImg, 214 + shake, 122, 30, '#60a5fa');
         } else {
           cctx.font = '38px sans-serif'; cctx.fillText('🥺', 194 + shake, 140);
         }
@@ -8767,12 +8776,11 @@
         cctx.beginPath(); cctx.moveTo(carX + 36, 130 + bounce); cctx.lineTo(carX + 86, 127 + bounce); cctx.lineTo(carX + 110, 138 + bounce); cctx.lineTo(carX + 36, 138 + bounce); cctx.closePath(); cctx.fill();
         cctx.fillStyle = '#facc15'; cctx.fillRect(carX + 10, 148 + bounce, 144, 3);
         // Driver wearing crown & sunglasses!
-        if (minerImg && minerImg.complete && minerImg.naturalWidth > 0) {
-          cctx.drawImage(minerImg, carX + 54, 96 + bounce, 36, 36);
+        if (faceImg.complete && faceImg.naturalWidth > 0) {
+          drawCircleImg(faceImg, carX + 74, 108 + bounce, 22, '#facc15');
         }
-        cctx.font = '18px sans-serif';
-        cctx.fillText('👑', carX + 61, 96 + bounce);
-        cctx.fillText('😎', carX + 61, 120 + bounce);
+        cctx.font = '20px sans-serif';
+        cctx.fillText('👑', carX + 63, 86 + bounce);
         // Spinning wheels
         [carX + 34, carX + 126].forEach(wx => {
           cctx.fillStyle = '#020617'; cctx.beginPath(); cctx.arc(wx, 156 + bounce, 14, 0, Math.PI * 2); cctx.fill();
